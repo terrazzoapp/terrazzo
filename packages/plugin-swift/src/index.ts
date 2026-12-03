@@ -44,7 +44,7 @@ export default function PluginSwift({ catalogName = 'Tokens' }: SwiftPluginOptio
               const {
                 coords: [red, green, blue],
                 alpha,
-              } = convert(parsed, parsed.spaceId, { inGamut: { space: 'p3' } });
+              } = convert(parsed, 'p3', { inGamut: true });
               setTransform(id, {
                 format: FORMAT,
                 mode,
