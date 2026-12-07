@@ -34,6 +34,7 @@ describe('fixtures', () => {
       'typography (sub-values alias sibling tokens, legacy)',
       { dir: 'type-typography-sibling-alias-legacy', output: ['index.css'] },
     ],
+    ['alias descriptions (legacy modes)', { dir: 'mode-alias-description', output: ['index.css'] }],
     ['string (legacy modes)', { dir: 'mode-type-string', output: ['index.css'] }],
     ['boolean (legacy modes)', { dir: 'mode-type-boolean', output: ['index.css'] }],
     ['permutations with include', { dir: 'permutations-include', output: ['index.css'] }],
