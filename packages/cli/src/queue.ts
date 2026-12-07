@@ -12,6 +12,7 @@ export function createRunQueue<T>(run: (arg: T) => Promise<void>): (arg: T) => P
     while (next) {
       pending = undefined;
       try {
+        // oxlint-disable-next-line no-await-in-loop
         await run(next.arg);
       } catch {
         // errors are the caller’s responsibility; never break the queue

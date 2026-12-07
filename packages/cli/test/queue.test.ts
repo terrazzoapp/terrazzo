@@ -28,7 +28,9 @@ describe('createRunQueue', () => {
     expect(started).toEqual(['a']);
 
     gates[0]!.resolve();
-    await new Promise((r) => setTimeout(r, 0));
+    await new Promise<void>((r) => {
+      setTimeout(r, 0);
+    });
     expect(started).toEqual(['a', 'd']); // b and c were superseded by d
 
     gates[1]!.resolve();
@@ -39,11 +41,9 @@ describe('createRunQueue', () => {
 
   it('keeps going after a failed run and accepts new work afterward', async () => {
     const seen: string[] = [];
-    const enqueue = createRunQueue(async (name: string) => {
+    const enqueue = createRunQueue((name: string) => {
       seen.push(name);
-      if (name === 'boom') {
-        throw new Error('boom');
-      }
+      return name === 'boom' ? Promise.reject(new Error('boom')) : Promise.resolve();
     });
     await enqueue('boom');
     await enqueue('ok');
