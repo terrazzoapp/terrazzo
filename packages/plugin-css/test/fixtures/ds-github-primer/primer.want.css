@@ -418,40 +418,71 @@
   --base-z-index-400: 400;
   --base-z-index-500: 500;
   --base-z-index-600: 600;
+  /* Strong accent background for active states and focused states */
   --bg-color-accent-emphasis: var(--base-color-blue-5);
+  /* Subtle accent background for informational or selected elements */
   --bg-color-accent-muted: var(--base-color-blue-0);
+  /* Strong attention background for prominent warnings */
   --bg-color-attention-emphasis: var(--base-color-yellow-5);
+  /* Subtle attention background for warnings and caution states */
   --bg-color-attention-muted: var(--base-color-yellow-0);
+  /* Pure black background */
   --bg-color-black: var(--base-color-neutral-13);
+  /* Strong background for closed state badges and labels */
   --bg-color-closed-emphasis: var(--bg-color-danger-emphasis);
+  /* Subtle background for closed state indicators (issues, PRs) */
   --bg-color-closed-muted: var(--bg-color-danger-muted);
+  /* Emphasized danger background for critical errors and delete confirmations */
   --bg-color-danger-emphasis: var(--base-color-red-5);
+  /* Muted danger background for error states and destructive action contexts */
   --bg-color-danger-muted: var(--base-color-red-0);
+  /* Default background color for pages and main content areas */
   --bg-color-default: var(--base-color-neutral-0);
+  /* Background for disabled interactive elements */
   --bg-color-disabled: var(--base-color-neutral-2);
+  /* Strong background for completed/done state badges and labels */
   --bg-color-done-emphasis: var(--base-color-purple-5);
+  /* Subtle background for completed/done state indicators */
   --bg-color-done-muted: var(--base-color-purple-0);
+  /* Strong background for draft state badges and labels */
   --bg-color-draft-emphasis: var(--bg-color-neutral-emphasis);
+  /* Subtle background for draft state indicators */
   --bg-color-draft-muted: var(--bg-color-neutral-muted);
+  /* High-emphasis dark background for strong visual contrast */
   --bg-color-emphasis: var(--base-color-neutral-12);
+  /* Inset background for recessed content areas like wells or sunken panels */
   --bg-color-inset: var(--bg-color-muted);
+  /* Inverse background that flips between light and dark modes */
   --bg-color-inverse: var(--base-color-neutral-12);
+  /* Muted background for secondary content areas and subtle grouping */
   --bg-color-muted: var(--base-color-neutral-1);
+  /* Strong neutral background for prominent neutral elements */
   --bg-color-neutral-emphasis: var(--base-color-neutral-9);
+  /* Subtle neutral background for tags, labels, and secondary UI elements */
   --bg-color-neutral-muted: var(--base-color-neutral-8);
   /* Strong background for open state badges and labels */
   --bg-color-open-emphasis: var(--bg-color-success-emphasis);
+  /* Subtle background for open state indicators (issues, PRs) */
   --bg-color-open-muted: var(--bg-color-success-muted);
+  /* Strong severe background for prominent high-priority warnings */
   --bg-color-severe-emphasis: var(--base-color-orange-5);
+  /* Subtle severe background for high-priority warnings */
   --bg-color-severe-muted: var(--base-color-orange-0);
+  /* Strong background for prominent GitHub Sponsors elements */
   --bg-color-sponsors-emphasis: var(--base-color-pink-5);
+  /* Subtle background for GitHub Sponsors content */
   --bg-color-sponsors-muted: var(--base-color-pink-0);
   /* Strong success background for prominent positive actions */
   --bg-color-success-emphasis: hsl(137.1 62.9% 32.7%);
+  /* Subtle success background for positive feedback and completed states */
   --bg-color-success-muted: var(--base-color-green-0);
+  /* Fully transparent background */
   --bg-color-transparent: var(--base-color-transparent);
+  /* Strong background for prominent upsell elements */
   --bg-color-upsell-emphasis: var(--bg-color-done-emphasis);
+  /* Subtle background for upsell and promotional content */
   --bg-color-upsell-muted: var(--bg-color-done-muted);
+  /* Pure white background */
   --bg-color-white: var(--base-color-neutral-0);
   --border-accent-emphasis: var(--border-width-default) solid var(--border-color-accent-emphasis);
   --border-accent-muted: var(--border-width-default) solid var(--border-color-accent-muted);
@@ -459,35 +490,65 @@
   --border-attention-muted: var(--border-width-default) solid var(--border-color-attention-muted);
   --border-closed-emphasis: var(--border-danger-emphasis);
   --border-closed-muted: var(--border-danger-muted);
+  /* Strong accent border for selected or focused elements */
   --border-color-accent-emphasis: var(--base-color-blue-5);
+  /* Subtle accent border for selected or focused elements */
   --border-color-accent-muted: var(--base-color-blue-3);
+  /* Strong attention border for prominent warnings */
   --border-color-attention-emphasis: var(--base-color-yellow-5);
+  /* Subtle attention border for warnings and caution states */
   --border-color-attention-muted: var(--base-color-yellow-3);
+  /* Strong border for closed state badges */
   --border-color-closed-emphasis: var(--border-color-danger-emphasis);
+  /* Subtle border for closed state indicators */
   --border-color-closed-muted: var(--border-color-danger-muted);
+  /* Strong danger border for destructive actions and errors */
   --border-color-danger-emphasis: var(--base-color-red-5);
+  /* Subtle danger border for errors and destructive contexts */
   --border-color-danger-muted: var(--base-color-red-3);
+  /* Default border color for most UI elements */
   --border-color-default: var(--base-color-neutral-6);
+  /* Border color for disabled interactive elements */
   --border-color-disabled: var(--base-color-neutral-8);
+  /* Strong border for completed/done state badges */
   --border-color-done-emphasis: var(--base-color-purple-5);
+  /* Subtle border for completed/done state indicators */
   --border-color-done-muted: var(--base-color-purple-3);
+  /* Strong border for draft state badges */
   --border-color-draft-emphasis: var(--border-color-neutral-emphasis);
+  /* Subtle border for draft state indicators */
   --border-color-draft-muted: var(--border-color-neutral-muted);
+  /* Strong border for emphasis and visual weight */
   --border-color-emphasis: var(--base-color-neutral-8);
+  /* Subtle border for secondary elements and light separators */
   --border-color-muted: var(--border-color-default);
+  /* Strong neutral semantic border */
   --border-color-neutral-emphasis: var(--base-color-neutral-9);
+  /* Subtle neutral semantic border */
   --border-color-neutral-muted: var(--border-color-muted);
+  /* Strong border for open state badges */
   --border-color-open-emphasis: var(--border-color-success-emphasis);
+  /* Subtle border for open state indicators */
   --border-color-open-muted: var(--border-color-success-muted);
+  /* Strong severe border for prominent high-priority warnings */
   --border-color-severe-emphasis: var(--base-color-orange-5);
+  /* Subtle severe border for high-priority warnings */
   --border-color-severe-muted: var(--base-color-orange-3);
+  /* Strong border for prominent GitHub Sponsors elements */
   --border-color-sponsors-emphasis: var(--base-color-pink-5);
+  /* Subtle border for GitHub Sponsors content */
   --border-color-sponsors-muted: var(--base-color-pink-3);
+  /* Strong success border for prominent positive elements */
   --border-color-success-emphasis: var(--base-color-green-5);
+  /* Subtle success border for positive feedback elements */
   --border-color-success-muted: var(--base-color-green-3);
+  /* Semi-transparent border for overlays and layered elements. Border-specific token — no bgColor-translucent counterpart exists by design. */
   --border-color-translucent: var(--base-color-neutral-13);
+  /* Fully transparent border */
   --border-color-transparent: var(--base-color-transparent);
+  /* Strong border for prominent upsell elements */
   --border-color-upsell-emphasis: var(--border-color-done-emphasis);
+  /* Subtle border for upsell and promotional content */
   --border-color-upsell-muted: var(--border-color-done-muted);
   --border-danger-emphasis: var(--border-width-default) solid var(--border-color-danger-emphasis);
   --border-danger-muted: var(--border-width-default) solid var(--border-color-danger-muted);
@@ -519,6 +580,7 @@
   --border-sponsors-muted: var(--border-width-default) solid var(--border-color-sponsors-muted);
   --border-success-emphasis: var(--border-width-default) solid var(--border-color-success-emphasis);
   --border-success-muted: var(--border-width-default) solid var(--border-color-success-muted);
+  /* Semi-transparent border shorthand for overlays and layered elements. Border-specific token — no bgColor-translucent counterpart exists by design. */
   --border-translucent: var(--border-width-default) solid var(--border-color-translucent);
   --border-transparent: var(--border-width-default) solid var(--border-color-transparent);
   --border-upsell-emphasis: var(--border-width-default) solid var(--border-color-upsell-emphasis);
@@ -676,70 +738,99 @@
   --code-mirror-syntax-fg-color-string: var(--base-color-blue-8);
   --code-mirror-syntax-fg-color-support: var(--base-color-blue-6);
   --code-mirror-syntax-fg-color-variable: var(--base-color-orange-6);
-  /* ANSI black for terminal text and backgrounds */
+  /* Deprecated. Use ansi.black instead. */
   --color-ansi-black: var(--ansi-black);
-  /* ANSI bright black (dark gray) for dimmed terminal text */
+  /* Deprecated. Use ansi.blackBright instead. */
   --color-ansi-black-bright: var(--ansi-black-bright);
-  /* ANSI blue for informational terminal text */
+  /* Deprecated. Use ansi.blue instead. */
   --color-ansi-blue: var(--ansi-blue);
-  /* ANSI bright blue for highlighted info in terminal */
+  /* Deprecated. Use ansi.blueBright instead. */
   --color-ansi-blue-bright: var(--ansi-blue-bright);
-  /* ANSI cyan for terminal text */
+  /* Deprecated. Use ansi.cyan instead. */
   --color-ansi-cyan: var(--ansi-cyan);
-  /* ANSI bright cyan for highlighted terminal text */
+  /* Deprecated. Use ansi.cyanBright instead. */
   --color-ansi-cyan-bright: var(--ansi-cyan-bright);
-  /* ANSI gray for secondary terminal text */
+  /* Deprecated. Use ansi.gray instead. */
   --color-ansi-gray: var(--ansi-gray);
-  /* ANSI green for success indicators in terminal */
+  /* Deprecated. Use ansi.green instead. */
   --color-ansi-green: var(--ansi-green);
-  /* ANSI bright green for highlighted success in terminal */
+  /* Deprecated. Use ansi.greenBright instead. */
   --color-ansi-green-bright: var(--ansi-green-bright);
-  /* ANSI magenta for special terminal text */
+  /* Deprecated. Use ansi.magenta instead. */
   --color-ansi-magenta: var(--ansi-magenta);
-  /* ANSI bright magenta for highlighted special text */
+  /* Deprecated. Use ansi.magentaBright instead. */
   --color-ansi-magenta-bright: var(--ansi-magenta-bright);
-  /* ANSI red for errors and alerts in terminal output */
+  /* Deprecated. Use ansi.red instead. */
   --color-ansi-red: var(--ansi-red);
-  /* ANSI bright red for highlighted errors in terminal */
+  /* Deprecated. Use ansi.redBright instead. */
   --color-ansi-red-bright: var(--ansi-red-bright);
-  /* ANSI white for terminal text */
+  /* Deprecated. Use ansi.white instead. */
   --color-ansi-white: var(--ansi-white);
-  /* ANSI bright white for emphasized terminal text */
+  /* Deprecated. Use ansi.whiteBright instead. */
   --color-ansi-white-bright: var(--ansi-white-bright);
-  /* ANSI yellow for warnings in terminal output */
+  /* Deprecated. Use ansi.yellow instead. */
   --color-ansi-yellow: var(--ansi-yellow);
-  /* ANSI bright yellow for highlighted warnings in terminal */
+  /* Deprecated. Use ansi.yellowBright instead. */
   --color-ansi-yellow-bright: var(--ansi-yellow-bright);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterAngle instead. */
   --color-prettylights-syntax-brackethighlighter-angle: var(--prettylights-syntax-bracket-highlighter-angle);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterUnmatched instead. */
   --color-prettylights-syntax-brackethighlighter-unmatched: var(--prettylights-syntax-bracket-highlighter-unmatched);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.bg instead. */
   --color-prettylights-syntax-carriage-return-bg: var(--prettylights-syntax-carriage-return-bg);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.text instead. */
   --color-prettylights-syntax-carriage-return-text: var(--prettylights-syntax-carriage-return-text);
+  /* Deprecated. Use prettylights.syntax.comment instead. */
   --color-prettylights-syntax-comment: var(--prettylights-syntax-comment);
+  /* Deprecated. Use prettylights.syntax.constant instead. */
   --color-prettylights-syntax-constant: var(--prettylights-syntax-constant);
+  /* Deprecated. Use prettylights.syntax.constantOtherReferenceLink instead. */
   --color-prettylights-syntax-constant-other-reference-link: var(--prettylights-syntax-constant-other-reference-link);
+  /* Deprecated. Use prettylights.syntax.entity instead. */
   --color-prettylights-syntax-entity: var(--prettylights-syntax-entity);
+  /* Deprecated. Use prettylights.syntax.entityTag instead. */
   --color-prettylights-syntax-entity-tag: var(--prettylights-syntax-entity-tag);
+  /* Deprecated. Use prettylights.syntax.invalidIllegal.bg instead. */
   --color-prettylights-syntax-invalid-illegal-bg: var(--prettylights-syntax-invalid-illegal-bg);
   /* Deprecated. Use prettylights.syntax.invalidIllegal.text instead. */
   --color-prettylights-syntax-invalid-illegal-text: var(--prettylights-syntax-invalid-illegal-text);
+  /* Deprecated. Use prettylights.syntax.keyword instead. */
   --color-prettylights-syntax-keyword: var(--prettylights-syntax-keyword);
+  /* Deprecated. Use prettylights.syntax.markup.bold instead. */
   --color-prettylights-syntax-markup-bold: var(--prettylights-syntax-markup-bold);
+  /* Deprecated. Use prettylights.syntax.markup.changed.bg instead. */
   --color-prettylights-syntax-markup-changed-bg: var(--prettylights-syntax-markup-changed-bg);
+  /* Deprecated. Use prettylights.syntax.markup.changed.text instead. */
   --color-prettylights-syntax-markup-changed-text: var(--prettylights-syntax-markup-changed-text);
+  /* Deprecated. Use prettylights.syntax.markup.deleted.bg instead. */
   --color-prettylights-syntax-markup-deleted-bg: var(--prettylights-syntax-markup-deleted-bg);
+  /* Deprecated. Use prettylights.syntax.markup.deleted.text instead. */
   --color-prettylights-syntax-markup-deleted-text: var(--prettylights-syntax-markup-deleted-text);
+  /* Deprecated. Use prettylights.syntax.markup.heading instead. */
   --color-prettylights-syntax-markup-heading: var(--prettylights-syntax-markup-heading);
+  /* Deprecated. Use prettylights.syntax.markup.ignored.bg instead. */
   --color-prettylights-syntax-markup-ignored-bg: var(--prettylights-syntax-markup-ignored-bg);
+  /* Deprecated. Use prettylights.syntax.markup.ignored.text instead. */
   --color-prettylights-syntax-markup-ignored-text: var(--prettylights-syntax-markup-ignored-text);
+  /* Deprecated. Use prettylights.syntax.markup.inserted.bg instead. */
   --color-prettylights-syntax-markup-inserted-bg: var(--prettylights-syntax-markup-inserted-bg);
+  /* Deprecated. Use prettylights.syntax.markup.inserted.text instead. */
   --color-prettylights-syntax-markup-inserted-text: var(--prettylights-syntax-markup-inserted-text);
+  /* Deprecated. Use prettylights.syntax.markup.italic instead. */
   --color-prettylights-syntax-markup-italic: var(--prettylights-syntax-markup-italic);
+  /* Deprecated. Use prettylights.syntax.markup.list instead. */
   --color-prettylights-syntax-markup-list: var(--prettylights-syntax-markup-list);
+  /* Deprecated. Use prettylights.syntax.metaDiffRange instead. */
   --color-prettylights-syntax-meta-diff-range: var(--prettylights-syntax-meta-diff-range);
+  /* Deprecated. Use prettylights.syntax.storageModifierImport instead. */
   --color-prettylights-syntax-storage-modifier-import: var(--prettylights-syntax-storage-modifier-import);
+  /* Deprecated. Use prettylights.syntax.string instead. */
   --color-prettylights-syntax-string: var(--prettylights-syntax-string);
+  /* Deprecated. Use prettylights.syntax.stringRegexp instead. */
   --color-prettylights-syntax-string-regexp: var(--prettylights-syntax-string-regexp);
+  /* Deprecated. Use prettylights.syntax.sublimeLinterGutterMark instead. */
   --color-prettylights-syntax-sublimelinter-gutter-mark: var(--prettylights-syntax-sublime-linter-gutter-mark);
+  /* Deprecated. Use prettylights.syntax.variable instead. */
   --color-prettylights-syntax-variable: var(--prettylights-syntax-variable);
   --contribution-default-bg-color-0: var(--base-color-neutral-2);
   --contribution-default-bg-color-1: var(--base-color-green-1);
@@ -1196,29 +1287,49 @@
   --display-yellow-scale-7: var(--base-display-color-yellow-7);
   --display-yellow-scale-8: var(--base-display-color-yellow-8);
   --display-yellow-scale-9: var(--base-display-color-yellow-9);
+  /* Accent text for links and interactive elements */
   --fg-color-accent: var(--base-color-blue-5);
+  /* Attention text for warnings and caution states */
   --fg-color-attention: var(--base-color-yellow-5);
+  /* Pure black text */
   --fg-color-black: var(--base-color-neutral-13);
   /* Text color for closed state indicators (issues, PRs) */
   --fg-color-closed: var(--fg-color-danger);
   /* Danger text for errors and destructive actions */
   --fg-color-danger: hsl(356.2 70.6% 48%);
+  /* Default text color for primary content and headings */
   --fg-color-default: var(--base-color-neutral-13);
+  /* Text color for disabled interactive elements */
   --fg-color-disabled: var(--base-color-neutral-8);
+  /* Text color for completed/done state indicators */
   --fg-color-done: var(--base-color-purple-5);
+  /* Text color for draft state indicators */
   --fg-color-draft: var(--fg-color-neutral);
+  /* Text color for hyperlinks */
   --fg-color-link: var(--fg-color-accent);
+  /* Muted text for secondary content and less important information */
   --fg-color-muted: var(--base-color-neutral-9);
+  /* Neutral semantic text for icons and secondary elements */
   --fg-color-neutral: var(--base-color-neutral-9);
+  /* Text color for use on emphasis backgrounds */
   --fg-color-on-emphasis: var(--base-color-neutral-0);
+  /* Text color for use on inverse backgrounds */
   --fg-color-on-inverse: var(--base-color-neutral-0);
+  /* Text color for open state indicators (issues, PRs) */
   --fg-color-open: var(--fg-color-success);
+  /* Severe text for high-priority warnings */
   --fg-color-severe: var(--base-color-orange-5);
+  /* Text color for GitHub Sponsors content */
   --fg-color-sponsors: var(--base-color-pink-5);
+  /* Success text for positive feedback and completed states */
   --fg-color-success: var(--base-color-green-5);
+  /* Text color for upsell and promotional content */
   --fg-color-upsell: var(--fg-color-done);
+  /* Pure white text */
   --fg-color-white: var(--base-color-neutral-0);
+  /* Focus ring outline for keyboard navigation and accessibility. */
   --focus-outline: var(--focus-outline-width) solid var(--focus-outline-color);
+  /* Outline color for focus states on interactive elements */
   --focus-outline-color: var(--border-color-accent-emphasis);
   /* Focus outline offset (-2px). Negative value creates an inset outline for keyboard focus indicators, ensuring the focus ring stays within the element bounds */
   --focus-outline-offset: -2px;
@@ -1373,27 +1484,35 @@
   --label-yellow-fg-color-hover: var(--base-display-color-yellow-7);
   --label-yellow-fg-color-rest: var(--base-display-color-yellow-6);
   --menu-bg-color-active: var(--base-color-transparent);
+  /* Longer duration for complex multi-step animations or large-scale layout shifts. Use sparingly. */
   --motion-duration-long: var(--base-duration-500);
+  /* Standard duration for elements entering or exiting the viewport, such as modals and dropdowns. */
   --motion-duration-medium: var(--base-duration-300);
+  /* Fast micro-interactions like hover, focus ring, and color shifts. */
   --motion-duration-micro: var(--base-duration-100);
+  /* Quick transitions for state changes like expand/collapse, toggles, and visibility changes. */
   --motion-duration-short: var(--base-duration-200);
-  /* Decelerating motion. Use for elements entering the viewport or appearing on screen. */
+  /* Decelerating easing for elements entering the viewport or appearing on screen. */
   --motion-easing-enter: var(--base-easing-ease-out);
-  /* Accelerating motion. Use for elements exiting the viewport (moving off-screen). */
+  /* Accelerating easing for elements exiting the viewport or leaving the screen. */
   --motion-easing-exit: var(--base-easing-ease-in);
-  /* CSS default easing. Use for hover state changes and micro-interactions. */
+  /* Easing for hover state changes and micro-interactions. */
   --motion-easing-hover: var(--base-easing-ease);
   /* Constant motion with no acceleration. Use for continuous animations like progress bars or loaders. */
   --motion-easing-linear: var(--base-easing-linear);
-  /* Smooth acceleration and deceleration. Use for elements moving or morphing within the viewport. */
+  /* Smooth easing for elements moving or morphing within the viewport. */
   --motion-easing-move: var(--base-easing-ease-in-out);
+  /* Transition for elements entering the viewport, such as modals, dropdowns, and tooltips. */
   --motion-transition-enter: var(--motion-duration-medium) 0ms var(--motion-easing-enter);
+  /* Transition for elements exiting the viewport, such as closing modals and dismissing dropdowns. */
   --motion-transition-exit: var(--motion-duration-short) 0ms var(--motion-easing-exit);
+  /* Transition for hover state changes on interactive elements like buttons and links. */
   --motion-transition-hover: var(--motion-duration-micro) 0ms var(--motion-easing-hover);
+  /* Transition for state changes like toggles, expand/collapse, and visibility changes. */
   --motion-transition-state-change: var(--motion-duration-short) 0ms var(--motion-easing-move);
-  /* Focus outline offset (-2px). Negative value creates an inset outline for keyboard focus indicators, ensuring the focus ring stays within the element bounds */
+  /* Deprecated. Use focus.outline-offset instead. */
   --outline-focus-offset: var(--focus-outline-offset);
-  /* Focus outline width (2px). Standard width for keyboard focus indicators to meet WCAG 2.4.7 accessibility requirements */
+  /* Deprecated. Use focus.outline-width instead. */
   --outline-focus-width: var(--focus-outline-width);
   --overlay-backdrop-bg-color: var(--base-color-neutral-7);
   --overlay-bg-color: var(--base-color-neutral-0);
@@ -1415,39 +1534,71 @@
   --overlay-width-xlarge: 960px;
   --overlay-width-xsmall: 192px;
   --page-header-bg-color: var(--bg-color-muted);
+  /* Syntax highlighting color for angle brackets */
   --prettylights-syntax-bracket-highlighter-angle: var(--base-color-neutral-9);
+  /* Syntax highlighting color for unmatched brackets */
   --prettylights-syntax-bracket-highlighter-unmatched: var(--base-color-red-7);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterAngle instead. */
   --prettylights-syntax-brackethighlighter-angle: var(--prettylights-syntax-bracket-highlighter-angle);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterUnmatched instead. */
   --prettylights-syntax-brackethighlighter-unmatched: var(--prettylights-syntax-bracket-highlighter-unmatched);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.bg instead. */
   --prettylights-syntax-carriage-return-bg: var(--prettylights-syntax-carriage-return-bg);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.text instead. */
   --prettylights-syntax-carriage-return-text: var(--prettylights-syntax-carriage-return-text);
+  /* Syntax highlighting color for code comments */
   --prettylights-syntax-comment: var(--base-color-neutral-9);
+  /* Syntax highlighting color for constants and literal values */
   --prettylights-syntax-constant: var(--base-color-blue-6);
+  /* Deprecated. Use prettylights.syntax.constantOtherReferenceLink instead. */
   --prettylights-syntax-constant-other-reference-link: var(--prettylights-syntax-constant-other-reference-link);
+  /* Syntax highlighting color for class names, type definitions, and declarations */
   --prettylights-syntax-entity: var(--base-color-purple-6);
+  /* Deprecated. Use prettylights.syntax.entityTag instead. */
   --prettylights-syntax-entity-tag: var(--prettylights-syntax-entity-tag);
+  /* Deprecated. Use prettylights.syntax.invalidIllegal.bg instead. */
   --prettylights-syntax-invalid-illegal-bg: var(--prettylights-syntax-invalid-illegal-bg);
-  /* Danger text for errors and destructive actions */
+  /* Deprecated. Use prettylights.syntax.invalidIllegal.text instead. */
   --prettylights-syntax-invalid-illegal-text: var(--prettylights-syntax-invalid-illegal-text);
+  /* Syntax highlighting color for language keywords (if, else, return) */
   --prettylights-syntax-keyword: var(--base-color-red-5);
+  /* Syntax highlighting color for bold text in markdown */
   --prettylights-syntax-markup-bold: var(--base-color-neutral-13);
+  /* Background color for changed lines in diff views */
   --prettylights-syntax-markup-changed-bg: var(--base-color-orange-1);
+  /* Text color for changed lines in diff views */
   --prettylights-syntax-markup-changed-text: var(--base-color-orange-6);
+  /* Background color for deleted lines in diff views */
   --prettylights-syntax-markup-deleted-bg: var(--base-color-red-0);
+  /* Text color for deleted lines in diff views */
   --prettylights-syntax-markup-deleted-text: var(--base-color-red-7);
+  /* Syntax highlighting color for headings in markdown */
   --prettylights-syntax-markup-heading: var(--base-color-blue-6);
+  /* Background color for ignored content in diffs */
   --prettylights-syntax-markup-ignored-bg: var(--base-color-blue-6);
+  /* Text color for ignored content in diffs */
   --prettylights-syntax-markup-ignored-text: var(--base-color-neutral-6);
+  /* Background color for inserted lines in diff views */
   --prettylights-syntax-markup-inserted-bg: var(--base-color-green-0);
+  /* Text color for inserted lines in diff views */
   --prettylights-syntax-markup-inserted-text: var(--base-color-green-6);
+  /* Syntax highlighting color for italic text in markdown */
   --prettylights-syntax-markup-italic: var(--base-color-neutral-13);
+  /* Syntax highlighting color for list markers in markdown */
   --prettylights-syntax-markup-list: var(--base-color-yellow-9);
+  /* Deprecated. Use prettylights.syntax.metaDiffRange instead. */
   --prettylights-syntax-meta-diff-range: var(--prettylights-syntax-meta-diff-range);
+  /* Deprecated. Use prettylights.syntax.storageModifierImport instead. */
   --prettylights-syntax-storage-modifier-import: var(--prettylights-syntax-storage-modifier-import);
+  /* Syntax highlighting color for string literals */
   --prettylights-syntax-string: var(--base-color-blue-8);
+  /* Deprecated. Use prettylights.syntax.stringRegexp instead. */
   --prettylights-syntax-string-regexp: var(--prettylights-syntax-string-regexp);
+  /* Color for linter gutter marks in code editors */
   --prettylights-syntax-sublime-linter-gutter-mark: var(--base-color-neutral-8);
+  /* Deprecated. Use prettylights.syntax.sublimeLinterGutterMark instead. */
   --prettylights-syntax-sublimelinter-gutter-mark: var(--prettylights-syntax-sublime-linter-gutter-mark);
+  /* Syntax highlighting color for variables and parameters */
   --prettylights-syntax-variable: var(--base-color-orange-6);
   --progress-bar-bg-color-accent: var(--bg-color-accent-emphasis);
   --progress-bar-bg-color-attention: var(--bg-color-attention-emphasis);
@@ -1466,14 +1617,23 @@
   --reaction-button-selected-fg-color-rest: var(--fg-color-link);
   --select-menu-bg-color-active: var(--base-color-blue-1);
   --select-menu-border-color: var(--base-color-transparent);
+  /* Background color for text selection highlights */
   --selection-bg-color: var(--bg-color-accent-emphasis);
+  /* Large floating shadow for modals and dialogs */
   --shadow-floating-large: 0px 0px 0px 1px var(--overlay-border-color), 0px 40px 80px var(--base-color-neutral-12);
+  /* Medium floating shadow for popovers and action menus */
   --shadow-floating-medium: 0px 0px 0px 1px var(--overlay-border-color), 0px 8px 16px -4px var(--base-color-neutral-12), 0px 4px 32px -4px var(--base-color-neutral-12), 0px 24px 48px -12px var(--base-color-neutral-12), 0px 48px 96px -24px var(--base-color-neutral-12);
+  /* Small floating shadow for dropdowns, tooltips, and small overlays */
   --shadow-floating-small: 0px 0px 0px 1px var(--overlay-border-color), 0px 6px 12px -3px var(--base-color-neutral-12), 0px 6px 18px var(--base-color-neutral-12);
+  /* Extra large floating shadow for full-screen overlays and sheets */
   --shadow-floating-xlarge: 0px 0px 0px 1px var(--overlay-border-color), 0px 56px 112px var(--base-color-neutral-12);
+  /* Inset shadow for recessed elements */
   --shadow-inset: inset 0px 1px var(--base-color-neutral-13);
+  /* Medium resting shadow for cards and elevated surfaces */
   --shadow-resting-medium: 0px 1px 1px var(--base-color-neutral-12), 0px 3px 6px var(--base-color-neutral-12);
+  /* Small resting shadow for buttons and interactive elements */
   --shadow-resting-small: 0px 1px 1px var(--base-color-neutral-13), 0px 1px 2px var(--base-color-neutral-13);
+  /* Extra small resting shadow for minimal elevation */
   --shadow-resting-xsmall: 0px 1px 1px var(--base-color-neutral-13);
   --side-nav-bg-color-selected: var(--base-color-neutral-0);
   --skeleton-loader-bg-color: var(--base-color-neutral-8);
@@ -1654,12 +1814,19 @@
   --underline-nav-icon-color-rest: var(--fg-color-muted);
   /* Place element behind base content. Use for decorative backgrounds or canvas elements. */
   --z-index-behind: -1;
+  /* Default stacking order. No elevation above surrounding content. */
   --z-index-default: var(--base-z-index-0);
+  /* Dropdown menus and select panels that appear above page content. */
   --z-index-dropdown: var(--base-z-index-200);
+  /* Modal dialogs and full-screen overlays. */
   --z-index-modal: var(--base-z-index-400);
+  /* Overlay backdrops, side panels, and drawers. */
   --z-index-overlay: var(--base-z-index-300);
+  /* Tooltips and popovers that appear above all normal UI. */
   --z-index-popover: var(--base-z-index-500);
+  /* Accessibility skip links. Must always be the topmost layer. */
   --z-index-skip-link: var(--base-z-index-600);
+  /* Sticky elements that remain visible while scrolling. */
   --z-index-sticky: var(--base-z-index-100);
 }
 
@@ -2079,40 +2246,71 @@
   --base-z-index-400: 400;
   --base-z-index-500: 500;
   --base-z-index-600: 600;
+  /* Strong accent background for active states and focused states */
   --bg-color-accent-emphasis: var(--base-color-blue-5);
+  /* Subtle accent background for informational or selected elements */
   --bg-color-accent-muted: var(--base-color-blue-0);
+  /* Strong attention background for prominent warnings */
   --bg-color-attention-emphasis: var(--base-color-yellow-5);
+  /* Subtle attention background for warnings and caution states */
   --bg-color-attention-muted: var(--base-color-yellow-0);
+  /* Pure black background */
   --bg-color-black: var(--base-color-neutral-13);
+  /* Strong background for closed state badges and labels */
   --bg-color-closed-emphasis: var(--bg-color-danger-emphasis);
+  /* Subtle background for closed state indicators (issues, PRs) */
   --bg-color-closed-muted: var(--bg-color-danger-muted);
+  /* Emphasized danger background for critical errors and delete confirmations */
   --bg-color-danger-emphasis: var(--base-color-red-5);
+  /* Muted danger background for error states and destructive action contexts */
   --bg-color-danger-muted: var(--base-color-red-0);
+  /* Default background color for pages and main content areas */
   --bg-color-default: var(--base-color-neutral-0);
+  /* Background for disabled interactive elements */
   --bg-color-disabled: var(--base-color-neutral-2);
+  /* Strong background for completed/done state badges and labels */
   --bg-color-done-emphasis: var(--base-color-purple-5);
+  /* Subtle background for completed/done state indicators */
   --bg-color-done-muted: var(--base-color-purple-0);
+  /* Strong background for draft state badges and labels */
   --bg-color-draft-emphasis: var(--bg-color-neutral-emphasis);
+  /* Subtle background for draft state indicators */
   --bg-color-draft-muted: var(--bg-color-neutral-muted);
+  /* High-emphasis dark background for strong visual contrast */
   --bg-color-emphasis: var(--base-color-neutral-12);
+  /* Inset background for recessed content areas like wells or sunken panels */
   --bg-color-inset: var(--bg-color-muted);
+  /* Inverse background that flips between light and dark modes */
   --bg-color-inverse: var(--base-color-neutral-12);
+  /* Muted background for secondary content areas and subtle grouping */
   --bg-color-muted: var(--base-color-neutral-1);
+  /* Strong neutral background for prominent neutral elements */
   --bg-color-neutral-emphasis: var(--base-color-neutral-9);
+  /* Subtle neutral background for tags, labels, and secondary UI elements */
   --bg-color-neutral-muted: var(--base-color-neutral-8);
   /* Strong background for open state badges and labels */
   --bg-color-open-emphasis: var(--bg-color-success-emphasis);
+  /* Subtle background for open state indicators (issues, PRs) */
   --bg-color-open-muted: var(--bg-color-success-muted);
+  /* Strong severe background for prominent high-priority warnings */
   --bg-color-severe-emphasis: var(--base-color-orange-5);
+  /* Subtle severe background for high-priority warnings */
   --bg-color-severe-muted: var(--base-color-orange-0);
+  /* Strong background for prominent GitHub Sponsors elements */
   --bg-color-sponsors-emphasis: var(--base-color-pink-5);
+  /* Subtle background for GitHub Sponsors content */
   --bg-color-sponsors-muted: var(--base-color-pink-0);
   /* Strong success background for prominent positive actions */
   --bg-color-success-emphasis: hsl(137.1 62.9% 32.7%);
+  /* Subtle success background for positive feedback and completed states */
   --bg-color-success-muted: var(--base-color-green-0);
+  /* Fully transparent background */
   --bg-color-transparent: var(--base-color-transparent);
+  /* Strong background for prominent upsell elements */
   --bg-color-upsell-emphasis: var(--bg-color-done-emphasis);
+  /* Subtle background for upsell and promotional content */
   --bg-color-upsell-muted: var(--bg-color-done-muted);
+  /* Pure white background */
   --bg-color-white: var(--base-color-neutral-0);
   --border-accent-emphasis: var(--border-width-default) solid var(--border-color-accent-emphasis);
   --border-accent-muted: var(--border-width-default) solid var(--border-color-accent-muted);
@@ -2120,35 +2318,65 @@
   --border-attention-muted: var(--border-width-default) solid var(--border-color-attention-muted);
   --border-closed-emphasis: var(--border-danger-emphasis);
   --border-closed-muted: var(--border-danger-muted);
+  /* Strong accent border for selected or focused elements */
   --border-color-accent-emphasis: var(--base-color-blue-5);
+  /* Subtle accent border for selected or focused elements */
   --border-color-accent-muted: var(--base-color-blue-3);
+  /* Strong attention border for prominent warnings */
   --border-color-attention-emphasis: var(--base-color-yellow-5);
+  /* Subtle attention border for warnings and caution states */
   --border-color-attention-muted: var(--base-color-yellow-3);
+  /* Strong border for closed state badges */
   --border-color-closed-emphasis: var(--border-color-danger-emphasis);
+  /* Subtle border for closed state indicators */
   --border-color-closed-muted: var(--border-color-danger-muted);
+  /* Strong danger border for destructive actions and errors */
   --border-color-danger-emphasis: var(--base-color-red-5);
+  /* Subtle danger border for errors and destructive contexts */
   --border-color-danger-muted: var(--base-color-red-3);
+  /* Default border color for most UI elements */
   --border-color-default: var(--base-color-neutral-6);
+  /* Border color for disabled interactive elements */
   --border-color-disabled: var(--base-color-neutral-8);
+  /* Strong border for completed/done state badges */
   --border-color-done-emphasis: var(--base-color-purple-5);
+  /* Subtle border for completed/done state indicators */
   --border-color-done-muted: var(--base-color-purple-3);
+  /* Strong border for draft state badges */
   --border-color-draft-emphasis: var(--border-color-neutral-emphasis);
+  /* Subtle border for draft state indicators */
   --border-color-draft-muted: var(--border-color-neutral-muted);
+  /* Strong border for emphasis and visual weight */
   --border-color-emphasis: var(--base-color-neutral-8);
+  /* Subtle border for secondary elements and light separators */
   --border-color-muted: var(--border-color-default);
+  /* Strong neutral semantic border */
   --border-color-neutral-emphasis: var(--base-color-neutral-9);
+  /* Subtle neutral semantic border */
   --border-color-neutral-muted: var(--border-color-muted);
+  /* Strong border for open state badges */
   --border-color-open-emphasis: var(--border-color-success-emphasis);
+  /* Subtle border for open state indicators */
   --border-color-open-muted: var(--border-color-success-muted);
+  /* Strong severe border for prominent high-priority warnings */
   --border-color-severe-emphasis: var(--base-color-orange-5);
+  /* Subtle severe border for high-priority warnings */
   --border-color-severe-muted: var(--base-color-orange-3);
+  /* Strong border for prominent GitHub Sponsors elements */
   --border-color-sponsors-emphasis: var(--base-color-pink-5);
+  /* Subtle border for GitHub Sponsors content */
   --border-color-sponsors-muted: var(--base-color-pink-3);
+  /* Strong success border for prominent positive elements */
   --border-color-success-emphasis: var(--base-color-green-5);
+  /* Subtle success border for positive feedback elements */
   --border-color-success-muted: var(--base-color-green-3);
+  /* Semi-transparent border for overlays and layered elements. Border-specific token — no bgColor-translucent counterpart exists by design. */
   --border-color-translucent: var(--base-color-neutral-13);
+  /* Fully transparent border */
   --border-color-transparent: var(--base-color-transparent);
+  /* Strong border for prominent upsell elements */
   --border-color-upsell-emphasis: var(--border-color-done-emphasis);
+  /* Subtle border for upsell and promotional content */
   --border-color-upsell-muted: var(--border-color-done-muted);
   --border-danger-emphasis: var(--border-width-default) solid var(--border-color-danger-emphasis);
   --border-danger-muted: var(--border-width-default) solid var(--border-color-danger-muted);
@@ -2180,6 +2408,7 @@
   --border-sponsors-muted: var(--border-width-default) solid var(--border-color-sponsors-muted);
   --border-success-emphasis: var(--border-width-default) solid var(--border-color-success-emphasis);
   --border-success-muted: var(--border-width-default) solid var(--border-color-success-muted);
+  /* Semi-transparent border shorthand for overlays and layered elements. Border-specific token — no bgColor-translucent counterpart exists by design. */
   --border-translucent: var(--border-width-default) solid var(--border-color-translucent);
   --border-transparent: var(--border-width-default) solid var(--border-color-transparent);
   --border-upsell-emphasis: var(--border-width-default) solid var(--border-color-upsell-emphasis);
@@ -2337,70 +2566,99 @@
   --code-mirror-syntax-fg-color-string: var(--base-color-blue-8);
   --code-mirror-syntax-fg-color-support: var(--base-color-blue-6);
   --code-mirror-syntax-fg-color-variable: var(--base-color-orange-6);
-  /* ANSI black for terminal text and backgrounds */
+  /* Deprecated. Use ansi.black instead. */
   --color-ansi-black: var(--ansi-black);
-  /* ANSI bright black (dark gray) for dimmed terminal text */
+  /* Deprecated. Use ansi.blackBright instead. */
   --color-ansi-black-bright: var(--ansi-black-bright);
-  /* ANSI blue for informational terminal text */
+  /* Deprecated. Use ansi.blue instead. */
   --color-ansi-blue: var(--ansi-blue);
-  /* ANSI bright blue for highlighted info in terminal */
+  /* Deprecated. Use ansi.blueBright instead. */
   --color-ansi-blue-bright: var(--ansi-blue-bright);
-  /* ANSI cyan for terminal text */
+  /* Deprecated. Use ansi.cyan instead. */
   --color-ansi-cyan: var(--ansi-cyan);
-  /* ANSI bright cyan for highlighted terminal text */
+  /* Deprecated. Use ansi.cyanBright instead. */
   --color-ansi-cyan-bright: var(--ansi-cyan-bright);
-  /* ANSI gray for secondary terminal text */
+  /* Deprecated. Use ansi.gray instead. */
   --color-ansi-gray: var(--ansi-gray);
-  /* ANSI green for success indicators in terminal */
+  /* Deprecated. Use ansi.green instead. */
   --color-ansi-green: var(--ansi-green);
-  /* ANSI bright green for highlighted success in terminal */
+  /* Deprecated. Use ansi.greenBright instead. */
   --color-ansi-green-bright: var(--ansi-green-bright);
-  /* ANSI magenta for special terminal text */
+  /* Deprecated. Use ansi.magenta instead. */
   --color-ansi-magenta: var(--ansi-magenta);
-  /* ANSI bright magenta for highlighted special text */
+  /* Deprecated. Use ansi.magentaBright instead. */
   --color-ansi-magenta-bright: var(--ansi-magenta-bright);
-  /* ANSI red for errors and alerts in terminal output */
+  /* Deprecated. Use ansi.red instead. */
   --color-ansi-red: var(--ansi-red);
-  /* ANSI bright red for highlighted errors in terminal */
+  /* Deprecated. Use ansi.redBright instead. */
   --color-ansi-red-bright: var(--ansi-red-bright);
-  /* ANSI white for terminal text */
+  /* Deprecated. Use ansi.white instead. */
   --color-ansi-white: var(--ansi-white);
-  /* ANSI bright white for emphasized terminal text */
+  /* Deprecated. Use ansi.whiteBright instead. */
   --color-ansi-white-bright: var(--ansi-white-bright);
-  /* ANSI yellow for warnings in terminal output */
+  /* Deprecated. Use ansi.yellow instead. */
   --color-ansi-yellow: var(--ansi-yellow);
-  /* ANSI bright yellow for highlighted warnings in terminal */
+  /* Deprecated. Use ansi.yellowBright instead. */
   --color-ansi-yellow-bright: var(--ansi-yellow-bright);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterAngle instead. */
   --color-prettylights-syntax-brackethighlighter-angle: var(--prettylights-syntax-bracket-highlighter-angle);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterUnmatched instead. */
   --color-prettylights-syntax-brackethighlighter-unmatched: var(--prettylights-syntax-bracket-highlighter-unmatched);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.bg instead. */
   --color-prettylights-syntax-carriage-return-bg: var(--prettylights-syntax-carriage-return-bg);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.text instead. */
   --color-prettylights-syntax-carriage-return-text: var(--prettylights-syntax-carriage-return-text);
+  /* Deprecated. Use prettylights.syntax.comment instead. */
   --color-prettylights-syntax-comment: var(--prettylights-syntax-comment);
+  /* Deprecated. Use prettylights.syntax.constant instead. */
   --color-prettylights-syntax-constant: var(--prettylights-syntax-constant);
+  /* Deprecated. Use prettylights.syntax.constantOtherReferenceLink instead. */
   --color-prettylights-syntax-constant-other-reference-link: var(--prettylights-syntax-constant-other-reference-link);
+  /* Deprecated. Use prettylights.syntax.entity instead. */
   --color-prettylights-syntax-entity: var(--prettylights-syntax-entity);
+  /* Deprecated. Use prettylights.syntax.entityTag instead. */
   --color-prettylights-syntax-entity-tag: var(--prettylights-syntax-entity-tag);
+  /* Deprecated. Use prettylights.syntax.invalidIllegal.bg instead. */
   --color-prettylights-syntax-invalid-illegal-bg: var(--prettylights-syntax-invalid-illegal-bg);
   /* Deprecated. Use prettylights.syntax.invalidIllegal.text instead. */
   --color-prettylights-syntax-invalid-illegal-text: var(--prettylights-syntax-invalid-illegal-text);
+  /* Deprecated. Use prettylights.syntax.keyword instead. */
   --color-prettylights-syntax-keyword: var(--prettylights-syntax-keyword);
+  /* Deprecated. Use prettylights.syntax.markup.bold instead. */
   --color-prettylights-syntax-markup-bold: var(--prettylights-syntax-markup-bold);
+  /* Deprecated. Use prettylights.syntax.markup.changed.bg instead. */
   --color-prettylights-syntax-markup-changed-bg: var(--prettylights-syntax-markup-changed-bg);
+  /* Deprecated. Use prettylights.syntax.markup.changed.text instead. */
   --color-prettylights-syntax-markup-changed-text: var(--prettylights-syntax-markup-changed-text);
+  /* Deprecated. Use prettylights.syntax.markup.deleted.bg instead. */
   --color-prettylights-syntax-markup-deleted-bg: var(--prettylights-syntax-markup-deleted-bg);
+  /* Deprecated. Use prettylights.syntax.markup.deleted.text instead. */
   --color-prettylights-syntax-markup-deleted-text: var(--prettylights-syntax-markup-deleted-text);
+  /* Deprecated. Use prettylights.syntax.markup.heading instead. */
   --color-prettylights-syntax-markup-heading: var(--prettylights-syntax-markup-heading);
+  /* Deprecated. Use prettylights.syntax.markup.ignored.bg instead. */
   --color-prettylights-syntax-markup-ignored-bg: var(--prettylights-syntax-markup-ignored-bg);
+  /* Deprecated. Use prettylights.syntax.markup.ignored.text instead. */
   --color-prettylights-syntax-markup-ignored-text: var(--prettylights-syntax-markup-ignored-text);
+  /* Deprecated. Use prettylights.syntax.markup.inserted.bg instead. */
   --color-prettylights-syntax-markup-inserted-bg: var(--prettylights-syntax-markup-inserted-bg);
+  /* Deprecated. Use prettylights.syntax.markup.inserted.text instead. */
   --color-prettylights-syntax-markup-inserted-text: var(--prettylights-syntax-markup-inserted-text);
+  /* Deprecated. Use prettylights.syntax.markup.italic instead. */
   --color-prettylights-syntax-markup-italic: var(--prettylights-syntax-markup-italic);
+  /* Deprecated. Use prettylights.syntax.markup.list instead. */
   --color-prettylights-syntax-markup-list: var(--prettylights-syntax-markup-list);
+  /* Deprecated. Use prettylights.syntax.metaDiffRange instead. */
   --color-prettylights-syntax-meta-diff-range: var(--prettylights-syntax-meta-diff-range);
+  /* Deprecated. Use prettylights.syntax.storageModifierImport instead. */
   --color-prettylights-syntax-storage-modifier-import: var(--prettylights-syntax-storage-modifier-import);
+  /* Deprecated. Use prettylights.syntax.string instead. */
   --color-prettylights-syntax-string: var(--prettylights-syntax-string);
+  /* Deprecated. Use prettylights.syntax.stringRegexp instead. */
   --color-prettylights-syntax-string-regexp: var(--prettylights-syntax-string-regexp);
+  /* Deprecated. Use prettylights.syntax.sublimeLinterGutterMark instead. */
   --color-prettylights-syntax-sublimelinter-gutter-mark: var(--prettylights-syntax-sublime-linter-gutter-mark);
+  /* Deprecated. Use prettylights.syntax.variable instead. */
   --color-prettylights-syntax-variable: var(--prettylights-syntax-variable);
   --contribution-default-bg-color-0: var(--base-color-neutral-2);
   --contribution-default-bg-color-1: var(--base-color-green-1);
@@ -2476,12 +2734,15 @@
   --control-small-padding-inline-normal: var(--base-size-12);
   --control-small-padding-inline-spacious: var(--base-size-16);
   --control-small-size: var(--base-size-28);
+  /* Gap between stacked controls in large density layouts for touch devices */
   --control-stack-large-gap-auto: var(--base-size-12);
   --control-stack-large-gap-condensed: var(--base-size-8);
   --control-stack-large-gap-spacious: var(--base-size-12);
+  /* Gap between stacked controls in medium density layouts for touch devices */
   --control-stack-medium-gap-auto: var(--base-size-12);
   --control-stack-medium-gap-condensed: var(--base-size-8);
   --control-stack-medium-gap-spacious: var(--base-size-12);
+  /* Gap between stacked controls in small density layouts for touch devices */
   --control-stack-small-gap-auto: var(--base-size-16);
   --control-stack-small-gap-condensed: var(--base-size-8);
   --control-stack-small-gap-spacious: var(--base-size-16);
@@ -2857,29 +3118,49 @@
   --display-yellow-scale-7: var(--base-display-color-yellow-7);
   --display-yellow-scale-8: var(--base-display-color-yellow-8);
   --display-yellow-scale-9: var(--base-display-color-yellow-9);
+  /* Accent text for links and interactive elements */
   --fg-color-accent: var(--base-color-blue-5);
+  /* Attention text for warnings and caution states */
   --fg-color-attention: var(--base-color-yellow-5);
+  /* Pure black text */
   --fg-color-black: var(--base-color-neutral-13);
   /* Text color for closed state indicators (issues, PRs) */
   --fg-color-closed: var(--fg-color-danger);
   /* Danger text for errors and destructive actions */
   --fg-color-danger: hsl(356.2 70.6% 48%);
+  /* Default text color for primary content and headings */
   --fg-color-default: var(--base-color-neutral-13);
+  /* Text color for disabled interactive elements */
   --fg-color-disabled: var(--base-color-neutral-8);
+  /* Text color for completed/done state indicators */
   --fg-color-done: var(--base-color-purple-5);
+  /* Text color for draft state indicators */
   --fg-color-draft: var(--fg-color-neutral);
+  /* Text color for hyperlinks */
   --fg-color-link: var(--fg-color-accent);
+  /* Muted text for secondary content and less important information */
   --fg-color-muted: var(--base-color-neutral-9);
+  /* Neutral semantic text for icons and secondary elements */
   --fg-color-neutral: var(--base-color-neutral-9);
+  /* Text color for use on emphasis backgrounds */
   --fg-color-on-emphasis: var(--base-color-neutral-0);
+  /* Text color for use on inverse backgrounds */
   --fg-color-on-inverse: var(--base-color-neutral-0);
+  /* Text color for open state indicators (issues, PRs) */
   --fg-color-open: var(--fg-color-success);
+  /* Severe text for high-priority warnings */
   --fg-color-severe: var(--base-color-orange-5);
+  /* Text color for GitHub Sponsors content */
   --fg-color-sponsors: var(--base-color-pink-5);
+  /* Success text for positive feedback and completed states */
   --fg-color-success: var(--base-color-green-5);
+  /* Text color for upsell and promotional content */
   --fg-color-upsell: var(--fg-color-done);
+  /* Pure white text */
   --fg-color-white: var(--base-color-neutral-0);
+  /* Focus ring outline for keyboard navigation and accessibility. */
   --focus-outline: var(--focus-outline-width) solid var(--focus-outline-color);
+  /* Outline color for focus states on interactive elements */
   --focus-outline-color: var(--border-color-accent-emphasis);
   /* Focus outline offset (-2px). Negative value creates an inset outline for keyboard focus indicators, ensuring the focus ring stays within the element bounds */
   --focus-outline-offset: -2px;
@@ -3034,27 +3315,35 @@
   --label-yellow-fg-color-hover: var(--base-display-color-yellow-7);
   --label-yellow-fg-color-rest: var(--base-display-color-yellow-6);
   --menu-bg-color-active: var(--base-color-transparent);
+  /* Longer duration for complex multi-step animations or large-scale layout shifts. Use sparingly. */
   --motion-duration-long: var(--base-duration-500);
+  /* Standard duration for elements entering or exiting the viewport, such as modals and dropdowns. */
   --motion-duration-medium: var(--base-duration-300);
+  /* Fast micro-interactions like hover, focus ring, and color shifts. */
   --motion-duration-micro: var(--base-duration-100);
+  /* Quick transitions for state changes like expand/collapse, toggles, and visibility changes. */
   --motion-duration-short: var(--base-duration-200);
-  /* Decelerating motion. Use for elements entering the viewport or appearing on screen. */
+  /* Decelerating easing for elements entering the viewport or appearing on screen. */
   --motion-easing-enter: var(--base-easing-ease-out);
-  /* Accelerating motion. Use for elements exiting the viewport (moving off-screen). */
+  /* Accelerating easing for elements exiting the viewport or leaving the screen. */
   --motion-easing-exit: var(--base-easing-ease-in);
-  /* CSS default easing. Use for hover state changes and micro-interactions. */
+  /* Easing for hover state changes and micro-interactions. */
   --motion-easing-hover: var(--base-easing-ease);
   /* Constant motion with no acceleration. Use for continuous animations like progress bars or loaders. */
   --motion-easing-linear: var(--base-easing-linear);
-  /* Smooth acceleration and deceleration. Use for elements moving or morphing within the viewport. */
+  /* Smooth easing for elements moving or morphing within the viewport. */
   --motion-easing-move: var(--base-easing-ease-in-out);
+  /* Transition for elements entering the viewport, such as modals, dropdowns, and tooltips. */
   --motion-transition-enter: var(--motion-duration-medium) 0ms var(--motion-easing-enter);
+  /* Transition for elements exiting the viewport, such as closing modals and dismissing dropdowns. */
   --motion-transition-exit: var(--motion-duration-short) 0ms var(--motion-easing-exit);
+  /* Transition for hover state changes on interactive elements like buttons and links. */
   --motion-transition-hover: var(--motion-duration-micro) 0ms var(--motion-easing-hover);
+  /* Transition for state changes like toggles, expand/collapse, and visibility changes. */
   --motion-transition-state-change: var(--motion-duration-short) 0ms var(--motion-easing-move);
-  /* Focus outline offset (-2px). Negative value creates an inset outline for keyboard focus indicators, ensuring the focus ring stays within the element bounds */
+  /* Deprecated. Use focus.outline-offset instead. */
   --outline-focus-offset: var(--focus-outline-offset);
-  /* Focus outline width (2px). Standard width for keyboard focus indicators to meet WCAG 2.4.7 accessibility requirements */
+  /* Deprecated. Use focus.outline-width instead. */
   --outline-focus-width: var(--focus-outline-width);
   --overlay-backdrop-bg-color: var(--base-color-neutral-7);
   --overlay-bg-color: var(--base-color-neutral-0);
@@ -3076,39 +3365,71 @@
   --overlay-width-xlarge: 960px;
   --overlay-width-xsmall: 192px;
   --page-header-bg-color: var(--bg-color-muted);
+  /* Syntax highlighting color for angle brackets */
   --prettylights-syntax-bracket-highlighter-angle: var(--base-color-neutral-9);
+  /* Syntax highlighting color for unmatched brackets */
   --prettylights-syntax-bracket-highlighter-unmatched: var(--base-color-red-7);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterAngle instead. */
   --prettylights-syntax-brackethighlighter-angle: var(--prettylights-syntax-bracket-highlighter-angle);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterUnmatched instead. */
   --prettylights-syntax-brackethighlighter-unmatched: var(--prettylights-syntax-bracket-highlighter-unmatched);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.bg instead. */
   --prettylights-syntax-carriage-return-bg: var(--prettylights-syntax-carriage-return-bg);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.text instead. */
   --prettylights-syntax-carriage-return-text: var(--prettylights-syntax-carriage-return-text);
+  /* Syntax highlighting color for code comments */
   --prettylights-syntax-comment: var(--base-color-neutral-9);
+  /* Syntax highlighting color for constants and literal values */
   --prettylights-syntax-constant: var(--base-color-blue-6);
+  /* Deprecated. Use prettylights.syntax.constantOtherReferenceLink instead. */
   --prettylights-syntax-constant-other-reference-link: var(--prettylights-syntax-constant-other-reference-link);
+  /* Syntax highlighting color for class names, type definitions, and declarations */
   --prettylights-syntax-entity: var(--base-color-purple-6);
+  /* Deprecated. Use prettylights.syntax.entityTag instead. */
   --prettylights-syntax-entity-tag: var(--prettylights-syntax-entity-tag);
+  /* Deprecated. Use prettylights.syntax.invalidIllegal.bg instead. */
   --prettylights-syntax-invalid-illegal-bg: var(--prettylights-syntax-invalid-illegal-bg);
-  /* Danger text for errors and destructive actions */
+  /* Deprecated. Use prettylights.syntax.invalidIllegal.text instead. */
   --prettylights-syntax-invalid-illegal-text: var(--prettylights-syntax-invalid-illegal-text);
+  /* Syntax highlighting color for language keywords (if, else, return) */
   --prettylights-syntax-keyword: var(--base-color-red-5);
+  /* Syntax highlighting color for bold text in markdown */
   --prettylights-syntax-markup-bold: var(--base-color-neutral-13);
+  /* Background color for changed lines in diff views */
   --prettylights-syntax-markup-changed-bg: var(--base-color-orange-1);
+  /* Text color for changed lines in diff views */
   --prettylights-syntax-markup-changed-text: var(--base-color-orange-6);
+  /* Background color for deleted lines in diff views */
   --prettylights-syntax-markup-deleted-bg: var(--base-color-red-0);
+  /* Text color for deleted lines in diff views */
   --prettylights-syntax-markup-deleted-text: var(--base-color-red-7);
+  /* Syntax highlighting color for headings in markdown */
   --prettylights-syntax-markup-heading: var(--base-color-blue-6);
+  /* Background color for ignored content in diffs */
   --prettylights-syntax-markup-ignored-bg: var(--base-color-blue-6);
+  /* Text color for ignored content in diffs */
   --prettylights-syntax-markup-ignored-text: var(--base-color-neutral-6);
+  /* Background color for inserted lines in diff views */
   --prettylights-syntax-markup-inserted-bg: var(--base-color-green-0);
+  /* Text color for inserted lines in diff views */
   --prettylights-syntax-markup-inserted-text: var(--base-color-green-6);
+  /* Syntax highlighting color for italic text in markdown */
   --prettylights-syntax-markup-italic: var(--base-color-neutral-13);
+  /* Syntax highlighting color for list markers in markdown */
   --prettylights-syntax-markup-list: var(--base-color-yellow-9);
+  /* Deprecated. Use prettylights.syntax.metaDiffRange instead. */
   --prettylights-syntax-meta-diff-range: var(--prettylights-syntax-meta-diff-range);
+  /* Deprecated. Use prettylights.syntax.storageModifierImport instead. */
   --prettylights-syntax-storage-modifier-import: var(--prettylights-syntax-storage-modifier-import);
+  /* Syntax highlighting color for string literals */
   --prettylights-syntax-string: var(--base-color-blue-8);
+  /* Deprecated. Use prettylights.syntax.stringRegexp instead. */
   --prettylights-syntax-string-regexp: var(--prettylights-syntax-string-regexp);
+  /* Color for linter gutter marks in code editors */
   --prettylights-syntax-sublime-linter-gutter-mark: var(--base-color-neutral-8);
+  /* Deprecated. Use prettylights.syntax.sublimeLinterGutterMark instead. */
   --prettylights-syntax-sublimelinter-gutter-mark: var(--prettylights-syntax-sublime-linter-gutter-mark);
+  /* Syntax highlighting color for variables and parameters */
   --prettylights-syntax-variable: var(--base-color-orange-6);
   --progress-bar-bg-color-accent: var(--bg-color-accent-emphasis);
   --progress-bar-bg-color-attention: var(--bg-color-attention-emphasis);
@@ -3127,14 +3448,23 @@
   --reaction-button-selected-fg-color-rest: var(--fg-color-link);
   --select-menu-bg-color-active: var(--base-color-blue-1);
   --select-menu-border-color: var(--base-color-transparent);
+  /* Background color for text selection highlights */
   --selection-bg-color: var(--bg-color-accent-emphasis);
+  /* Large floating shadow for modals and dialogs */
   --shadow-floating-large: 0px 0px 0px 1px var(--overlay-border-color), 0px 40px 80px var(--base-color-neutral-12);
+  /* Medium floating shadow for popovers and action menus */
   --shadow-floating-medium: 0px 0px 0px 1px var(--overlay-border-color), 0px 8px 16px -4px var(--base-color-neutral-12), 0px 4px 32px -4px var(--base-color-neutral-12), 0px 24px 48px -12px var(--base-color-neutral-12), 0px 48px 96px -24px var(--base-color-neutral-12);
+  /* Small floating shadow for dropdowns, tooltips, and small overlays */
   --shadow-floating-small: 0px 0px 0px 1px var(--overlay-border-color), 0px 6px 12px -3px var(--base-color-neutral-12), 0px 6px 18px var(--base-color-neutral-12);
+  /* Extra large floating shadow for full-screen overlays and sheets */
   --shadow-floating-xlarge: 0px 0px 0px 1px var(--overlay-border-color), 0px 56px 112px var(--base-color-neutral-12);
+  /* Inset shadow for recessed elements */
   --shadow-inset: inset 0px 1px var(--base-color-neutral-13);
+  /* Medium resting shadow for cards and elevated surfaces */
   --shadow-resting-medium: 0px 1px 1px var(--base-color-neutral-12), 0px 3px 6px var(--base-color-neutral-12);
+  /* Small resting shadow for buttons and interactive elements */
   --shadow-resting-small: 0px 1px 1px var(--base-color-neutral-13), 0px 1px 2px var(--base-color-neutral-13);
+  /* Extra small resting shadow for minimal elevation */
   --shadow-resting-xsmall: 0px 1px 1px var(--base-color-neutral-13);
   --side-nav-bg-color-selected: var(--base-color-neutral-0);
   --skeleton-loader-bg-color: var(--base-color-neutral-8);
@@ -3315,12 +3645,19 @@
   --underline-nav-icon-color-rest: var(--fg-color-muted);
   /* Place element behind base content. Use for decorative backgrounds or canvas elements. */
   --z-index-behind: -1;
+  /* Default stacking order. No elevation above surrounding content. */
   --z-index-default: var(--base-z-index-0);
+  /* Dropdown menus and select panels that appear above page content. */
   --z-index-dropdown: var(--base-z-index-200);
+  /* Modal dialogs and full-screen overlays. */
   --z-index-modal: var(--base-z-index-400);
+  /* Overlay backdrops, side panels, and drawers. */
   --z-index-overlay: var(--base-z-index-300);
+  /* Tooltips and popovers that appear above all normal UI. */
   --z-index-popover: var(--base-z-index-500);
+  /* Accessibility skip links. Must always be the topmost layer. */
   --z-index-skip-link: var(--base-z-index-600);
+  /* Sticky elements that remain visible while scrolling. */
   --z-index-sticky: var(--base-z-index-100);
 }
 
@@ -3740,40 +4077,71 @@
   --base-z-index-400: 400;
   --base-z-index-500: 500;
   --base-z-index-600: 600;
+  /* Strong accent background for active states and focused states */
   --bg-color-accent-emphasis: var(--base-color-blue-5);
+  /* Subtle accent background for informational or selected elements */
   --bg-color-accent-muted: var(--base-color-blue-0);
+  /* Strong attention background for prominent warnings */
   --bg-color-attention-emphasis: var(--base-color-yellow-5);
+  /* Subtle attention background for warnings and caution states */
   --bg-color-attention-muted: var(--base-color-yellow-0);
+  /* Pure black background */
   --bg-color-black: var(--base-color-neutral-13);
+  /* Strong background for closed state badges and labels */
   --bg-color-closed-emphasis: var(--bg-color-danger-emphasis);
+  /* Subtle background for closed state indicators (issues, PRs) */
   --bg-color-closed-muted: var(--bg-color-danger-muted);
+  /* Emphasized danger background for critical errors and delete confirmations */
   --bg-color-danger-emphasis: var(--base-color-red-5);
+  /* Muted danger background for error states and destructive action contexts */
   --bg-color-danger-muted: var(--base-color-red-0);
+  /* Default background color for pages and main content areas */
   --bg-color-default: var(--base-color-neutral-0);
+  /* Background for disabled interactive elements */
   --bg-color-disabled: var(--base-color-neutral-2);
+  /* Strong background for completed/done state badges and labels */
   --bg-color-done-emphasis: var(--base-color-purple-5);
+  /* Subtle background for completed/done state indicators */
   --bg-color-done-muted: var(--base-color-purple-0);
+  /* Strong background for draft state badges and labels */
   --bg-color-draft-emphasis: var(--bg-color-neutral-emphasis);
+  /* Subtle background for draft state indicators */
   --bg-color-draft-muted: var(--bg-color-neutral-muted);
+  /* High-emphasis dark background for strong visual contrast */
   --bg-color-emphasis: var(--base-color-neutral-12);
+  /* Inset background for recessed content areas like wells or sunken panels */
   --bg-color-inset: var(--bg-color-muted);
+  /* Inverse background that flips between light and dark modes */
   --bg-color-inverse: var(--base-color-neutral-12);
+  /* Muted background for secondary content areas and subtle grouping */
   --bg-color-muted: var(--base-color-neutral-1);
+  /* Strong neutral background for prominent neutral elements */
   --bg-color-neutral-emphasis: var(--base-color-neutral-9);
+  /* Subtle neutral background for tags, labels, and secondary UI elements */
   --bg-color-neutral-muted: var(--base-color-neutral-8);
   /* Strong background for open state badges and labels */
   --bg-color-open-emphasis: var(--bg-color-success-emphasis);
+  /* Subtle background for open state indicators (issues, PRs) */
   --bg-color-open-muted: var(--bg-color-success-muted);
+  /* Strong severe background for prominent high-priority warnings */
   --bg-color-severe-emphasis: var(--base-color-orange-5);
+  /* Subtle severe background for high-priority warnings */
   --bg-color-severe-muted: var(--base-color-orange-0);
+  /* Strong background for prominent GitHub Sponsors elements */
   --bg-color-sponsors-emphasis: var(--base-color-pink-5);
+  /* Subtle background for GitHub Sponsors content */
   --bg-color-sponsors-muted: var(--base-color-pink-0);
   /* Strong success background for prominent positive actions */
   --bg-color-success-emphasis: hsl(137.1 62.9% 32.7%);
+  /* Subtle success background for positive feedback and completed states */
   --bg-color-success-muted: var(--base-color-green-0);
+  /* Fully transparent background */
   --bg-color-transparent: var(--base-color-transparent);
+  /* Strong background for prominent upsell elements */
   --bg-color-upsell-emphasis: var(--bg-color-done-emphasis);
+  /* Subtle background for upsell and promotional content */
   --bg-color-upsell-muted: var(--bg-color-done-muted);
+  /* Pure white background */
   --bg-color-white: var(--base-color-neutral-0);
   --border-accent-emphasis: var(--border-width-default) solid var(--border-color-accent-emphasis);
   --border-accent-muted: var(--border-width-default) solid var(--border-color-accent-muted);
@@ -3781,35 +4149,65 @@
   --border-attention-muted: var(--border-width-default) solid var(--border-color-attention-muted);
   --border-closed-emphasis: var(--border-danger-emphasis);
   --border-closed-muted: var(--border-danger-muted);
+  /* Strong accent border for selected or focused elements */
   --border-color-accent-emphasis: var(--base-color-blue-5);
+  /* Subtle accent border for selected or focused elements */
   --border-color-accent-muted: var(--base-color-blue-3);
+  /* Strong attention border for prominent warnings */
   --border-color-attention-emphasis: var(--base-color-yellow-5);
+  /* Subtle attention border for warnings and caution states */
   --border-color-attention-muted: var(--base-color-yellow-3);
+  /* Strong border for closed state badges */
   --border-color-closed-emphasis: var(--border-color-danger-emphasis);
+  /* Subtle border for closed state indicators */
   --border-color-closed-muted: var(--border-color-danger-muted);
+  /* Strong danger border for destructive actions and errors */
   --border-color-danger-emphasis: var(--base-color-red-5);
+  /* Subtle danger border for errors and destructive contexts */
   --border-color-danger-muted: var(--base-color-red-3);
+  /* Default border color for most UI elements */
   --border-color-default: var(--base-color-neutral-6);
+  /* Border color for disabled interactive elements */
   --border-color-disabled: var(--base-color-neutral-8);
+  /* Strong border for completed/done state badges */
   --border-color-done-emphasis: var(--base-color-purple-5);
+  /* Subtle border for completed/done state indicators */
   --border-color-done-muted: var(--base-color-purple-3);
+  /* Strong border for draft state badges */
   --border-color-draft-emphasis: var(--border-color-neutral-emphasis);
+  /* Subtle border for draft state indicators */
   --border-color-draft-muted: var(--border-color-neutral-muted);
+  /* Strong border for emphasis and visual weight */
   --border-color-emphasis: var(--base-color-neutral-8);
+  /* Subtle border for secondary elements and light separators */
   --border-color-muted: var(--border-color-default);
+  /* Strong neutral semantic border */
   --border-color-neutral-emphasis: var(--base-color-neutral-9);
+  /* Subtle neutral semantic border */
   --border-color-neutral-muted: var(--border-color-muted);
+  /* Strong border for open state badges */
   --border-color-open-emphasis: var(--border-color-success-emphasis);
+  /* Subtle border for open state indicators */
   --border-color-open-muted: var(--border-color-success-muted);
+  /* Strong severe border for prominent high-priority warnings */
   --border-color-severe-emphasis: var(--base-color-orange-5);
+  /* Subtle severe border for high-priority warnings */
   --border-color-severe-muted: var(--base-color-orange-3);
+  /* Strong border for prominent GitHub Sponsors elements */
   --border-color-sponsors-emphasis: var(--base-color-pink-5);
+  /* Subtle border for GitHub Sponsors content */
   --border-color-sponsors-muted: var(--base-color-pink-3);
+  /* Strong success border for prominent positive elements */
   --border-color-success-emphasis: var(--base-color-green-5);
+  /* Subtle success border for positive feedback elements */
   --border-color-success-muted: var(--base-color-green-3);
+  /* Semi-transparent border for overlays and layered elements. Border-specific token — no bgColor-translucent counterpart exists by design. */
   --border-color-translucent: var(--base-color-neutral-13);
+  /* Fully transparent border */
   --border-color-transparent: var(--base-color-transparent);
+  /* Strong border for prominent upsell elements */
   --border-color-upsell-emphasis: var(--border-color-done-emphasis);
+  /* Subtle border for upsell and promotional content */
   --border-color-upsell-muted: var(--border-color-done-muted);
   --border-danger-emphasis: var(--border-width-default) solid var(--border-color-danger-emphasis);
   --border-danger-muted: var(--border-width-default) solid var(--border-color-danger-muted);
@@ -3841,6 +4239,7 @@
   --border-sponsors-muted: var(--border-width-default) solid var(--border-color-sponsors-muted);
   --border-success-emphasis: var(--border-width-default) solid var(--border-color-success-emphasis);
   --border-success-muted: var(--border-width-default) solid var(--border-color-success-muted);
+  /* Semi-transparent border shorthand for overlays and layered elements. Border-specific token — no bgColor-translucent counterpart exists by design. */
   --border-translucent: var(--border-width-default) solid var(--border-color-translucent);
   --border-transparent: var(--border-width-default) solid var(--border-color-transparent);
   --border-upsell-emphasis: var(--border-width-default) solid var(--border-color-upsell-emphasis);
@@ -3998,70 +4397,99 @@
   --code-mirror-syntax-fg-color-string: var(--base-color-blue-8);
   --code-mirror-syntax-fg-color-support: var(--base-color-blue-6);
   --code-mirror-syntax-fg-color-variable: var(--base-color-orange-6);
-  /* ANSI black for terminal text and backgrounds */
+  /* Deprecated. Use ansi.black instead. */
   --color-ansi-black: var(--ansi-black);
-  /* ANSI bright black (dark gray) for dimmed terminal text */
+  /* Deprecated. Use ansi.blackBright instead. */
   --color-ansi-black-bright: var(--ansi-black-bright);
-  /* ANSI blue for informational terminal text */
+  /* Deprecated. Use ansi.blue instead. */
   --color-ansi-blue: var(--ansi-blue);
-  /* ANSI bright blue for highlighted info in terminal */
+  /* Deprecated. Use ansi.blueBright instead. */
   --color-ansi-blue-bright: var(--ansi-blue-bright);
-  /* ANSI cyan for terminal text */
+  /* Deprecated. Use ansi.cyan instead. */
   --color-ansi-cyan: var(--ansi-cyan);
-  /* ANSI bright cyan for highlighted terminal text */
+  /* Deprecated. Use ansi.cyanBright instead. */
   --color-ansi-cyan-bright: var(--ansi-cyan-bright);
-  /* ANSI gray for secondary terminal text */
+  /* Deprecated. Use ansi.gray instead. */
   --color-ansi-gray: var(--ansi-gray);
-  /* ANSI green for success indicators in terminal */
+  /* Deprecated. Use ansi.green instead. */
   --color-ansi-green: var(--ansi-green);
-  /* ANSI bright green for highlighted success in terminal */
+  /* Deprecated. Use ansi.greenBright instead. */
   --color-ansi-green-bright: var(--ansi-green-bright);
-  /* ANSI magenta for special terminal text */
+  /* Deprecated. Use ansi.magenta instead. */
   --color-ansi-magenta: var(--ansi-magenta);
-  /* ANSI bright magenta for highlighted special text */
+  /* Deprecated. Use ansi.magentaBright instead. */
   --color-ansi-magenta-bright: var(--ansi-magenta-bright);
-  /* ANSI red for errors and alerts in terminal output */
+  /* Deprecated. Use ansi.red instead. */
   --color-ansi-red: var(--ansi-red);
-  /* ANSI bright red for highlighted errors in terminal */
+  /* Deprecated. Use ansi.redBright instead. */
   --color-ansi-red-bright: var(--ansi-red-bright);
-  /* ANSI white for terminal text */
+  /* Deprecated. Use ansi.white instead. */
   --color-ansi-white: var(--ansi-white);
-  /* ANSI bright white for emphasized terminal text */
+  /* Deprecated. Use ansi.whiteBright instead. */
   --color-ansi-white-bright: var(--ansi-white-bright);
-  /* ANSI yellow for warnings in terminal output */
+  /* Deprecated. Use ansi.yellow instead. */
   --color-ansi-yellow: var(--ansi-yellow);
-  /* ANSI bright yellow for highlighted warnings in terminal */
+  /* Deprecated. Use ansi.yellowBright instead. */
   --color-ansi-yellow-bright: var(--ansi-yellow-bright);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterAngle instead. */
   --color-prettylights-syntax-brackethighlighter-angle: var(--prettylights-syntax-bracket-highlighter-angle);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterUnmatched instead. */
   --color-prettylights-syntax-brackethighlighter-unmatched: var(--prettylights-syntax-bracket-highlighter-unmatched);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.bg instead. */
   --color-prettylights-syntax-carriage-return-bg: var(--prettylights-syntax-carriage-return-bg);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.text instead. */
   --color-prettylights-syntax-carriage-return-text: var(--prettylights-syntax-carriage-return-text);
+  /* Deprecated. Use prettylights.syntax.comment instead. */
   --color-prettylights-syntax-comment: var(--prettylights-syntax-comment);
+  /* Deprecated. Use prettylights.syntax.constant instead. */
   --color-prettylights-syntax-constant: var(--prettylights-syntax-constant);
+  /* Deprecated. Use prettylights.syntax.constantOtherReferenceLink instead. */
   --color-prettylights-syntax-constant-other-reference-link: var(--prettylights-syntax-constant-other-reference-link);
+  /* Deprecated. Use prettylights.syntax.entity instead. */
   --color-prettylights-syntax-entity: var(--prettylights-syntax-entity);
+  /* Deprecated. Use prettylights.syntax.entityTag instead. */
   --color-prettylights-syntax-entity-tag: var(--prettylights-syntax-entity-tag);
+  /* Deprecated. Use prettylights.syntax.invalidIllegal.bg instead. */
   --color-prettylights-syntax-invalid-illegal-bg: var(--prettylights-syntax-invalid-illegal-bg);
   /* Deprecated. Use prettylights.syntax.invalidIllegal.text instead. */
   --color-prettylights-syntax-invalid-illegal-text: var(--prettylights-syntax-invalid-illegal-text);
+  /* Deprecated. Use prettylights.syntax.keyword instead. */
   --color-prettylights-syntax-keyword: var(--prettylights-syntax-keyword);
+  /* Deprecated. Use prettylights.syntax.markup.bold instead. */
   --color-prettylights-syntax-markup-bold: var(--prettylights-syntax-markup-bold);
+  /* Deprecated. Use prettylights.syntax.markup.changed.bg instead. */
   --color-prettylights-syntax-markup-changed-bg: var(--prettylights-syntax-markup-changed-bg);
+  /* Deprecated. Use prettylights.syntax.markup.changed.text instead. */
   --color-prettylights-syntax-markup-changed-text: var(--prettylights-syntax-markup-changed-text);
+  /* Deprecated. Use prettylights.syntax.markup.deleted.bg instead. */
   --color-prettylights-syntax-markup-deleted-bg: var(--prettylights-syntax-markup-deleted-bg);
+  /* Deprecated. Use prettylights.syntax.markup.deleted.text instead. */
   --color-prettylights-syntax-markup-deleted-text: var(--prettylights-syntax-markup-deleted-text);
+  /* Deprecated. Use prettylights.syntax.markup.heading instead. */
   --color-prettylights-syntax-markup-heading: var(--prettylights-syntax-markup-heading);
+  /* Deprecated. Use prettylights.syntax.markup.ignored.bg instead. */
   --color-prettylights-syntax-markup-ignored-bg: var(--prettylights-syntax-markup-ignored-bg);
+  /* Deprecated. Use prettylights.syntax.markup.ignored.text instead. */
   --color-prettylights-syntax-markup-ignored-text: var(--prettylights-syntax-markup-ignored-text);
+  /* Deprecated. Use prettylights.syntax.markup.inserted.bg instead. */
   --color-prettylights-syntax-markup-inserted-bg: var(--prettylights-syntax-markup-inserted-bg);
+  /* Deprecated. Use prettylights.syntax.markup.inserted.text instead. */
   --color-prettylights-syntax-markup-inserted-text: var(--prettylights-syntax-markup-inserted-text);
+  /* Deprecated. Use prettylights.syntax.markup.italic instead. */
   --color-prettylights-syntax-markup-italic: var(--prettylights-syntax-markup-italic);
+  /* Deprecated. Use prettylights.syntax.markup.list instead. */
   --color-prettylights-syntax-markup-list: var(--prettylights-syntax-markup-list);
+  /* Deprecated. Use prettylights.syntax.metaDiffRange instead. */
   --color-prettylights-syntax-meta-diff-range: var(--prettylights-syntax-meta-diff-range);
+  /* Deprecated. Use prettylights.syntax.storageModifierImport instead. */
   --color-prettylights-syntax-storage-modifier-import: var(--prettylights-syntax-storage-modifier-import);
+  /* Deprecated. Use prettylights.syntax.string instead. */
   --color-prettylights-syntax-string: var(--prettylights-syntax-string);
+  /* Deprecated. Use prettylights.syntax.stringRegexp instead. */
   --color-prettylights-syntax-string-regexp: var(--prettylights-syntax-string-regexp);
+  /* Deprecated. Use prettylights.syntax.sublimeLinterGutterMark instead. */
   --color-prettylights-syntax-sublimelinter-gutter-mark: var(--prettylights-syntax-sublime-linter-gutter-mark);
+  /* Deprecated. Use prettylights.syntax.variable instead. */
   --color-prettylights-syntax-variable: var(--prettylights-syntax-variable);
   --contribution-default-bg-color-0: var(--base-color-neutral-2);
   --contribution-default-bg-color-1: var(--base-color-green-1);
@@ -4518,29 +4946,49 @@
   --display-yellow-scale-7: var(--base-display-color-yellow-7);
   --display-yellow-scale-8: var(--base-display-color-yellow-8);
   --display-yellow-scale-9: var(--base-display-color-yellow-9);
+  /* Accent text for links and interactive elements */
   --fg-color-accent: var(--base-color-blue-5);
+  /* Attention text for warnings and caution states */
   --fg-color-attention: var(--base-color-yellow-5);
+  /* Pure black text */
   --fg-color-black: var(--base-color-neutral-13);
   /* Text color for closed state indicators (issues, PRs) */
   --fg-color-closed: var(--fg-color-danger);
   /* Danger text for errors and destructive actions */
   --fg-color-danger: hsl(356.2 70.6% 48%);
+  /* Default text color for primary content and headings */
   --fg-color-default: var(--base-color-neutral-13);
+  /* Text color for disabled interactive elements */
   --fg-color-disabled: var(--base-color-neutral-8);
+  /* Text color for completed/done state indicators */
   --fg-color-done: var(--base-color-purple-5);
+  /* Text color for draft state indicators */
   --fg-color-draft: var(--fg-color-neutral);
+  /* Text color for hyperlinks */
   --fg-color-link: var(--fg-color-accent);
+  /* Muted text for secondary content and less important information */
   --fg-color-muted: var(--base-color-neutral-9);
+  /* Neutral semantic text for icons and secondary elements */
   --fg-color-neutral: var(--base-color-neutral-9);
+  /* Text color for use on emphasis backgrounds */
   --fg-color-on-emphasis: var(--base-color-neutral-0);
+  /* Text color for use on inverse backgrounds */
   --fg-color-on-inverse: var(--base-color-neutral-0);
+  /* Text color for open state indicators (issues, PRs) */
   --fg-color-open: var(--fg-color-success);
+  /* Severe text for high-priority warnings */
   --fg-color-severe: var(--base-color-orange-5);
+  /* Text color for GitHub Sponsors content */
   --fg-color-sponsors: var(--base-color-pink-5);
+  /* Success text for positive feedback and completed states */
   --fg-color-success: var(--base-color-green-5);
+  /* Text color for upsell and promotional content */
   --fg-color-upsell: var(--fg-color-done);
+  /* Pure white text */
   --fg-color-white: var(--base-color-neutral-0);
+  /* Focus ring outline for keyboard navigation and accessibility. */
   --focus-outline: var(--focus-outline-width) solid var(--focus-outline-color);
+  /* Outline color for focus states on interactive elements */
   --focus-outline-color: var(--border-color-accent-emphasis);
   /* Focus outline offset (-2px). Negative value creates an inset outline for keyboard focus indicators, ensuring the focus ring stays within the element bounds */
   --focus-outline-offset: -2px;
@@ -4695,27 +5143,35 @@
   --label-yellow-fg-color-hover: var(--base-display-color-yellow-7);
   --label-yellow-fg-color-rest: var(--base-display-color-yellow-6);
   --menu-bg-color-active: var(--base-color-transparent);
+  /* Longer duration for complex multi-step animations or large-scale layout shifts. Use sparingly. */
   --motion-duration-long: var(--base-duration-500);
+  /* Standard duration for elements entering or exiting the viewport, such as modals and dropdowns. */
   --motion-duration-medium: var(--base-duration-300);
+  /* Fast micro-interactions like hover, focus ring, and color shifts. */
   --motion-duration-micro: var(--base-duration-100);
+  /* Quick transitions for state changes like expand/collapse, toggles, and visibility changes. */
   --motion-duration-short: var(--base-duration-200);
-  /* Decelerating motion. Use for elements entering the viewport or appearing on screen. */
+  /* Decelerating easing for elements entering the viewport or appearing on screen. */
   --motion-easing-enter: var(--base-easing-ease-out);
-  /* Accelerating motion. Use for elements exiting the viewport (moving off-screen). */
+  /* Accelerating easing for elements exiting the viewport or leaving the screen. */
   --motion-easing-exit: var(--base-easing-ease-in);
-  /* CSS default easing. Use for hover state changes and micro-interactions. */
+  /* Easing for hover state changes and micro-interactions. */
   --motion-easing-hover: var(--base-easing-ease);
   /* Constant motion with no acceleration. Use for continuous animations like progress bars or loaders. */
   --motion-easing-linear: var(--base-easing-linear);
-  /* Smooth acceleration and deceleration. Use for elements moving or morphing within the viewport. */
+  /* Smooth easing for elements moving or morphing within the viewport. */
   --motion-easing-move: var(--base-easing-ease-in-out);
+  /* Transition for elements entering the viewport, such as modals, dropdowns, and tooltips. */
   --motion-transition-enter: var(--motion-duration-medium) 0ms var(--motion-easing-enter);
+  /* Transition for elements exiting the viewport, such as closing modals and dismissing dropdowns. */
   --motion-transition-exit: var(--motion-duration-short) 0ms var(--motion-easing-exit);
+  /* Transition for hover state changes on interactive elements like buttons and links. */
   --motion-transition-hover: var(--motion-duration-micro) 0ms var(--motion-easing-hover);
+  /* Transition for state changes like toggles, expand/collapse, and visibility changes. */
   --motion-transition-state-change: var(--motion-duration-short) 0ms var(--motion-easing-move);
-  /* Focus outline offset (-2px). Negative value creates an inset outline for keyboard focus indicators, ensuring the focus ring stays within the element bounds */
+  /* Deprecated. Use focus.outline-offset instead. */
   --outline-focus-offset: var(--focus-outline-offset);
-  /* Focus outline width (2px). Standard width for keyboard focus indicators to meet WCAG 2.4.7 accessibility requirements */
+  /* Deprecated. Use focus.outline-width instead. */
   --outline-focus-width: var(--focus-outline-width);
   --overlay-backdrop-bg-color: var(--base-color-neutral-7);
   --overlay-bg-color: var(--base-color-neutral-0);
@@ -4737,39 +5193,71 @@
   --overlay-width-xlarge: 960px;
   --overlay-width-xsmall: 192px;
   --page-header-bg-color: var(--bg-color-muted);
+  /* Syntax highlighting color for angle brackets */
   --prettylights-syntax-bracket-highlighter-angle: var(--base-color-neutral-9);
+  /* Syntax highlighting color for unmatched brackets */
   --prettylights-syntax-bracket-highlighter-unmatched: var(--base-color-red-7);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterAngle instead. */
   --prettylights-syntax-brackethighlighter-angle: var(--prettylights-syntax-bracket-highlighter-angle);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterUnmatched instead. */
   --prettylights-syntax-brackethighlighter-unmatched: var(--prettylights-syntax-bracket-highlighter-unmatched);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.bg instead. */
   --prettylights-syntax-carriage-return-bg: var(--prettylights-syntax-carriage-return-bg);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.text instead. */
   --prettylights-syntax-carriage-return-text: var(--prettylights-syntax-carriage-return-text);
+  /* Syntax highlighting color for code comments */
   --prettylights-syntax-comment: var(--base-color-neutral-9);
+  /* Syntax highlighting color for constants and literal values */
   --prettylights-syntax-constant: var(--base-color-blue-6);
+  /* Deprecated. Use prettylights.syntax.constantOtherReferenceLink instead. */
   --prettylights-syntax-constant-other-reference-link: var(--prettylights-syntax-constant-other-reference-link);
+  /* Syntax highlighting color for class names, type definitions, and declarations */
   --prettylights-syntax-entity: var(--base-color-purple-6);
+  /* Deprecated. Use prettylights.syntax.entityTag instead. */
   --prettylights-syntax-entity-tag: var(--prettylights-syntax-entity-tag);
+  /* Deprecated. Use prettylights.syntax.invalidIllegal.bg instead. */
   --prettylights-syntax-invalid-illegal-bg: var(--prettylights-syntax-invalid-illegal-bg);
-  /* Danger text for errors and destructive actions */
+  /* Deprecated. Use prettylights.syntax.invalidIllegal.text instead. */
   --prettylights-syntax-invalid-illegal-text: var(--prettylights-syntax-invalid-illegal-text);
+  /* Syntax highlighting color for language keywords (if, else, return) */
   --prettylights-syntax-keyword: var(--base-color-red-5);
+  /* Syntax highlighting color for bold text in markdown */
   --prettylights-syntax-markup-bold: var(--base-color-neutral-13);
+  /* Background color for changed lines in diff views */
   --prettylights-syntax-markup-changed-bg: var(--base-color-orange-1);
+  /* Text color for changed lines in diff views */
   --prettylights-syntax-markup-changed-text: var(--base-color-orange-6);
+  /* Background color for deleted lines in diff views */
   --prettylights-syntax-markup-deleted-bg: var(--base-color-red-0);
+  /* Text color for deleted lines in diff views */
   --prettylights-syntax-markup-deleted-text: var(--base-color-red-7);
+  /* Syntax highlighting color for headings in markdown */
   --prettylights-syntax-markup-heading: var(--base-color-blue-6);
+  /* Background color for ignored content in diffs */
   --prettylights-syntax-markup-ignored-bg: var(--base-color-blue-6);
+  /* Text color for ignored content in diffs */
   --prettylights-syntax-markup-ignored-text: var(--base-color-neutral-6);
+  /* Background color for inserted lines in diff views */
   --prettylights-syntax-markup-inserted-bg: var(--base-color-green-0);
+  /* Text color for inserted lines in diff views */
   --prettylights-syntax-markup-inserted-text: var(--base-color-green-6);
+  /* Syntax highlighting color for italic text in markdown */
   --prettylights-syntax-markup-italic: var(--base-color-neutral-13);
+  /* Syntax highlighting color for list markers in markdown */
   --prettylights-syntax-markup-list: var(--base-color-yellow-9);
+  /* Deprecated. Use prettylights.syntax.metaDiffRange instead. */
   --prettylights-syntax-meta-diff-range: var(--prettylights-syntax-meta-diff-range);
+  /* Deprecated. Use prettylights.syntax.storageModifierImport instead. */
   --prettylights-syntax-storage-modifier-import: var(--prettylights-syntax-storage-modifier-import);
+  /* Syntax highlighting color for string literals */
   --prettylights-syntax-string: var(--base-color-blue-8);
+  /* Deprecated. Use prettylights.syntax.stringRegexp instead. */
   --prettylights-syntax-string-regexp: var(--prettylights-syntax-string-regexp);
+  /* Color for linter gutter marks in code editors */
   --prettylights-syntax-sublime-linter-gutter-mark: var(--base-color-neutral-8);
+  /* Deprecated. Use prettylights.syntax.sublimeLinterGutterMark instead. */
   --prettylights-syntax-sublimelinter-gutter-mark: var(--prettylights-syntax-sublime-linter-gutter-mark);
+  /* Syntax highlighting color for variables and parameters */
   --prettylights-syntax-variable: var(--base-color-orange-6);
   --progress-bar-bg-color-accent: var(--bg-color-accent-emphasis);
   --progress-bar-bg-color-attention: var(--bg-color-attention-emphasis);
@@ -4788,14 +5276,23 @@
   --reaction-button-selected-fg-color-rest: var(--fg-color-link);
   --select-menu-bg-color-active: var(--base-color-blue-1);
   --select-menu-border-color: var(--base-color-transparent);
+  /* Background color for text selection highlights */
   --selection-bg-color: var(--bg-color-accent-emphasis);
+  /* Large floating shadow for modals and dialogs */
   --shadow-floating-large: 0px 0px 0px 1px var(--overlay-border-color), 0px 40px 80px var(--base-color-neutral-12);
+  /* Medium floating shadow for popovers and action menus */
   --shadow-floating-medium: 0px 0px 0px 1px var(--overlay-border-color), 0px 8px 16px -4px var(--base-color-neutral-12), 0px 4px 32px -4px var(--base-color-neutral-12), 0px 24px 48px -12px var(--base-color-neutral-12), 0px 48px 96px -24px var(--base-color-neutral-12);
+  /* Small floating shadow for dropdowns, tooltips, and small overlays */
   --shadow-floating-small: 0px 0px 0px 1px var(--overlay-border-color), 0px 6px 12px -3px var(--base-color-neutral-12), 0px 6px 18px var(--base-color-neutral-12);
+  /* Extra large floating shadow for full-screen overlays and sheets */
   --shadow-floating-xlarge: 0px 0px 0px 1px var(--overlay-border-color), 0px 56px 112px var(--base-color-neutral-12);
+  /* Inset shadow for recessed elements */
   --shadow-inset: inset 0px 1px var(--base-color-neutral-13);
+  /* Medium resting shadow for cards and elevated surfaces */
   --shadow-resting-medium: 0px 1px 1px var(--base-color-neutral-12), 0px 3px 6px var(--base-color-neutral-12);
+  /* Small resting shadow for buttons and interactive elements */
   --shadow-resting-small: 0px 1px 1px var(--base-color-neutral-13), 0px 1px 2px var(--base-color-neutral-13);
+  /* Extra small resting shadow for minimal elevation */
   --shadow-resting-xsmall: 0px 1px 1px var(--base-color-neutral-13);
   --side-nav-bg-color-selected: var(--base-color-neutral-0);
   --skeleton-loader-bg-color: var(--base-color-neutral-8);
@@ -4976,12 +5473,19 @@
   --underline-nav-icon-color-rest: var(--fg-color-muted);
   /* Place element behind base content. Use for decorative backgrounds or canvas elements. */
   --z-index-behind: -1;
+  /* Default stacking order. No elevation above surrounding content. */
   --z-index-default: var(--base-z-index-0);
+  /* Dropdown menus and select panels that appear above page content. */
   --z-index-dropdown: var(--base-z-index-200);
+  /* Modal dialogs and full-screen overlays. */
   --z-index-modal: var(--base-z-index-400);
+  /* Overlay backdrops, side panels, and drawers. */
   --z-index-overlay: var(--base-z-index-300);
+  /* Tooltips and popovers that appear above all normal UI. */
   --z-index-popover: var(--base-z-index-500);
+  /* Accessibility skip links. Must always be the topmost layer. */
   --z-index-skip-link: var(--base-z-index-600);
+  /* Sticky elements that remain visible while scrolling. */
   --z-index-sticky: var(--base-z-index-100);
 }
 
@@ -5401,40 +5905,71 @@
   --base-z-index-400: 400;
   --base-z-index-500: 500;
   --base-z-index-600: 600;
+  /* Strong accent background for active states and focused states */
   --bg-color-accent-emphasis: var(--base-color-blue-5);
+  /* Subtle accent background for informational or selected elements */
   --bg-color-accent-muted: var(--base-color-blue-0);
+  /* Strong attention background for prominent warnings */
   --bg-color-attention-emphasis: var(--base-color-yellow-5);
+  /* Subtle attention background for warnings and caution states */
   --bg-color-attention-muted: var(--base-color-yellow-0);
+  /* Pure black background */
   --bg-color-black: var(--base-color-neutral-13);
+  /* Strong background for closed state badges and labels */
   --bg-color-closed-emphasis: var(--bg-color-danger-emphasis);
+  /* Subtle background for closed state indicators (issues, PRs) */
   --bg-color-closed-muted: var(--bg-color-danger-muted);
+  /* Emphasized danger background for critical errors and delete confirmations */
   --bg-color-danger-emphasis: var(--base-color-red-5);
+  /* Muted danger background for error states and destructive action contexts */
   --bg-color-danger-muted: var(--base-color-red-0);
+  /* Default background color for pages and main content areas */
   --bg-color-default: var(--base-color-neutral-0);
+  /* Background for disabled interactive elements */
   --bg-color-disabled: var(--base-color-neutral-2);
+  /* Strong background for completed/done state badges and labels */
   --bg-color-done-emphasis: var(--base-color-purple-5);
+  /* Subtle background for completed/done state indicators */
   --bg-color-done-muted: var(--base-color-purple-0);
+  /* Strong background for draft state badges and labels */
   --bg-color-draft-emphasis: var(--bg-color-neutral-emphasis);
+  /* Subtle background for draft state indicators */
   --bg-color-draft-muted: var(--bg-color-neutral-muted);
+  /* High-emphasis dark background for strong visual contrast */
   --bg-color-emphasis: var(--base-color-neutral-12);
+  /* Inset background for recessed content areas like wells or sunken panels */
   --bg-color-inset: var(--bg-color-muted);
+  /* Inverse background that flips between light and dark modes */
   --bg-color-inverse: var(--base-color-neutral-12);
+  /* Muted background for secondary content areas and subtle grouping */
   --bg-color-muted: var(--base-color-neutral-1);
+  /* Strong neutral background for prominent neutral elements */
   --bg-color-neutral-emphasis: var(--base-color-neutral-9);
+  /* Subtle neutral background for tags, labels, and secondary UI elements */
   --bg-color-neutral-muted: var(--base-color-neutral-8);
   /* Strong background for open state badges and labels */
   --bg-color-open-emphasis: var(--bg-color-success-emphasis);
+  /* Subtle background for open state indicators (issues, PRs) */
   --bg-color-open-muted: var(--bg-color-success-muted);
+  /* Strong severe background for prominent high-priority warnings */
   --bg-color-severe-emphasis: var(--base-color-orange-5);
+  /* Subtle severe background for high-priority warnings */
   --bg-color-severe-muted: var(--base-color-orange-0);
+  /* Strong background for prominent GitHub Sponsors elements */
   --bg-color-sponsors-emphasis: var(--base-color-pink-5);
+  /* Subtle background for GitHub Sponsors content */
   --bg-color-sponsors-muted: var(--base-color-pink-0);
   /* Strong success background for prominent positive actions */
   --bg-color-success-emphasis: hsl(137.1 62.9% 32.7%);
+  /* Subtle success background for positive feedback and completed states */
   --bg-color-success-muted: var(--base-color-green-0);
+  /* Fully transparent background */
   --bg-color-transparent: var(--base-color-transparent);
+  /* Strong background for prominent upsell elements */
   --bg-color-upsell-emphasis: var(--bg-color-done-emphasis);
+  /* Subtle background for upsell and promotional content */
   --bg-color-upsell-muted: var(--bg-color-done-muted);
+  /* Pure white background */
   --bg-color-white: var(--base-color-neutral-0);
   --border-accent-emphasis: var(--border-width-default) solid var(--border-color-accent-emphasis);
   --border-accent-muted: var(--border-width-default) solid var(--border-color-accent-muted);
@@ -5442,35 +5977,65 @@
   --border-attention-muted: var(--border-width-default) solid var(--border-color-attention-muted);
   --border-closed-emphasis: var(--border-danger-emphasis);
   --border-closed-muted: var(--border-danger-muted);
+  /* Strong accent border for selected or focused elements */
   --border-color-accent-emphasis: var(--base-color-blue-5);
+  /* Subtle accent border for selected or focused elements */
   --border-color-accent-muted: var(--base-color-blue-3);
+  /* Strong attention border for prominent warnings */
   --border-color-attention-emphasis: var(--base-color-yellow-5);
+  /* Subtle attention border for warnings and caution states */
   --border-color-attention-muted: var(--base-color-yellow-3);
+  /* Strong border for closed state badges */
   --border-color-closed-emphasis: var(--border-color-danger-emphasis);
+  /* Subtle border for closed state indicators */
   --border-color-closed-muted: var(--border-color-danger-muted);
+  /* Strong danger border for destructive actions and errors */
   --border-color-danger-emphasis: var(--base-color-red-5);
+  /* Subtle danger border for errors and destructive contexts */
   --border-color-danger-muted: var(--base-color-red-3);
+  /* Default border color for most UI elements */
   --border-color-default: var(--base-color-neutral-6);
+  /* Border color for disabled interactive elements */
   --border-color-disabled: var(--base-color-neutral-8);
+  /* Strong border for completed/done state badges */
   --border-color-done-emphasis: var(--base-color-purple-5);
+  /* Subtle border for completed/done state indicators */
   --border-color-done-muted: var(--base-color-purple-3);
+  /* Strong border for draft state badges */
   --border-color-draft-emphasis: var(--border-color-neutral-emphasis);
+  /* Subtle border for draft state indicators */
   --border-color-draft-muted: var(--border-color-neutral-muted);
+  /* Strong border for emphasis and visual weight */
   --border-color-emphasis: var(--base-color-neutral-8);
+  /* Subtle border for secondary elements and light separators */
   --border-color-muted: var(--border-color-default);
+  /* Strong neutral semantic border */
   --border-color-neutral-emphasis: var(--base-color-neutral-9);
+  /* Subtle neutral semantic border */
   --border-color-neutral-muted: var(--border-color-muted);
+  /* Strong border for open state badges */
   --border-color-open-emphasis: var(--border-color-success-emphasis);
+  /* Subtle border for open state indicators */
   --border-color-open-muted: var(--border-color-success-muted);
+  /* Strong severe border for prominent high-priority warnings */
   --border-color-severe-emphasis: var(--base-color-orange-5);
+  /* Subtle severe border for high-priority warnings */
   --border-color-severe-muted: var(--base-color-orange-3);
+  /* Strong border for prominent GitHub Sponsors elements */
   --border-color-sponsors-emphasis: var(--base-color-pink-5);
+  /* Subtle border for GitHub Sponsors content */
   --border-color-sponsors-muted: var(--base-color-pink-3);
+  /* Strong success border for prominent positive elements */
   --border-color-success-emphasis: var(--base-color-green-5);
+  /* Subtle success border for positive feedback elements */
   --border-color-success-muted: var(--base-color-green-3);
+  /* Semi-transparent border for overlays and layered elements. Border-specific token — no bgColor-translucent counterpart exists by design. */
   --border-color-translucent: var(--base-color-neutral-13);
+  /* Fully transparent border */
   --border-color-transparent: var(--base-color-transparent);
+  /* Strong border for prominent upsell elements */
   --border-color-upsell-emphasis: var(--border-color-done-emphasis);
+  /* Subtle border for upsell and promotional content */
   --border-color-upsell-muted: var(--border-color-done-muted);
   --border-danger-emphasis: var(--border-width-default) solid var(--border-color-danger-emphasis);
   --border-danger-muted: var(--border-width-default) solid var(--border-color-danger-muted);
@@ -5502,6 +6067,7 @@
   --border-sponsors-muted: var(--border-width-default) solid var(--border-color-sponsors-muted);
   --border-success-emphasis: var(--border-width-default) solid var(--border-color-success-emphasis);
   --border-success-muted: var(--border-width-default) solid var(--border-color-success-muted);
+  /* Semi-transparent border shorthand for overlays and layered elements. Border-specific token — no bgColor-translucent counterpart exists by design. */
   --border-translucent: var(--border-width-default) solid var(--border-color-translucent);
   --border-transparent: var(--border-width-default) solid var(--border-color-transparent);
   --border-upsell-emphasis: var(--border-width-default) solid var(--border-color-upsell-emphasis);
@@ -5659,70 +6225,99 @@
   --code-mirror-syntax-fg-color-string: var(--base-color-blue-8);
   --code-mirror-syntax-fg-color-support: var(--base-color-blue-6);
   --code-mirror-syntax-fg-color-variable: var(--base-color-orange-6);
-  /* ANSI black for terminal text and backgrounds */
+  /* Deprecated. Use ansi.black instead. */
   --color-ansi-black: var(--ansi-black);
-  /* ANSI bright black (dark gray) for dimmed terminal text */
+  /* Deprecated. Use ansi.blackBright instead. */
   --color-ansi-black-bright: var(--ansi-black-bright);
-  /* ANSI blue for informational terminal text */
+  /* Deprecated. Use ansi.blue instead. */
   --color-ansi-blue: var(--ansi-blue);
-  /* ANSI bright blue for highlighted info in terminal */
+  /* Deprecated. Use ansi.blueBright instead. */
   --color-ansi-blue-bright: var(--ansi-blue-bright);
-  /* ANSI cyan for terminal text */
+  /* Deprecated. Use ansi.cyan instead. */
   --color-ansi-cyan: var(--ansi-cyan);
-  /* ANSI bright cyan for highlighted terminal text */
+  /* Deprecated. Use ansi.cyanBright instead. */
   --color-ansi-cyan-bright: var(--ansi-cyan-bright);
-  /* ANSI gray for secondary terminal text */
+  /* Deprecated. Use ansi.gray instead. */
   --color-ansi-gray: var(--ansi-gray);
-  /* ANSI green for success indicators in terminal */
+  /* Deprecated. Use ansi.green instead. */
   --color-ansi-green: var(--ansi-green);
-  /* ANSI bright green for highlighted success in terminal */
+  /* Deprecated. Use ansi.greenBright instead. */
   --color-ansi-green-bright: var(--ansi-green-bright);
-  /* ANSI magenta for special terminal text */
+  /* Deprecated. Use ansi.magenta instead. */
   --color-ansi-magenta: var(--ansi-magenta);
-  /* ANSI bright magenta for highlighted special text */
+  /* Deprecated. Use ansi.magentaBright instead. */
   --color-ansi-magenta-bright: var(--ansi-magenta-bright);
-  /* ANSI red for errors and alerts in terminal output */
+  /* Deprecated. Use ansi.red instead. */
   --color-ansi-red: var(--ansi-red);
-  /* ANSI bright red for highlighted errors in terminal */
+  /* Deprecated. Use ansi.redBright instead. */
   --color-ansi-red-bright: var(--ansi-red-bright);
-  /* ANSI white for terminal text */
+  /* Deprecated. Use ansi.white instead. */
   --color-ansi-white: var(--ansi-white);
-  /* ANSI bright white for emphasized terminal text */
+  /* Deprecated. Use ansi.whiteBright instead. */
   --color-ansi-white-bright: var(--ansi-white-bright);
-  /* ANSI yellow for warnings in terminal output */
+  /* Deprecated. Use ansi.yellow instead. */
   --color-ansi-yellow: var(--ansi-yellow);
-  /* ANSI bright yellow for highlighted warnings in terminal */
+  /* Deprecated. Use ansi.yellowBright instead. */
   --color-ansi-yellow-bright: var(--ansi-yellow-bright);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterAngle instead. */
   --color-prettylights-syntax-brackethighlighter-angle: var(--prettylights-syntax-bracket-highlighter-angle);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterUnmatched instead. */
   --color-prettylights-syntax-brackethighlighter-unmatched: var(--prettylights-syntax-bracket-highlighter-unmatched);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.bg instead. */
   --color-prettylights-syntax-carriage-return-bg: var(--prettylights-syntax-carriage-return-bg);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.text instead. */
   --color-prettylights-syntax-carriage-return-text: var(--prettylights-syntax-carriage-return-text);
+  /* Deprecated. Use prettylights.syntax.comment instead. */
   --color-prettylights-syntax-comment: var(--prettylights-syntax-comment);
+  /* Deprecated. Use prettylights.syntax.constant instead. */
   --color-prettylights-syntax-constant: var(--prettylights-syntax-constant);
+  /* Deprecated. Use prettylights.syntax.constantOtherReferenceLink instead. */
   --color-prettylights-syntax-constant-other-reference-link: var(--prettylights-syntax-constant-other-reference-link);
+  /* Deprecated. Use prettylights.syntax.entity instead. */
   --color-prettylights-syntax-entity: var(--prettylights-syntax-entity);
+  /* Deprecated. Use prettylights.syntax.entityTag instead. */
   --color-prettylights-syntax-entity-tag: var(--prettylights-syntax-entity-tag);
+  /* Deprecated. Use prettylights.syntax.invalidIllegal.bg instead. */
   --color-prettylights-syntax-invalid-illegal-bg: var(--prettylights-syntax-invalid-illegal-bg);
   /* Deprecated. Use prettylights.syntax.invalidIllegal.text instead. */
   --color-prettylights-syntax-invalid-illegal-text: var(--prettylights-syntax-invalid-illegal-text);
+  /* Deprecated. Use prettylights.syntax.keyword instead. */
   --color-prettylights-syntax-keyword: var(--prettylights-syntax-keyword);
+  /* Deprecated. Use prettylights.syntax.markup.bold instead. */
   --color-prettylights-syntax-markup-bold: var(--prettylights-syntax-markup-bold);
+  /* Deprecated. Use prettylights.syntax.markup.changed.bg instead. */
   --color-prettylights-syntax-markup-changed-bg: var(--prettylights-syntax-markup-changed-bg);
+  /* Deprecated. Use prettylights.syntax.markup.changed.text instead. */
   --color-prettylights-syntax-markup-changed-text: var(--prettylights-syntax-markup-changed-text);
+  /* Deprecated. Use prettylights.syntax.markup.deleted.bg instead. */
   --color-prettylights-syntax-markup-deleted-bg: var(--prettylights-syntax-markup-deleted-bg);
+  /* Deprecated. Use prettylights.syntax.markup.deleted.text instead. */
   --color-prettylights-syntax-markup-deleted-text: var(--prettylights-syntax-markup-deleted-text);
+  /* Deprecated. Use prettylights.syntax.markup.heading instead. */
   --color-prettylights-syntax-markup-heading: var(--prettylights-syntax-markup-heading);
+  /* Deprecated. Use prettylights.syntax.markup.ignored.bg instead. */
   --color-prettylights-syntax-markup-ignored-bg: var(--prettylights-syntax-markup-ignored-bg);
+  /* Deprecated. Use prettylights.syntax.markup.ignored.text instead. */
   --color-prettylights-syntax-markup-ignored-text: var(--prettylights-syntax-markup-ignored-text);
+  /* Deprecated. Use prettylights.syntax.markup.inserted.bg instead. */
   --color-prettylights-syntax-markup-inserted-bg: var(--prettylights-syntax-markup-inserted-bg);
+  /* Deprecated. Use prettylights.syntax.markup.inserted.text instead. */
   --color-prettylights-syntax-markup-inserted-text: var(--prettylights-syntax-markup-inserted-text);
+  /* Deprecated. Use prettylights.syntax.markup.italic instead. */
   --color-prettylights-syntax-markup-italic: var(--prettylights-syntax-markup-italic);
+  /* Deprecated. Use prettylights.syntax.markup.list instead. */
   --color-prettylights-syntax-markup-list: var(--prettylights-syntax-markup-list);
+  /* Deprecated. Use prettylights.syntax.metaDiffRange instead. */
   --color-prettylights-syntax-meta-diff-range: var(--prettylights-syntax-meta-diff-range);
+  /* Deprecated. Use prettylights.syntax.storageModifierImport instead. */
   --color-prettylights-syntax-storage-modifier-import: var(--prettylights-syntax-storage-modifier-import);
+  /* Deprecated. Use prettylights.syntax.string instead. */
   --color-prettylights-syntax-string: var(--prettylights-syntax-string);
+  /* Deprecated. Use prettylights.syntax.stringRegexp instead. */
   --color-prettylights-syntax-string-regexp: var(--prettylights-syntax-string-regexp);
+  /* Deprecated. Use prettylights.syntax.sublimeLinterGutterMark instead. */
   --color-prettylights-syntax-sublimelinter-gutter-mark: var(--prettylights-syntax-sublime-linter-gutter-mark);
+  /* Deprecated. Use prettylights.syntax.variable instead. */
   --color-prettylights-syntax-variable: var(--prettylights-syntax-variable);
   --contribution-default-bg-color-0: var(--base-color-neutral-2);
   --contribution-default-bg-color-1: var(--base-color-green-1);
@@ -6179,29 +6774,49 @@
   --display-yellow-scale-7: var(--base-display-color-yellow-7);
   --display-yellow-scale-8: var(--base-display-color-yellow-8);
   --display-yellow-scale-9: var(--base-display-color-yellow-9);
+  /* Accent text for links and interactive elements */
   --fg-color-accent: var(--base-color-blue-5);
+  /* Attention text for warnings and caution states */
   --fg-color-attention: var(--base-color-yellow-5);
+  /* Pure black text */
   --fg-color-black: var(--base-color-neutral-13);
   /* Text color for closed state indicators (issues, PRs) */
   --fg-color-closed: var(--fg-color-danger);
   /* Danger text for errors and destructive actions */
   --fg-color-danger: hsl(356.2 70.6% 48%);
+  /* Default text color for primary content and headings */
   --fg-color-default: var(--base-color-neutral-13);
+  /* Text color for disabled interactive elements */
   --fg-color-disabled: var(--base-color-neutral-8);
+  /* Text color for completed/done state indicators */
   --fg-color-done: var(--base-color-purple-5);
+  /* Text color for draft state indicators */
   --fg-color-draft: var(--fg-color-neutral);
+  /* Text color for hyperlinks */
   --fg-color-link: var(--fg-color-accent);
+  /* Muted text for secondary content and less important information */
   --fg-color-muted: var(--base-color-neutral-9);
+  /* Neutral semantic text for icons and secondary elements */
   --fg-color-neutral: var(--base-color-neutral-9);
+  /* Text color for use on emphasis backgrounds */
   --fg-color-on-emphasis: var(--base-color-neutral-0);
+  /* Text color for use on inverse backgrounds */
   --fg-color-on-inverse: var(--base-color-neutral-0);
+  /* Text color for open state indicators (issues, PRs) */
   --fg-color-open: var(--fg-color-success);
+  /* Severe text for high-priority warnings */
   --fg-color-severe: var(--base-color-orange-5);
+  /* Text color for GitHub Sponsors content */
   --fg-color-sponsors: var(--base-color-pink-5);
+  /* Success text for positive feedback and completed states */
   --fg-color-success: var(--base-color-green-5);
+  /* Text color for upsell and promotional content */
   --fg-color-upsell: var(--fg-color-done);
+  /* Pure white text */
   --fg-color-white: var(--base-color-neutral-0);
+  /* Focus ring outline for keyboard navigation and accessibility. */
   --focus-outline: var(--focus-outline-width) solid var(--focus-outline-color);
+  /* Outline color for focus states on interactive elements */
   --focus-outline-color: var(--border-color-accent-emphasis);
   /* Focus outline offset (-2px). Negative value creates an inset outline for keyboard focus indicators, ensuring the focus ring stays within the element bounds */
   --focus-outline-offset: -2px;
@@ -6356,27 +6971,35 @@
   --label-yellow-fg-color-hover: var(--base-display-color-yellow-7);
   --label-yellow-fg-color-rest: var(--base-display-color-yellow-6);
   --menu-bg-color-active: var(--base-color-transparent);
+  /* Longer duration for complex multi-step animations or large-scale layout shifts. Use sparingly. */
   --motion-duration-long: var(--base-duration-500);
+  /* Standard duration for elements entering or exiting the viewport, such as modals and dropdowns. */
   --motion-duration-medium: var(--base-duration-300);
+  /* Fast micro-interactions like hover, focus ring, and color shifts. */
   --motion-duration-micro: var(--base-duration-100);
+  /* Quick transitions for state changes like expand/collapse, toggles, and visibility changes. */
   --motion-duration-short: var(--base-duration-200);
-  /* Decelerating motion. Use for elements entering the viewport or appearing on screen. */
+  /* Decelerating easing for elements entering the viewport or appearing on screen. */
   --motion-easing-enter: var(--base-easing-ease-out);
-  /* Accelerating motion. Use for elements exiting the viewport (moving off-screen). */
+  /* Accelerating easing for elements exiting the viewport or leaving the screen. */
   --motion-easing-exit: var(--base-easing-ease-in);
-  /* CSS default easing. Use for hover state changes and micro-interactions. */
+  /* Easing for hover state changes and micro-interactions. */
   --motion-easing-hover: var(--base-easing-ease);
   /* Constant motion with no acceleration. Use for continuous animations like progress bars or loaders. */
   --motion-easing-linear: var(--base-easing-linear);
-  /* Smooth acceleration and deceleration. Use for elements moving or morphing within the viewport. */
+  /* Smooth easing for elements moving or morphing within the viewport. */
   --motion-easing-move: var(--base-easing-ease-in-out);
+  /* Transition for elements entering the viewport, such as modals, dropdowns, and tooltips. */
   --motion-transition-enter: var(--motion-duration-medium) 0ms var(--motion-easing-enter);
+  /* Transition for elements exiting the viewport, such as closing modals and dismissing dropdowns. */
   --motion-transition-exit: var(--motion-duration-short) 0ms var(--motion-easing-exit);
+  /* Transition for hover state changes on interactive elements like buttons and links. */
   --motion-transition-hover: var(--motion-duration-micro) 0ms var(--motion-easing-hover);
+  /* Transition for state changes like toggles, expand/collapse, and visibility changes. */
   --motion-transition-state-change: var(--motion-duration-short) 0ms var(--motion-easing-move);
-  /* Focus outline offset (-2px). Negative value creates an inset outline for keyboard focus indicators, ensuring the focus ring stays within the element bounds */
+  /* Deprecated. Use focus.outline-offset instead. */
   --outline-focus-offset: var(--focus-outline-offset);
-  /* Focus outline width (2px). Standard width for keyboard focus indicators to meet WCAG 2.4.7 accessibility requirements */
+  /* Deprecated. Use focus.outline-width instead. */
   --outline-focus-width: var(--focus-outline-width);
   --overlay-backdrop-bg-color: var(--base-color-neutral-7);
   --overlay-bg-color: var(--base-color-neutral-0);
@@ -6398,39 +7021,71 @@
   --overlay-width-xlarge: 960px;
   --overlay-width-xsmall: 192px;
   --page-header-bg-color: var(--bg-color-muted);
+  /* Syntax highlighting color for angle brackets */
   --prettylights-syntax-bracket-highlighter-angle: var(--base-color-neutral-9);
+  /* Syntax highlighting color for unmatched brackets */
   --prettylights-syntax-bracket-highlighter-unmatched: var(--base-color-red-7);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterAngle instead. */
   --prettylights-syntax-brackethighlighter-angle: var(--prettylights-syntax-bracket-highlighter-angle);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterUnmatched instead. */
   --prettylights-syntax-brackethighlighter-unmatched: var(--prettylights-syntax-bracket-highlighter-unmatched);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.bg instead. */
   --prettylights-syntax-carriage-return-bg: var(--prettylights-syntax-carriage-return-bg);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.text instead. */
   --prettylights-syntax-carriage-return-text: var(--prettylights-syntax-carriage-return-text);
+  /* Syntax highlighting color for code comments */
   --prettylights-syntax-comment: var(--base-color-neutral-9);
+  /* Syntax highlighting color for constants and literal values */
   --prettylights-syntax-constant: var(--base-color-blue-6);
+  /* Deprecated. Use prettylights.syntax.constantOtherReferenceLink instead. */
   --prettylights-syntax-constant-other-reference-link: var(--prettylights-syntax-constant-other-reference-link);
+  /* Syntax highlighting color for class names, type definitions, and declarations */
   --prettylights-syntax-entity: var(--base-color-purple-6);
+  /* Deprecated. Use prettylights.syntax.entityTag instead. */
   --prettylights-syntax-entity-tag: var(--prettylights-syntax-entity-tag);
+  /* Deprecated. Use prettylights.syntax.invalidIllegal.bg instead. */
   --prettylights-syntax-invalid-illegal-bg: var(--prettylights-syntax-invalid-illegal-bg);
-  /* Danger text for errors and destructive actions */
+  /* Deprecated. Use prettylights.syntax.invalidIllegal.text instead. */
   --prettylights-syntax-invalid-illegal-text: var(--prettylights-syntax-invalid-illegal-text);
+  /* Syntax highlighting color for language keywords (if, else, return) */
   --prettylights-syntax-keyword: var(--base-color-red-5);
+  /* Syntax highlighting color for bold text in markdown */
   --prettylights-syntax-markup-bold: var(--base-color-neutral-13);
+  /* Background color for changed lines in diff views */
   --prettylights-syntax-markup-changed-bg: var(--base-color-orange-1);
+  /* Text color for changed lines in diff views */
   --prettylights-syntax-markup-changed-text: var(--base-color-orange-6);
+  /* Background color for deleted lines in diff views */
   --prettylights-syntax-markup-deleted-bg: var(--base-color-red-0);
+  /* Text color for deleted lines in diff views */
   --prettylights-syntax-markup-deleted-text: var(--base-color-red-7);
+  /* Syntax highlighting color for headings in markdown */
   --prettylights-syntax-markup-heading: var(--base-color-blue-6);
+  /* Background color for ignored content in diffs */
   --prettylights-syntax-markup-ignored-bg: var(--base-color-blue-6);
+  /* Text color for ignored content in diffs */
   --prettylights-syntax-markup-ignored-text: var(--base-color-neutral-6);
+  /* Background color for inserted lines in diff views */
   --prettylights-syntax-markup-inserted-bg: var(--base-color-green-0);
+  /* Text color for inserted lines in diff views */
   --prettylights-syntax-markup-inserted-text: var(--base-color-green-6);
+  /* Syntax highlighting color for italic text in markdown */
   --prettylights-syntax-markup-italic: var(--base-color-neutral-13);
+  /* Syntax highlighting color for list markers in markdown */
   --prettylights-syntax-markup-list: var(--base-color-yellow-9);
+  /* Deprecated. Use prettylights.syntax.metaDiffRange instead. */
   --prettylights-syntax-meta-diff-range: var(--prettylights-syntax-meta-diff-range);
+  /* Deprecated. Use prettylights.syntax.storageModifierImport instead. */
   --prettylights-syntax-storage-modifier-import: var(--prettylights-syntax-storage-modifier-import);
+  /* Syntax highlighting color for string literals */
   --prettylights-syntax-string: var(--base-color-blue-8);
+  /* Deprecated. Use prettylights.syntax.stringRegexp instead. */
   --prettylights-syntax-string-regexp: var(--prettylights-syntax-string-regexp);
+  /* Color for linter gutter marks in code editors */
   --prettylights-syntax-sublime-linter-gutter-mark: var(--base-color-neutral-8);
+  /* Deprecated. Use prettylights.syntax.sublimeLinterGutterMark instead. */
   --prettylights-syntax-sublimelinter-gutter-mark: var(--prettylights-syntax-sublime-linter-gutter-mark);
+  /* Syntax highlighting color for variables and parameters */
   --prettylights-syntax-variable: var(--base-color-orange-6);
   --progress-bar-bg-color-accent: var(--bg-color-accent-emphasis);
   --progress-bar-bg-color-attention: var(--bg-color-attention-emphasis);
@@ -6449,14 +7104,23 @@
   --reaction-button-selected-fg-color-rest: var(--fg-color-link);
   --select-menu-bg-color-active: var(--base-color-blue-1);
   --select-menu-border-color: var(--base-color-transparent);
+  /* Background color for text selection highlights */
   --selection-bg-color: var(--bg-color-accent-emphasis);
+  /* Large floating shadow for modals and dialogs */
   --shadow-floating-large: 0px 0px 0px 1px var(--overlay-border-color), 0px 40px 80px var(--base-color-neutral-12);
+  /* Medium floating shadow for popovers and action menus */
   --shadow-floating-medium: 0px 0px 0px 1px var(--overlay-border-color), 0px 8px 16px -4px var(--base-color-neutral-12), 0px 4px 32px -4px var(--base-color-neutral-12), 0px 24px 48px -12px var(--base-color-neutral-12), 0px 48px 96px -24px var(--base-color-neutral-12);
+  /* Small floating shadow for dropdowns, tooltips, and small overlays */
   --shadow-floating-small: 0px 0px 0px 1px var(--overlay-border-color), 0px 6px 12px -3px var(--base-color-neutral-12), 0px 6px 18px var(--base-color-neutral-12);
+  /* Extra large floating shadow for full-screen overlays and sheets */
   --shadow-floating-xlarge: 0px 0px 0px 1px var(--overlay-border-color), 0px 56px 112px var(--base-color-neutral-12);
+  /* Inset shadow for recessed elements */
   --shadow-inset: inset 0px 1px var(--base-color-neutral-13);
+  /* Medium resting shadow for cards and elevated surfaces */
   --shadow-resting-medium: 0px 1px 1px var(--base-color-neutral-12), 0px 3px 6px var(--base-color-neutral-12);
+  /* Small resting shadow for buttons and interactive elements */
   --shadow-resting-small: 0px 1px 1px var(--base-color-neutral-13), 0px 1px 2px var(--base-color-neutral-13);
+  /* Extra small resting shadow for minimal elevation */
   --shadow-resting-xsmall: 0px 1px 1px var(--base-color-neutral-13);
   --side-nav-bg-color-selected: var(--base-color-neutral-0);
   --skeleton-loader-bg-color: var(--base-color-neutral-8);
@@ -6637,12 +7301,19 @@
   --underline-nav-icon-color-rest: var(--fg-color-muted);
   /* Place element behind base content. Use for decorative backgrounds or canvas elements. */
   --z-index-behind: -1;
+  /* Default stacking order. No elevation above surrounding content. */
   --z-index-default: var(--base-z-index-0);
+  /* Dropdown menus and select panels that appear above page content. */
   --z-index-dropdown: var(--base-z-index-200);
+  /* Modal dialogs and full-screen overlays. */
   --z-index-modal: var(--base-z-index-400);
+  /* Overlay backdrops, side panels, and drawers. */
   --z-index-overlay: var(--base-z-index-300);
+  /* Tooltips and popovers that appear above all normal UI. */
   --z-index-popover: var(--base-z-index-500);
+  /* Accessibility skip links. Must always be the topmost layer. */
   --z-index-skip-link: var(--base-z-index-600);
+  /* Sticky elements that remain visible while scrolling. */
   --z-index-sticky: var(--base-z-index-100);
 }
 
@@ -7062,40 +7733,71 @@
   --base-z-index-400: 400;
   --base-z-index-500: 500;
   --base-z-index-600: 600;
+  /* Strong accent background for active states and focused states */
   --bg-color-accent-emphasis: var(--base-color-blue-5);
+  /* Subtle accent background for informational or selected elements */
   --bg-color-accent-muted: var(--base-color-blue-0);
+  /* Strong attention background for prominent warnings */
   --bg-color-attention-emphasis: var(--base-color-yellow-5);
+  /* Subtle attention background for warnings and caution states */
   --bg-color-attention-muted: var(--base-color-yellow-0);
+  /* Pure black background */
   --bg-color-black: var(--base-color-neutral-13);
+  /* Strong background for closed state badges and labels */
   --bg-color-closed-emphasis: var(--bg-color-danger-emphasis);
+  /* Subtle background for closed state indicators (issues, PRs) */
   --bg-color-closed-muted: var(--bg-color-danger-muted);
+  /* Emphasized danger background for critical errors and delete confirmations */
   --bg-color-danger-emphasis: var(--base-color-red-5);
+  /* Muted danger background for error states and destructive action contexts */
   --bg-color-danger-muted: var(--base-color-red-0);
+  /* Default background color for pages and main content areas */
   --bg-color-default: var(--base-color-neutral-0);
+  /* Background for disabled interactive elements */
   --bg-color-disabled: var(--base-color-neutral-2);
+  /* Strong background for completed/done state badges and labels */
   --bg-color-done-emphasis: var(--base-color-purple-5);
+  /* Subtle background for completed/done state indicators */
   --bg-color-done-muted: var(--base-color-purple-0);
+  /* Strong background for draft state badges and labels */
   --bg-color-draft-emphasis: var(--bg-color-neutral-emphasis);
+  /* Subtle background for draft state indicators */
   --bg-color-draft-muted: var(--bg-color-neutral-muted);
+  /* High-emphasis dark background for strong visual contrast */
   --bg-color-emphasis: var(--base-color-neutral-12);
+  /* Inset background for recessed content areas like wells or sunken panels */
   --bg-color-inset: var(--bg-color-muted);
+  /* Inverse background that flips between light and dark modes */
   --bg-color-inverse: var(--base-color-neutral-12);
+  /* Muted background for secondary content areas and subtle grouping */
   --bg-color-muted: var(--base-color-neutral-1);
+  /* Strong neutral background for prominent neutral elements */
   --bg-color-neutral-emphasis: var(--base-color-neutral-9);
+  /* Subtle neutral background for tags, labels, and secondary UI elements */
   --bg-color-neutral-muted: var(--base-color-neutral-8);
   /* Strong background for open state badges and labels */
   --bg-color-open-emphasis: var(--bg-color-success-emphasis);
+  /* Subtle background for open state indicators (issues, PRs) */
   --bg-color-open-muted: var(--bg-color-success-muted);
+  /* Strong severe background for prominent high-priority warnings */
   --bg-color-severe-emphasis: var(--base-color-orange-5);
+  /* Subtle severe background for high-priority warnings */
   --bg-color-severe-muted: var(--base-color-orange-0);
+  /* Strong background for prominent GitHub Sponsors elements */
   --bg-color-sponsors-emphasis: var(--base-color-pink-5);
+  /* Subtle background for GitHub Sponsors content */
   --bg-color-sponsors-muted: var(--base-color-pink-0);
   /* Strong success background for prominent positive actions */
   --bg-color-success-emphasis: hsl(137.1 62.9% 32.7%);
+  /* Subtle success background for positive feedback and completed states */
   --bg-color-success-muted: var(--base-color-green-0);
+  /* Fully transparent background */
   --bg-color-transparent: var(--base-color-transparent);
+  /* Strong background for prominent upsell elements */
   --bg-color-upsell-emphasis: var(--bg-color-done-emphasis);
+  /* Subtle background for upsell and promotional content */
   --bg-color-upsell-muted: var(--bg-color-done-muted);
+  /* Pure white background */
   --bg-color-white: var(--base-color-neutral-0);
   --border-accent-emphasis: var(--border-width-default) solid var(--border-color-accent-emphasis);
   --border-accent-muted: var(--border-width-default) solid var(--border-color-accent-muted);
@@ -7103,35 +7805,65 @@
   --border-attention-muted: var(--border-width-default) solid var(--border-color-attention-muted);
   --border-closed-emphasis: var(--border-danger-emphasis);
   --border-closed-muted: var(--border-danger-muted);
+  /* Strong accent border for selected or focused elements */
   --border-color-accent-emphasis: var(--base-color-blue-5);
+  /* Subtle accent border for selected or focused elements */
   --border-color-accent-muted: var(--base-color-blue-3);
+  /* Strong attention border for prominent warnings */
   --border-color-attention-emphasis: var(--base-color-yellow-5);
+  /* Subtle attention border for warnings and caution states */
   --border-color-attention-muted: var(--base-color-yellow-3);
+  /* Strong border for closed state badges */
   --border-color-closed-emphasis: var(--border-color-danger-emphasis);
+  /* Subtle border for closed state indicators */
   --border-color-closed-muted: var(--border-color-danger-muted);
+  /* Strong danger border for destructive actions and errors */
   --border-color-danger-emphasis: var(--base-color-red-5);
+  /* Subtle danger border for errors and destructive contexts */
   --border-color-danger-muted: var(--base-color-red-3);
+  /* Default border color for most UI elements */
   --border-color-default: var(--base-color-neutral-6);
+  /* Border color for disabled interactive elements */
   --border-color-disabled: var(--base-color-neutral-8);
+  /* Strong border for completed/done state badges */
   --border-color-done-emphasis: var(--base-color-purple-5);
+  /* Subtle border for completed/done state indicators */
   --border-color-done-muted: var(--base-color-purple-3);
+  /* Strong border for draft state badges */
   --border-color-draft-emphasis: var(--border-color-neutral-emphasis);
+  /* Subtle border for draft state indicators */
   --border-color-draft-muted: var(--border-color-neutral-muted);
+  /* Strong border for emphasis and visual weight */
   --border-color-emphasis: var(--base-color-neutral-8);
+  /* Subtle border for secondary elements and light separators */
   --border-color-muted: var(--border-color-default);
+  /* Strong neutral semantic border */
   --border-color-neutral-emphasis: var(--base-color-neutral-9);
+  /* Subtle neutral semantic border */
   --border-color-neutral-muted: var(--border-color-muted);
+  /* Strong border for open state badges */
   --border-color-open-emphasis: var(--border-color-success-emphasis);
+  /* Subtle border for open state indicators */
   --border-color-open-muted: var(--border-color-success-muted);
+  /* Strong severe border for prominent high-priority warnings */
   --border-color-severe-emphasis: var(--base-color-orange-5);
+  /* Subtle severe border for high-priority warnings */
   --border-color-severe-muted: var(--base-color-orange-3);
+  /* Strong border for prominent GitHub Sponsors elements */
   --border-color-sponsors-emphasis: var(--base-color-pink-5);
+  /* Subtle border for GitHub Sponsors content */
   --border-color-sponsors-muted: var(--base-color-pink-3);
+  /* Strong success border for prominent positive elements */
   --border-color-success-emphasis: var(--base-color-green-5);
+  /* Subtle success border for positive feedback elements */
   --border-color-success-muted: var(--base-color-green-3);
+  /* Semi-transparent border for overlays and layered elements. Border-specific token — no bgColor-translucent counterpart exists by design. */
   --border-color-translucent: var(--base-color-neutral-13);
+  /* Fully transparent border */
   --border-color-transparent: var(--base-color-transparent);
+  /* Strong border for prominent upsell elements */
   --border-color-upsell-emphasis: var(--border-color-done-emphasis);
+  /* Subtle border for upsell and promotional content */
   --border-color-upsell-muted: var(--border-color-done-muted);
   --border-danger-emphasis: var(--border-width-default) solid var(--border-color-danger-emphasis);
   --border-danger-muted: var(--border-width-default) solid var(--border-color-danger-muted);
@@ -7163,6 +7895,7 @@
   --border-sponsors-muted: var(--border-width-default) solid var(--border-color-sponsors-muted);
   --border-success-emphasis: var(--border-width-default) solid var(--border-color-success-emphasis);
   --border-success-muted: var(--border-width-default) solid var(--border-color-success-muted);
+  /* Semi-transparent border shorthand for overlays and layered elements. Border-specific token — no bgColor-translucent counterpart exists by design. */
   --border-translucent: var(--border-width-default) solid var(--border-color-translucent);
   --border-transparent: var(--border-width-default) solid var(--border-color-transparent);
   --border-upsell-emphasis: var(--border-width-default) solid var(--border-color-upsell-emphasis);
@@ -7320,70 +8053,99 @@
   --code-mirror-syntax-fg-color-string: var(--base-color-blue-8);
   --code-mirror-syntax-fg-color-support: var(--base-color-blue-6);
   --code-mirror-syntax-fg-color-variable: var(--base-color-orange-6);
-  /* ANSI black for terminal text and backgrounds */
+  /* Deprecated. Use ansi.black instead. */
   --color-ansi-black: var(--ansi-black);
-  /* ANSI bright black (dark gray) for dimmed terminal text */
+  /* Deprecated. Use ansi.blackBright instead. */
   --color-ansi-black-bright: var(--ansi-black-bright);
-  /* ANSI blue for informational terminal text */
+  /* Deprecated. Use ansi.blue instead. */
   --color-ansi-blue: var(--ansi-blue);
-  /* ANSI bright blue for highlighted info in terminal */
+  /* Deprecated. Use ansi.blueBright instead. */
   --color-ansi-blue-bright: var(--ansi-blue-bright);
-  /* ANSI cyan for terminal text */
+  /* Deprecated. Use ansi.cyan instead. */
   --color-ansi-cyan: var(--ansi-cyan);
-  /* ANSI bright cyan for highlighted terminal text */
+  /* Deprecated. Use ansi.cyanBright instead. */
   --color-ansi-cyan-bright: var(--ansi-cyan-bright);
-  /* ANSI gray for secondary terminal text */
+  /* Deprecated. Use ansi.gray instead. */
   --color-ansi-gray: var(--ansi-gray);
-  /* ANSI green for success indicators in terminal */
+  /* Deprecated. Use ansi.green instead. */
   --color-ansi-green: var(--ansi-green);
-  /* ANSI bright green for highlighted success in terminal */
+  /* Deprecated. Use ansi.greenBright instead. */
   --color-ansi-green-bright: var(--ansi-green-bright);
-  /* ANSI magenta for special terminal text */
+  /* Deprecated. Use ansi.magenta instead. */
   --color-ansi-magenta: var(--ansi-magenta);
-  /* ANSI bright magenta for highlighted special text */
+  /* Deprecated. Use ansi.magentaBright instead. */
   --color-ansi-magenta-bright: var(--ansi-magenta-bright);
-  /* ANSI red for errors and alerts in terminal output */
+  /* Deprecated. Use ansi.red instead. */
   --color-ansi-red: var(--ansi-red);
-  /* ANSI bright red for highlighted errors in terminal */
+  /* Deprecated. Use ansi.redBright instead. */
   --color-ansi-red-bright: var(--ansi-red-bright);
-  /* ANSI white for terminal text */
+  /* Deprecated. Use ansi.white instead. */
   --color-ansi-white: var(--ansi-white);
-  /* ANSI bright white for emphasized terminal text */
+  /* Deprecated. Use ansi.whiteBright instead. */
   --color-ansi-white-bright: var(--ansi-white-bright);
-  /* ANSI yellow for warnings in terminal output */
+  /* Deprecated. Use ansi.yellow instead. */
   --color-ansi-yellow: var(--ansi-yellow);
-  /* ANSI bright yellow for highlighted warnings in terminal */
+  /* Deprecated. Use ansi.yellowBright instead. */
   --color-ansi-yellow-bright: var(--ansi-yellow-bright);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterAngle instead. */
   --color-prettylights-syntax-brackethighlighter-angle: var(--prettylights-syntax-bracket-highlighter-angle);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterUnmatched instead. */
   --color-prettylights-syntax-brackethighlighter-unmatched: var(--prettylights-syntax-bracket-highlighter-unmatched);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.bg instead. */
   --color-prettylights-syntax-carriage-return-bg: var(--prettylights-syntax-carriage-return-bg);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.text instead. */
   --color-prettylights-syntax-carriage-return-text: var(--prettylights-syntax-carriage-return-text);
+  /* Deprecated. Use prettylights.syntax.comment instead. */
   --color-prettylights-syntax-comment: var(--prettylights-syntax-comment);
+  /* Deprecated. Use prettylights.syntax.constant instead. */
   --color-prettylights-syntax-constant: var(--prettylights-syntax-constant);
+  /* Deprecated. Use prettylights.syntax.constantOtherReferenceLink instead. */
   --color-prettylights-syntax-constant-other-reference-link: var(--prettylights-syntax-constant-other-reference-link);
+  /* Deprecated. Use prettylights.syntax.entity instead. */
   --color-prettylights-syntax-entity: var(--prettylights-syntax-entity);
+  /* Deprecated. Use prettylights.syntax.entityTag instead. */
   --color-prettylights-syntax-entity-tag: var(--prettylights-syntax-entity-tag);
+  /* Deprecated. Use prettylights.syntax.invalidIllegal.bg instead. */
   --color-prettylights-syntax-invalid-illegal-bg: var(--prettylights-syntax-invalid-illegal-bg);
   /* Deprecated. Use prettylights.syntax.invalidIllegal.text instead. */
   --color-prettylights-syntax-invalid-illegal-text: var(--prettylights-syntax-invalid-illegal-text);
+  /* Deprecated. Use prettylights.syntax.keyword instead. */
   --color-prettylights-syntax-keyword: var(--prettylights-syntax-keyword);
+  /* Deprecated. Use prettylights.syntax.markup.bold instead. */
   --color-prettylights-syntax-markup-bold: var(--prettylights-syntax-markup-bold);
+  /* Deprecated. Use prettylights.syntax.markup.changed.bg instead. */
   --color-prettylights-syntax-markup-changed-bg: var(--prettylights-syntax-markup-changed-bg);
+  /* Deprecated. Use prettylights.syntax.markup.changed.text instead. */
   --color-prettylights-syntax-markup-changed-text: var(--prettylights-syntax-markup-changed-text);
+  /* Deprecated. Use prettylights.syntax.markup.deleted.bg instead. */
   --color-prettylights-syntax-markup-deleted-bg: var(--prettylights-syntax-markup-deleted-bg);
+  /* Deprecated. Use prettylights.syntax.markup.deleted.text instead. */
   --color-prettylights-syntax-markup-deleted-text: var(--prettylights-syntax-markup-deleted-text);
+  /* Deprecated. Use prettylights.syntax.markup.heading instead. */
   --color-prettylights-syntax-markup-heading: var(--prettylights-syntax-markup-heading);
+  /* Deprecated. Use prettylights.syntax.markup.ignored.bg instead. */
   --color-prettylights-syntax-markup-ignored-bg: var(--prettylights-syntax-markup-ignored-bg);
+  /* Deprecated. Use prettylights.syntax.markup.ignored.text instead. */
   --color-prettylights-syntax-markup-ignored-text: var(--prettylights-syntax-markup-ignored-text);
+  /* Deprecated. Use prettylights.syntax.markup.inserted.bg instead. */
   --color-prettylights-syntax-markup-inserted-bg: var(--prettylights-syntax-markup-inserted-bg);
+  /* Deprecated. Use prettylights.syntax.markup.inserted.text instead. */
   --color-prettylights-syntax-markup-inserted-text: var(--prettylights-syntax-markup-inserted-text);
+  /* Deprecated. Use prettylights.syntax.markup.italic instead. */
   --color-prettylights-syntax-markup-italic: var(--prettylights-syntax-markup-italic);
+  /* Deprecated. Use prettylights.syntax.markup.list instead. */
   --color-prettylights-syntax-markup-list: var(--prettylights-syntax-markup-list);
+  /* Deprecated. Use prettylights.syntax.metaDiffRange instead. */
   --color-prettylights-syntax-meta-diff-range: var(--prettylights-syntax-meta-diff-range);
+  /* Deprecated. Use prettylights.syntax.storageModifierImport instead. */
   --color-prettylights-syntax-storage-modifier-import: var(--prettylights-syntax-storage-modifier-import);
+  /* Deprecated. Use prettylights.syntax.string instead. */
   --color-prettylights-syntax-string: var(--prettylights-syntax-string);
+  /* Deprecated. Use prettylights.syntax.stringRegexp instead. */
   --color-prettylights-syntax-string-regexp: var(--prettylights-syntax-string-regexp);
+  /* Deprecated. Use prettylights.syntax.sublimeLinterGutterMark instead. */
   --color-prettylights-syntax-sublimelinter-gutter-mark: var(--prettylights-syntax-sublime-linter-gutter-mark);
+  /* Deprecated. Use prettylights.syntax.variable instead. */
   --color-prettylights-syntax-variable: var(--prettylights-syntax-variable);
   --contribution-default-bg-color-0: var(--base-color-neutral-2);
   --contribution-default-bg-color-1: var(--base-color-green-1);
@@ -7840,29 +8602,49 @@
   --display-yellow-scale-7: var(--base-display-color-yellow-7);
   --display-yellow-scale-8: var(--base-display-color-yellow-8);
   --display-yellow-scale-9: var(--base-display-color-yellow-9);
+  /* Accent text for links and interactive elements */
   --fg-color-accent: var(--base-color-blue-5);
+  /* Attention text for warnings and caution states */
   --fg-color-attention: var(--base-color-yellow-5);
+  /* Pure black text */
   --fg-color-black: var(--base-color-neutral-13);
   /* Text color for closed state indicators (issues, PRs) */
   --fg-color-closed: var(--fg-color-danger);
   /* Danger text for errors and destructive actions */
   --fg-color-danger: hsl(356.2 70.6% 48%);
+  /* Default text color for primary content and headings */
   --fg-color-default: var(--base-color-neutral-13);
+  /* Text color for disabled interactive elements */
   --fg-color-disabled: var(--base-color-neutral-8);
+  /* Text color for completed/done state indicators */
   --fg-color-done: var(--base-color-purple-5);
+  /* Text color for draft state indicators */
   --fg-color-draft: var(--fg-color-neutral);
+  /* Text color for hyperlinks */
   --fg-color-link: var(--fg-color-accent);
+  /* Muted text for secondary content and less important information */
   --fg-color-muted: var(--base-color-neutral-9);
+  /* Neutral semantic text for icons and secondary elements */
   --fg-color-neutral: var(--base-color-neutral-9);
+  /* Text color for use on emphasis backgrounds */
   --fg-color-on-emphasis: var(--base-color-neutral-0);
+  /* Text color for use on inverse backgrounds */
   --fg-color-on-inverse: var(--base-color-neutral-0);
+  /* Text color for open state indicators (issues, PRs) */
   --fg-color-open: var(--fg-color-success);
+  /* Severe text for high-priority warnings */
   --fg-color-severe: var(--base-color-orange-5);
+  /* Text color for GitHub Sponsors content */
   --fg-color-sponsors: var(--base-color-pink-5);
+  /* Success text for positive feedback and completed states */
   --fg-color-success: var(--base-color-green-5);
+  /* Text color for upsell and promotional content */
   --fg-color-upsell: var(--fg-color-done);
+  /* Pure white text */
   --fg-color-white: var(--base-color-neutral-0);
+  /* Focus ring outline for keyboard navigation and accessibility. */
   --focus-outline: var(--focus-outline-width) solid var(--focus-outline-color);
+  /* Outline color for focus states on interactive elements */
   --focus-outline-color: var(--border-color-accent-emphasis);
   /* Focus outline offset (-2px). Negative value creates an inset outline for keyboard focus indicators, ensuring the focus ring stays within the element bounds */
   --focus-outline-offset: -2px;
@@ -8017,27 +8799,35 @@
   --label-yellow-fg-color-hover: var(--base-display-color-yellow-7);
   --label-yellow-fg-color-rest: var(--base-display-color-yellow-6);
   --menu-bg-color-active: var(--base-color-transparent);
+  /* Longer duration for complex multi-step animations or large-scale layout shifts. Use sparingly. */
   --motion-duration-long: var(--base-duration-500);
+  /* Standard duration for elements entering or exiting the viewport, such as modals and dropdowns. */
   --motion-duration-medium: var(--base-duration-300);
+  /* Fast micro-interactions like hover, focus ring, and color shifts. */
   --motion-duration-micro: var(--base-duration-100);
+  /* Quick transitions for state changes like expand/collapse, toggles, and visibility changes. */
   --motion-duration-short: var(--base-duration-200);
-  /* Decelerating motion. Use for elements entering the viewport or appearing on screen. */
+  /* Decelerating easing for elements entering the viewport or appearing on screen. */
   --motion-easing-enter: var(--base-easing-ease-out);
-  /* Accelerating motion. Use for elements exiting the viewport (moving off-screen). */
+  /* Accelerating easing for elements exiting the viewport or leaving the screen. */
   --motion-easing-exit: var(--base-easing-ease-in);
-  /* CSS default easing. Use for hover state changes and micro-interactions. */
+  /* Easing for hover state changes and micro-interactions. */
   --motion-easing-hover: var(--base-easing-ease);
   /* Constant motion with no acceleration. Use for continuous animations like progress bars or loaders. */
   --motion-easing-linear: var(--base-easing-linear);
-  /* Smooth acceleration and deceleration. Use for elements moving or morphing within the viewport. */
+  /* Smooth easing for elements moving or morphing within the viewport. */
   --motion-easing-move: var(--base-easing-ease-in-out);
+  /* Transition for elements entering the viewport, such as modals, dropdowns, and tooltips. */
   --motion-transition-enter: var(--motion-duration-medium) 0ms var(--motion-easing-enter);
+  /* Transition for elements exiting the viewport, such as closing modals and dismissing dropdowns. */
   --motion-transition-exit: var(--motion-duration-short) 0ms var(--motion-easing-exit);
+  /* Transition for hover state changes on interactive elements like buttons and links. */
   --motion-transition-hover: var(--motion-duration-micro) 0ms var(--motion-easing-hover);
+  /* Transition for state changes like toggles, expand/collapse, and visibility changes. */
   --motion-transition-state-change: var(--motion-duration-short) 0ms var(--motion-easing-move);
-  /* Focus outline offset (-2px). Negative value creates an inset outline for keyboard focus indicators, ensuring the focus ring stays within the element bounds */
+  /* Deprecated. Use focus.outline-offset instead. */
   --outline-focus-offset: var(--focus-outline-offset);
-  /* Focus outline width (2px). Standard width for keyboard focus indicators to meet WCAG 2.4.7 accessibility requirements */
+  /* Deprecated. Use focus.outline-width instead. */
   --outline-focus-width: var(--focus-outline-width);
   --overlay-backdrop-bg-color: var(--base-color-neutral-7);
   --overlay-bg-color: var(--base-color-neutral-0);
@@ -8059,39 +8849,71 @@
   --overlay-width-xlarge: 960px;
   --overlay-width-xsmall: 192px;
   --page-header-bg-color: var(--bg-color-muted);
+  /* Syntax highlighting color for angle brackets */
   --prettylights-syntax-bracket-highlighter-angle: var(--base-color-neutral-9);
+  /* Syntax highlighting color for unmatched brackets */
   --prettylights-syntax-bracket-highlighter-unmatched: var(--base-color-red-7);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterAngle instead. */
   --prettylights-syntax-brackethighlighter-angle: var(--prettylights-syntax-bracket-highlighter-angle);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterUnmatched instead. */
   --prettylights-syntax-brackethighlighter-unmatched: var(--prettylights-syntax-bracket-highlighter-unmatched);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.bg instead. */
   --prettylights-syntax-carriage-return-bg: var(--prettylights-syntax-carriage-return-bg);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.text instead. */
   --prettylights-syntax-carriage-return-text: var(--prettylights-syntax-carriage-return-text);
+  /* Syntax highlighting color for code comments */
   --prettylights-syntax-comment: var(--base-color-neutral-9);
+  /* Syntax highlighting color for constants and literal values */
   --prettylights-syntax-constant: var(--base-color-blue-6);
+  /* Deprecated. Use prettylights.syntax.constantOtherReferenceLink instead. */
   --prettylights-syntax-constant-other-reference-link: var(--prettylights-syntax-constant-other-reference-link);
+  /* Syntax highlighting color for class names, type definitions, and declarations */
   --prettylights-syntax-entity: var(--base-color-purple-6);
+  /* Deprecated. Use prettylights.syntax.entityTag instead. */
   --prettylights-syntax-entity-tag: var(--prettylights-syntax-entity-tag);
+  /* Deprecated. Use prettylights.syntax.invalidIllegal.bg instead. */
   --prettylights-syntax-invalid-illegal-bg: var(--prettylights-syntax-invalid-illegal-bg);
-  /* Danger text for errors and destructive actions */
+  /* Deprecated. Use prettylights.syntax.invalidIllegal.text instead. */
   --prettylights-syntax-invalid-illegal-text: var(--prettylights-syntax-invalid-illegal-text);
+  /* Syntax highlighting color for language keywords (if, else, return) */
   --prettylights-syntax-keyword: var(--base-color-red-5);
+  /* Syntax highlighting color for bold text in markdown */
   --prettylights-syntax-markup-bold: var(--base-color-neutral-13);
+  /* Background color for changed lines in diff views */
   --prettylights-syntax-markup-changed-bg: var(--base-color-orange-1);
+  /* Text color for changed lines in diff views */
   --prettylights-syntax-markup-changed-text: var(--base-color-orange-6);
+  /* Background color for deleted lines in diff views */
   --prettylights-syntax-markup-deleted-bg: var(--base-color-red-0);
+  /* Text color for deleted lines in diff views */
   --prettylights-syntax-markup-deleted-text: var(--base-color-red-7);
+  /* Syntax highlighting color for headings in markdown */
   --prettylights-syntax-markup-heading: var(--base-color-blue-6);
+  /* Background color for ignored content in diffs */
   --prettylights-syntax-markup-ignored-bg: var(--base-color-blue-6);
+  /* Text color for ignored content in diffs */
   --prettylights-syntax-markup-ignored-text: var(--base-color-neutral-6);
+  /* Background color for inserted lines in diff views */
   --prettylights-syntax-markup-inserted-bg: var(--base-color-green-0);
+  /* Text color for inserted lines in diff views */
   --prettylights-syntax-markup-inserted-text: var(--base-color-green-6);
+  /* Syntax highlighting color for italic text in markdown */
   --prettylights-syntax-markup-italic: var(--base-color-neutral-13);
+  /* Syntax highlighting color for list markers in markdown */
   --prettylights-syntax-markup-list: var(--base-color-yellow-9);
+  /* Deprecated. Use prettylights.syntax.metaDiffRange instead. */
   --prettylights-syntax-meta-diff-range: var(--prettylights-syntax-meta-diff-range);
+  /* Deprecated. Use prettylights.syntax.storageModifierImport instead. */
   --prettylights-syntax-storage-modifier-import: var(--prettylights-syntax-storage-modifier-import);
+  /* Syntax highlighting color for string literals */
   --prettylights-syntax-string: var(--base-color-blue-8);
+  /* Deprecated. Use prettylights.syntax.stringRegexp instead. */
   --prettylights-syntax-string-regexp: var(--prettylights-syntax-string-regexp);
+  /* Color for linter gutter marks in code editors */
   --prettylights-syntax-sublime-linter-gutter-mark: var(--base-color-neutral-8);
+  /* Deprecated. Use prettylights.syntax.sublimeLinterGutterMark instead. */
   --prettylights-syntax-sublimelinter-gutter-mark: var(--prettylights-syntax-sublime-linter-gutter-mark);
+  /* Syntax highlighting color for variables and parameters */
   --prettylights-syntax-variable: var(--base-color-orange-6);
   --progress-bar-bg-color-accent: var(--bg-color-accent-emphasis);
   --progress-bar-bg-color-attention: var(--bg-color-attention-emphasis);
@@ -8110,14 +8932,23 @@
   --reaction-button-selected-fg-color-rest: var(--fg-color-link);
   --select-menu-bg-color-active: var(--base-color-blue-1);
   --select-menu-border-color: var(--base-color-transparent);
+  /* Background color for text selection highlights */
   --selection-bg-color: var(--bg-color-accent-emphasis);
+  /* Large floating shadow for modals and dialogs */
   --shadow-floating-large: 0px 0px 0px 1px var(--overlay-border-color), 0px 40px 80px var(--base-color-neutral-12);
+  /* Medium floating shadow for popovers and action menus */
   --shadow-floating-medium: 0px 0px 0px 1px var(--overlay-border-color), 0px 8px 16px -4px var(--base-color-neutral-12), 0px 4px 32px -4px var(--base-color-neutral-12), 0px 24px 48px -12px var(--base-color-neutral-12), 0px 48px 96px -24px var(--base-color-neutral-12);
+  /* Small floating shadow for dropdowns, tooltips, and small overlays */
   --shadow-floating-small: 0px 0px 0px 1px var(--overlay-border-color), 0px 6px 12px -3px var(--base-color-neutral-12), 0px 6px 18px var(--base-color-neutral-12);
+  /* Extra large floating shadow for full-screen overlays and sheets */
   --shadow-floating-xlarge: 0px 0px 0px 1px var(--overlay-border-color), 0px 56px 112px var(--base-color-neutral-12);
+  /* Inset shadow for recessed elements */
   --shadow-inset: inset 0px 1px var(--base-color-neutral-13);
+  /* Medium resting shadow for cards and elevated surfaces */
   --shadow-resting-medium: 0px 1px 1px var(--base-color-neutral-12), 0px 3px 6px var(--base-color-neutral-12);
+  /* Small resting shadow for buttons and interactive elements */
   --shadow-resting-small: 0px 1px 1px var(--base-color-neutral-13), 0px 1px 2px var(--base-color-neutral-13);
+  /* Extra small resting shadow for minimal elevation */
   --shadow-resting-xsmall: 0px 1px 1px var(--base-color-neutral-13);
   --side-nav-bg-color-selected: var(--base-color-neutral-0);
   --skeleton-loader-bg-color: var(--base-color-neutral-8);
@@ -8298,12 +9129,19 @@
   --underline-nav-icon-color-rest: var(--fg-color-muted);
   /* Place element behind base content. Use for decorative backgrounds or canvas elements. */
   --z-index-behind: -1;
+  /* Default stacking order. No elevation above surrounding content. */
   --z-index-default: var(--base-z-index-0);
+  /* Dropdown menus and select panels that appear above page content. */
   --z-index-dropdown: var(--base-z-index-200);
+  /* Modal dialogs and full-screen overlays. */
   --z-index-modal: var(--base-z-index-400);
+  /* Overlay backdrops, side panels, and drawers. */
   --z-index-overlay: var(--base-z-index-300);
+  /* Tooltips and popovers that appear above all normal UI. */
   --z-index-popover: var(--base-z-index-500);
+  /* Accessibility skip links. Must always be the topmost layer. */
   --z-index-skip-link: var(--base-z-index-600);
+  /* Sticky elements that remain visible while scrolling. */
   --z-index-sticky: var(--base-z-index-100);
 }
 
@@ -8723,40 +9561,71 @@
   --base-z-index-400: 400;
   --base-z-index-500: 500;
   --base-z-index-600: 600;
+  /* Strong accent background for active states and focused states */
   --bg-color-accent-emphasis: var(--base-color-blue-5);
+  /* Subtle accent background for informational or selected elements */
   --bg-color-accent-muted: var(--base-color-blue-0);
+  /* Strong attention background for prominent warnings */
   --bg-color-attention-emphasis: var(--base-color-yellow-5);
+  /* Subtle attention background for warnings and caution states */
   --bg-color-attention-muted: var(--base-color-yellow-0);
+  /* Pure black background */
   --bg-color-black: var(--base-color-neutral-13);
+  /* Strong background for closed state badges and labels */
   --bg-color-closed-emphasis: var(--bg-color-danger-emphasis);
+  /* Subtle background for closed state indicators (issues, PRs) */
   --bg-color-closed-muted: var(--bg-color-danger-muted);
+  /* Emphasized danger background for critical errors and delete confirmations */
   --bg-color-danger-emphasis: var(--base-color-red-5);
+  /* Muted danger background for error states and destructive action contexts */
   --bg-color-danger-muted: var(--base-color-red-0);
+  /* Default background color for pages and main content areas */
   --bg-color-default: var(--base-color-neutral-0);
+  /* Background for disabled interactive elements */
   --bg-color-disabled: var(--base-color-neutral-2);
+  /* Strong background for completed/done state badges and labels */
   --bg-color-done-emphasis: var(--base-color-purple-5);
+  /* Subtle background for completed/done state indicators */
   --bg-color-done-muted: var(--base-color-purple-0);
+  /* Strong background for draft state badges and labels */
   --bg-color-draft-emphasis: var(--bg-color-neutral-emphasis);
+  /* Subtle background for draft state indicators */
   --bg-color-draft-muted: var(--bg-color-neutral-muted);
+  /* High-emphasis dark background for strong visual contrast */
   --bg-color-emphasis: var(--base-color-neutral-12);
+  /* Inset background for recessed content areas like wells or sunken panels */
   --bg-color-inset: var(--bg-color-muted);
+  /* Inverse background that flips between light and dark modes */
   --bg-color-inverse: var(--base-color-neutral-12);
+  /* Muted background for secondary content areas and subtle grouping */
   --bg-color-muted: var(--base-color-neutral-1);
+  /* Strong neutral background for prominent neutral elements */
   --bg-color-neutral-emphasis: var(--base-color-neutral-9);
+  /* Subtle neutral background for tags, labels, and secondary UI elements */
   --bg-color-neutral-muted: var(--base-color-neutral-8);
   /* Strong background for open state badges and labels */
   --bg-color-open-emphasis: var(--bg-color-success-emphasis);
+  /* Subtle background for open state indicators (issues, PRs) */
   --bg-color-open-muted: var(--bg-color-success-muted);
+  /* Strong severe background for prominent high-priority warnings */
   --bg-color-severe-emphasis: var(--base-color-orange-5);
+  /* Subtle severe background for high-priority warnings */
   --bg-color-severe-muted: var(--base-color-orange-0);
+  /* Strong background for prominent GitHub Sponsors elements */
   --bg-color-sponsors-emphasis: var(--base-color-pink-5);
+  /* Subtle background for GitHub Sponsors content */
   --bg-color-sponsors-muted: var(--base-color-pink-0);
   /* Strong success background for prominent positive actions */
   --bg-color-success-emphasis: hsl(137.1 62.9% 32.7%);
+  /* Subtle success background for positive feedback and completed states */
   --bg-color-success-muted: var(--base-color-green-0);
+  /* Fully transparent background */
   --bg-color-transparent: var(--base-color-transparent);
+  /* Strong background for prominent upsell elements */
   --bg-color-upsell-emphasis: var(--bg-color-done-emphasis);
+  /* Subtle background for upsell and promotional content */
   --bg-color-upsell-muted: var(--bg-color-done-muted);
+  /* Pure white background */
   --bg-color-white: var(--base-color-neutral-0);
   --border-accent-emphasis: var(--border-width-default) solid var(--border-color-accent-emphasis);
   --border-accent-muted: var(--border-width-default) solid var(--border-color-accent-muted);
@@ -8764,35 +9633,65 @@
   --border-attention-muted: var(--border-width-default) solid var(--border-color-attention-muted);
   --border-closed-emphasis: var(--border-danger-emphasis);
   --border-closed-muted: var(--border-danger-muted);
+  /* Strong accent border for selected or focused elements */
   --border-color-accent-emphasis: var(--base-color-blue-5);
+  /* Subtle accent border for selected or focused elements */
   --border-color-accent-muted: var(--base-color-blue-3);
+  /* Strong attention border for prominent warnings */
   --border-color-attention-emphasis: var(--base-color-yellow-5);
+  /* Subtle attention border for warnings and caution states */
   --border-color-attention-muted: var(--base-color-yellow-3);
+  /* Strong border for closed state badges */
   --border-color-closed-emphasis: var(--border-color-danger-emphasis);
+  /* Subtle border for closed state indicators */
   --border-color-closed-muted: var(--border-color-danger-muted);
+  /* Strong danger border for destructive actions and errors */
   --border-color-danger-emphasis: var(--base-color-red-5);
+  /* Subtle danger border for errors and destructive contexts */
   --border-color-danger-muted: var(--base-color-red-3);
+  /* Default border color for most UI elements */
   --border-color-default: var(--base-color-neutral-6);
+  /* Border color for disabled interactive elements */
   --border-color-disabled: var(--base-color-neutral-8);
+  /* Strong border for completed/done state badges */
   --border-color-done-emphasis: var(--base-color-purple-5);
+  /* Subtle border for completed/done state indicators */
   --border-color-done-muted: var(--base-color-purple-3);
+  /* Strong border for draft state badges */
   --border-color-draft-emphasis: var(--border-color-neutral-emphasis);
+  /* Subtle border for draft state indicators */
   --border-color-draft-muted: var(--border-color-neutral-muted);
+  /* Strong border for emphasis and visual weight */
   --border-color-emphasis: var(--base-color-neutral-8);
+  /* Subtle border for secondary elements and light separators */
   --border-color-muted: var(--border-color-default);
+  /* Strong neutral semantic border */
   --border-color-neutral-emphasis: var(--base-color-neutral-9);
+  /* Subtle neutral semantic border */
   --border-color-neutral-muted: var(--border-color-muted);
+  /* Strong border for open state badges */
   --border-color-open-emphasis: var(--border-color-success-emphasis);
+  /* Subtle border for open state indicators */
   --border-color-open-muted: var(--border-color-success-muted);
+  /* Strong severe border for prominent high-priority warnings */
   --border-color-severe-emphasis: var(--base-color-orange-5);
+  /* Subtle severe border for high-priority warnings */
   --border-color-severe-muted: var(--base-color-orange-3);
+  /* Strong border for prominent GitHub Sponsors elements */
   --border-color-sponsors-emphasis: var(--base-color-pink-5);
+  /* Subtle border for GitHub Sponsors content */
   --border-color-sponsors-muted: var(--base-color-pink-3);
+  /* Strong success border for prominent positive elements */
   --border-color-success-emphasis: var(--base-color-green-5);
+  /* Subtle success border for positive feedback elements */
   --border-color-success-muted: var(--base-color-green-3);
+  /* Semi-transparent border for overlays and layered elements. Border-specific token — no bgColor-translucent counterpart exists by design. */
   --border-color-translucent: var(--base-color-neutral-13);
+  /* Fully transparent border */
   --border-color-transparent: var(--base-color-transparent);
+  /* Strong border for prominent upsell elements */
   --border-color-upsell-emphasis: var(--border-color-done-emphasis);
+  /* Subtle border for upsell and promotional content */
   --border-color-upsell-muted: var(--border-color-done-muted);
   --border-danger-emphasis: var(--border-width-default) solid var(--border-color-danger-emphasis);
   --border-danger-muted: var(--border-width-default) solid var(--border-color-danger-muted);
@@ -8824,6 +9723,7 @@
   --border-sponsors-muted: var(--border-width-default) solid var(--border-color-sponsors-muted);
   --border-success-emphasis: var(--border-width-default) solid var(--border-color-success-emphasis);
   --border-success-muted: var(--border-width-default) solid var(--border-color-success-muted);
+  /* Semi-transparent border shorthand for overlays and layered elements. Border-specific token — no bgColor-translucent counterpart exists by design. */
   --border-translucent: var(--border-width-default) solid var(--border-color-translucent);
   --border-transparent: var(--border-width-default) solid var(--border-color-transparent);
   --border-upsell-emphasis: var(--border-width-default) solid var(--border-color-upsell-emphasis);
@@ -8981,70 +9881,99 @@
   --code-mirror-syntax-fg-color-string: var(--base-color-blue-8);
   --code-mirror-syntax-fg-color-support: var(--base-color-blue-6);
   --code-mirror-syntax-fg-color-variable: var(--base-color-orange-6);
-  /* ANSI black for terminal text and backgrounds */
+  /* Deprecated. Use ansi.black instead. */
   --color-ansi-black: var(--ansi-black);
-  /* ANSI bright black (dark gray) for dimmed terminal text */
+  /* Deprecated. Use ansi.blackBright instead. */
   --color-ansi-black-bright: var(--ansi-black-bright);
-  /* ANSI blue for informational terminal text */
+  /* Deprecated. Use ansi.blue instead. */
   --color-ansi-blue: var(--ansi-blue);
-  /* ANSI bright blue for highlighted info in terminal */
+  /* Deprecated. Use ansi.blueBright instead. */
   --color-ansi-blue-bright: var(--ansi-blue-bright);
-  /* ANSI cyan for terminal text */
+  /* Deprecated. Use ansi.cyan instead. */
   --color-ansi-cyan: var(--ansi-cyan);
-  /* ANSI bright cyan for highlighted terminal text */
+  /* Deprecated. Use ansi.cyanBright instead. */
   --color-ansi-cyan-bright: var(--ansi-cyan-bright);
-  /* ANSI gray for secondary terminal text */
+  /* Deprecated. Use ansi.gray instead. */
   --color-ansi-gray: var(--ansi-gray);
-  /* ANSI green for success indicators in terminal */
+  /* Deprecated. Use ansi.green instead. */
   --color-ansi-green: var(--ansi-green);
-  /* ANSI bright green for highlighted success in terminal */
+  /* Deprecated. Use ansi.greenBright instead. */
   --color-ansi-green-bright: var(--ansi-green-bright);
-  /* ANSI magenta for special terminal text */
+  /* Deprecated. Use ansi.magenta instead. */
   --color-ansi-magenta: var(--ansi-magenta);
-  /* ANSI bright magenta for highlighted special text */
+  /* Deprecated. Use ansi.magentaBright instead. */
   --color-ansi-magenta-bright: var(--ansi-magenta-bright);
-  /* ANSI red for errors and alerts in terminal output */
+  /* Deprecated. Use ansi.red instead. */
   --color-ansi-red: var(--ansi-red);
-  /* ANSI bright red for highlighted errors in terminal */
+  /* Deprecated. Use ansi.redBright instead. */
   --color-ansi-red-bright: var(--ansi-red-bright);
-  /* ANSI white for terminal text */
+  /* Deprecated. Use ansi.white instead. */
   --color-ansi-white: var(--ansi-white);
-  /* ANSI bright white for emphasized terminal text */
+  /* Deprecated. Use ansi.whiteBright instead. */
   --color-ansi-white-bright: var(--ansi-white-bright);
-  /* ANSI yellow for warnings in terminal output */
+  /* Deprecated. Use ansi.yellow instead. */
   --color-ansi-yellow: var(--ansi-yellow);
-  /* ANSI bright yellow for highlighted warnings in terminal */
+  /* Deprecated. Use ansi.yellowBright instead. */
   --color-ansi-yellow-bright: var(--ansi-yellow-bright);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterAngle instead. */
   --color-prettylights-syntax-brackethighlighter-angle: var(--prettylights-syntax-bracket-highlighter-angle);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterUnmatched instead. */
   --color-prettylights-syntax-brackethighlighter-unmatched: var(--prettylights-syntax-bracket-highlighter-unmatched);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.bg instead. */
   --color-prettylights-syntax-carriage-return-bg: var(--prettylights-syntax-carriage-return-bg);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.text instead. */
   --color-prettylights-syntax-carriage-return-text: var(--prettylights-syntax-carriage-return-text);
+  /* Deprecated. Use prettylights.syntax.comment instead. */
   --color-prettylights-syntax-comment: var(--prettylights-syntax-comment);
+  /* Deprecated. Use prettylights.syntax.constant instead. */
   --color-prettylights-syntax-constant: var(--prettylights-syntax-constant);
+  /* Deprecated. Use prettylights.syntax.constantOtherReferenceLink instead. */
   --color-prettylights-syntax-constant-other-reference-link: var(--prettylights-syntax-constant-other-reference-link);
+  /* Deprecated. Use prettylights.syntax.entity instead. */
   --color-prettylights-syntax-entity: var(--prettylights-syntax-entity);
+  /* Deprecated. Use prettylights.syntax.entityTag instead. */
   --color-prettylights-syntax-entity-tag: var(--prettylights-syntax-entity-tag);
+  /* Deprecated. Use prettylights.syntax.invalidIllegal.bg instead. */
   --color-prettylights-syntax-invalid-illegal-bg: var(--prettylights-syntax-invalid-illegal-bg);
   /* Deprecated. Use prettylights.syntax.invalidIllegal.text instead. */
   --color-prettylights-syntax-invalid-illegal-text: var(--prettylights-syntax-invalid-illegal-text);
+  /* Deprecated. Use prettylights.syntax.keyword instead. */
   --color-prettylights-syntax-keyword: var(--prettylights-syntax-keyword);
+  /* Deprecated. Use prettylights.syntax.markup.bold instead. */
   --color-prettylights-syntax-markup-bold: var(--prettylights-syntax-markup-bold);
+  /* Deprecated. Use prettylights.syntax.markup.changed.bg instead. */
   --color-prettylights-syntax-markup-changed-bg: var(--prettylights-syntax-markup-changed-bg);
+  /* Deprecated. Use prettylights.syntax.markup.changed.text instead. */
   --color-prettylights-syntax-markup-changed-text: var(--prettylights-syntax-markup-changed-text);
+  /* Deprecated. Use prettylights.syntax.markup.deleted.bg instead. */
   --color-prettylights-syntax-markup-deleted-bg: var(--prettylights-syntax-markup-deleted-bg);
+  /* Deprecated. Use prettylights.syntax.markup.deleted.text instead. */
   --color-prettylights-syntax-markup-deleted-text: var(--prettylights-syntax-markup-deleted-text);
+  /* Deprecated. Use prettylights.syntax.markup.heading instead. */
   --color-prettylights-syntax-markup-heading: var(--prettylights-syntax-markup-heading);
+  /* Deprecated. Use prettylights.syntax.markup.ignored.bg instead. */
   --color-prettylights-syntax-markup-ignored-bg: var(--prettylights-syntax-markup-ignored-bg);
+  /* Deprecated. Use prettylights.syntax.markup.ignored.text instead. */
   --color-prettylights-syntax-markup-ignored-text: var(--prettylights-syntax-markup-ignored-text);
+  /* Deprecated. Use prettylights.syntax.markup.inserted.bg instead. */
   --color-prettylights-syntax-markup-inserted-bg: var(--prettylights-syntax-markup-inserted-bg);
+  /* Deprecated. Use prettylights.syntax.markup.inserted.text instead. */
   --color-prettylights-syntax-markup-inserted-text: var(--prettylights-syntax-markup-inserted-text);
+  /* Deprecated. Use prettylights.syntax.markup.italic instead. */
   --color-prettylights-syntax-markup-italic: var(--prettylights-syntax-markup-italic);
+  /* Deprecated. Use prettylights.syntax.markup.list instead. */
   --color-prettylights-syntax-markup-list: var(--prettylights-syntax-markup-list);
+  /* Deprecated. Use prettylights.syntax.metaDiffRange instead. */
   --color-prettylights-syntax-meta-diff-range: var(--prettylights-syntax-meta-diff-range);
+  /* Deprecated. Use prettylights.syntax.storageModifierImport instead. */
   --color-prettylights-syntax-storage-modifier-import: var(--prettylights-syntax-storage-modifier-import);
+  /* Deprecated. Use prettylights.syntax.string instead. */
   --color-prettylights-syntax-string: var(--prettylights-syntax-string);
+  /* Deprecated. Use prettylights.syntax.stringRegexp instead. */
   --color-prettylights-syntax-string-regexp: var(--prettylights-syntax-string-regexp);
+  /* Deprecated. Use prettylights.syntax.sublimeLinterGutterMark instead. */
   --color-prettylights-syntax-sublimelinter-gutter-mark: var(--prettylights-syntax-sublime-linter-gutter-mark);
+  /* Deprecated. Use prettylights.syntax.variable instead. */
   --color-prettylights-syntax-variable: var(--prettylights-syntax-variable);
   --contribution-default-bg-color-0: var(--base-color-neutral-2);
   --contribution-default-bg-color-1: var(--base-color-green-1);
@@ -9501,29 +10430,49 @@
   --display-yellow-scale-7: var(--base-display-color-yellow-7);
   --display-yellow-scale-8: var(--base-display-color-yellow-8);
   --display-yellow-scale-9: var(--base-display-color-yellow-9);
+  /* Accent text for links and interactive elements */
   --fg-color-accent: var(--base-color-blue-5);
+  /* Attention text for warnings and caution states */
   --fg-color-attention: var(--base-color-yellow-5);
+  /* Pure black text */
   --fg-color-black: var(--base-color-neutral-13);
   /* Text color for closed state indicators (issues, PRs) */
   --fg-color-closed: var(--fg-color-danger);
   /* Danger text for errors and destructive actions */
   --fg-color-danger: hsl(356.2 70.6% 48%);
+  /* Default text color for primary content and headings */
   --fg-color-default: var(--base-color-neutral-13);
+  /* Text color for disabled interactive elements */
   --fg-color-disabled: var(--base-color-neutral-8);
+  /* Text color for completed/done state indicators */
   --fg-color-done: var(--base-color-purple-5);
+  /* Text color for draft state indicators */
   --fg-color-draft: var(--fg-color-neutral);
+  /* Text color for hyperlinks */
   --fg-color-link: var(--fg-color-accent);
+  /* Muted text for secondary content and less important information */
   --fg-color-muted: var(--base-color-neutral-9);
+  /* Neutral semantic text for icons and secondary elements */
   --fg-color-neutral: var(--base-color-neutral-9);
+  /* Text color for use on emphasis backgrounds */
   --fg-color-on-emphasis: var(--base-color-neutral-0);
+  /* Text color for use on inverse backgrounds */
   --fg-color-on-inverse: var(--base-color-neutral-0);
+  /* Text color for open state indicators (issues, PRs) */
   --fg-color-open: var(--fg-color-success);
+  /* Severe text for high-priority warnings */
   --fg-color-severe: var(--base-color-orange-5);
+  /* Text color for GitHub Sponsors content */
   --fg-color-sponsors: var(--base-color-pink-5);
+  /* Success text for positive feedback and completed states */
   --fg-color-success: var(--base-color-green-5);
+  /* Text color for upsell and promotional content */
   --fg-color-upsell: var(--fg-color-done);
+  /* Pure white text */
   --fg-color-white: var(--base-color-neutral-0);
+  /* Focus ring outline for keyboard navigation and accessibility. */
   --focus-outline: var(--focus-outline-width) solid var(--focus-outline-color);
+  /* Outline color for focus states on interactive elements */
   --focus-outline-color: var(--border-color-accent-emphasis);
   /* Focus outline offset (-2px). Negative value creates an inset outline for keyboard focus indicators, ensuring the focus ring stays within the element bounds */
   --focus-outline-offset: -2px;
@@ -9678,27 +10627,35 @@
   --label-yellow-fg-color-hover: var(--base-display-color-yellow-7);
   --label-yellow-fg-color-rest: var(--base-display-color-yellow-6);
   --menu-bg-color-active: var(--base-color-transparent);
+  /* Longer duration for complex multi-step animations or large-scale layout shifts. Use sparingly. */
   --motion-duration-long: var(--base-duration-500);
+  /* Standard duration for elements entering or exiting the viewport, such as modals and dropdowns. */
   --motion-duration-medium: var(--base-duration-300);
+  /* Fast micro-interactions like hover, focus ring, and color shifts. */
   --motion-duration-micro: var(--base-duration-100);
+  /* Quick transitions for state changes like expand/collapse, toggles, and visibility changes. */
   --motion-duration-short: var(--base-duration-200);
-  /* Decelerating motion. Use for elements entering the viewport or appearing on screen. */
+  /* Decelerating easing for elements entering the viewport or appearing on screen. */
   --motion-easing-enter: var(--base-easing-ease-out);
-  /* Accelerating motion. Use for elements exiting the viewport (moving off-screen). */
+  /* Accelerating easing for elements exiting the viewport or leaving the screen. */
   --motion-easing-exit: var(--base-easing-ease-in);
-  /* CSS default easing. Use for hover state changes and micro-interactions. */
+  /* Easing for hover state changes and micro-interactions. */
   --motion-easing-hover: var(--base-easing-ease);
   /* Constant motion with no acceleration. Use for continuous animations like progress bars or loaders. */
   --motion-easing-linear: var(--base-easing-linear);
-  /* Smooth acceleration and deceleration. Use for elements moving or morphing within the viewport. */
+  /* Smooth easing for elements moving or morphing within the viewport. */
   --motion-easing-move: var(--base-easing-ease-in-out);
+  /* Transition for elements entering the viewport, such as modals, dropdowns, and tooltips. */
   --motion-transition-enter: var(--motion-duration-medium) 0ms var(--motion-easing-enter);
+  /* Transition for elements exiting the viewport, such as closing modals and dismissing dropdowns. */
   --motion-transition-exit: var(--motion-duration-short) 0ms var(--motion-easing-exit);
+  /* Transition for hover state changes on interactive elements like buttons and links. */
   --motion-transition-hover: var(--motion-duration-micro) 0ms var(--motion-easing-hover);
+  /* Transition for state changes like toggles, expand/collapse, and visibility changes. */
   --motion-transition-state-change: var(--motion-duration-short) 0ms var(--motion-easing-move);
-  /* Focus outline offset (-2px). Negative value creates an inset outline for keyboard focus indicators, ensuring the focus ring stays within the element bounds */
+  /* Deprecated. Use focus.outline-offset instead. */
   --outline-focus-offset: var(--focus-outline-offset);
-  /* Focus outline width (2px). Standard width for keyboard focus indicators to meet WCAG 2.4.7 accessibility requirements */
+  /* Deprecated. Use focus.outline-width instead. */
   --outline-focus-width: var(--focus-outline-width);
   --overlay-backdrop-bg-color: var(--base-color-neutral-7);
   --overlay-bg-color: var(--base-color-neutral-0);
@@ -9720,39 +10677,71 @@
   --overlay-width-xlarge: 960px;
   --overlay-width-xsmall: 192px;
   --page-header-bg-color: var(--bg-color-muted);
+  /* Syntax highlighting color for angle brackets */
   --prettylights-syntax-bracket-highlighter-angle: var(--base-color-neutral-9);
+  /* Syntax highlighting color for unmatched brackets */
   --prettylights-syntax-bracket-highlighter-unmatched: var(--base-color-red-7);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterAngle instead. */
   --prettylights-syntax-brackethighlighter-angle: var(--prettylights-syntax-bracket-highlighter-angle);
+  /* Deprecated. Use prettylights.syntax.bracketHighlighterUnmatched instead. */
   --prettylights-syntax-brackethighlighter-unmatched: var(--prettylights-syntax-bracket-highlighter-unmatched);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.bg instead. */
   --prettylights-syntax-carriage-return-bg: var(--prettylights-syntax-carriage-return-bg);
+  /* Deprecated. Use prettylights.syntax.carriageReturn.text instead. */
   --prettylights-syntax-carriage-return-text: var(--prettylights-syntax-carriage-return-text);
+  /* Syntax highlighting color for code comments */
   --prettylights-syntax-comment: var(--base-color-neutral-9);
+  /* Syntax highlighting color for constants and literal values */
   --prettylights-syntax-constant: var(--base-color-blue-6);
+  /* Deprecated. Use prettylights.syntax.constantOtherReferenceLink instead. */
   --prettylights-syntax-constant-other-reference-link: var(--prettylights-syntax-constant-other-reference-link);
+  /* Syntax highlighting color for class names, type definitions, and declarations */
   --prettylights-syntax-entity: var(--base-color-purple-6);
+  /* Deprecated. Use prettylights.syntax.entityTag instead. */
   --prettylights-syntax-entity-tag: var(--prettylights-syntax-entity-tag);
+  /* Deprecated. Use prettylights.syntax.invalidIllegal.bg instead. */
   --prettylights-syntax-invalid-illegal-bg: var(--prettylights-syntax-invalid-illegal-bg);
-  /* Danger text for errors and destructive actions */
+  /* Deprecated. Use prettylights.syntax.invalidIllegal.text instead. */
   --prettylights-syntax-invalid-illegal-text: var(--prettylights-syntax-invalid-illegal-text);
+  /* Syntax highlighting color for language keywords (if, else, return) */
   --prettylights-syntax-keyword: var(--base-color-red-5);
+  /* Syntax highlighting color for bold text in markdown */
   --prettylights-syntax-markup-bold: var(--base-color-neutral-13);
+  /* Background color for changed lines in diff views */
   --prettylights-syntax-markup-changed-bg: var(--base-color-orange-1);
+  /* Text color for changed lines in diff views */
   --prettylights-syntax-markup-changed-text: var(--base-color-orange-6);
+  /* Background color for deleted lines in diff views */
   --prettylights-syntax-markup-deleted-bg: var(--base-color-red-0);
+  /* Text color for deleted lines in diff views */
   --prettylights-syntax-markup-deleted-text: var(--base-color-red-7);
+  /* Syntax highlighting color for headings in markdown */
   --prettylights-syntax-markup-heading: var(--base-color-blue-6);
+  /* Background color for ignored content in diffs */
   --prettylights-syntax-markup-ignored-bg: var(--base-color-blue-6);
+  /* Text color for ignored content in diffs */
   --prettylights-syntax-markup-ignored-text: var(--base-color-neutral-6);
+  /* Background color for inserted lines in diff views */
   --prettylights-syntax-markup-inserted-bg: var(--base-color-green-0);
+  /* Text color for inserted lines in diff views */
   --prettylights-syntax-markup-inserted-text: var(--base-color-green-6);
+  /* Syntax highlighting color for italic text in markdown */
   --prettylights-syntax-markup-italic: var(--base-color-neutral-13);
+  /* Syntax highlighting color for list markers in markdown */
   --prettylights-syntax-markup-list: var(--base-color-yellow-9);
+  /* Deprecated. Use prettylights.syntax.metaDiffRange instead. */
   --prettylights-syntax-meta-diff-range: var(--prettylights-syntax-meta-diff-range);
+  /* Deprecated. Use prettylights.syntax.storageModifierImport instead. */
   --prettylights-syntax-storage-modifier-import: var(--prettylights-syntax-storage-modifier-import);
+  /* Syntax highlighting color for string literals */
   --prettylights-syntax-string: var(--base-color-blue-8);
+  /* Deprecated. Use prettylights.syntax.stringRegexp instead. */
   --prettylights-syntax-string-regexp: var(--prettylights-syntax-string-regexp);
+  /* Color for linter gutter marks in code editors */
   --prettylights-syntax-sublime-linter-gutter-mark: var(--base-color-neutral-8);
+  /* Deprecated. Use prettylights.syntax.sublimeLinterGutterMark instead. */
   --prettylights-syntax-sublimelinter-gutter-mark: var(--prettylights-syntax-sublime-linter-gutter-mark);
+  /* Syntax highlighting color for variables and parameters */
   --prettylights-syntax-variable: var(--base-color-orange-6);
   --progress-bar-bg-color-accent: var(--bg-color-accent-emphasis);
   --progress-bar-bg-color-attention: var(--bg-color-attention-emphasis);
@@ -9771,14 +10760,23 @@
   --reaction-button-selected-fg-color-rest: var(--fg-color-link);
   --select-menu-bg-color-active: var(--base-color-blue-1);
   --select-menu-border-color: var(--base-color-transparent);
+  /* Background color for text selection highlights */
   --selection-bg-color: var(--bg-color-accent-emphasis);
+  /* Large floating shadow for modals and dialogs */
   --shadow-floating-large: 0px 0px 0px 1px var(--overlay-border-color), 0px 40px 80px var(--base-color-neutral-12);
+  /* Medium floating shadow for popovers and action menus */
   --shadow-floating-medium: 0px 0px 0px 1px var(--overlay-border-color), 0px 8px 16px -4px var(--base-color-neutral-12), 0px 4px 32px -4px var(--base-color-neutral-12), 0px 24px 48px -12px var(--base-color-neutral-12), 0px 48px 96px -24px var(--base-color-neutral-12);
+  /* Small floating shadow for dropdowns, tooltips, and small overlays */
   --shadow-floating-small: 0px 0px 0px 1px var(--overlay-border-color), 0px 6px 12px -3px var(--base-color-neutral-12), 0px 6px 18px var(--base-color-neutral-12);
+  /* Extra large floating shadow for full-screen overlays and sheets */
   --shadow-floating-xlarge: 0px 0px 0px 1px var(--overlay-border-color), 0px 56px 112px var(--base-color-neutral-12);
+  /* Inset shadow for recessed elements */
   --shadow-inset: inset 0px 1px var(--base-color-neutral-13);
+  /* Medium resting shadow for cards and elevated surfaces */
   --shadow-resting-medium: 0px 1px 1px var(--base-color-neutral-12), 0px 3px 6px var(--base-color-neutral-12);
+  /* Small resting shadow for buttons and interactive elements */
   --shadow-resting-small: 0px 1px 1px var(--base-color-neutral-13), 0px 1px 2px var(--base-color-neutral-13);
+  /* Extra small resting shadow for minimal elevation */
   --shadow-resting-xsmall: 0px 1px 1px var(--base-color-neutral-13);
   --side-nav-bg-color-selected: var(--base-color-neutral-0);
   --skeleton-loader-bg-color: var(--base-color-neutral-8);
@@ -9959,11 +10957,18 @@
   --underline-nav-icon-color-rest: var(--fg-color-muted);
   /* Place element behind base content. Use for decorative backgrounds or canvas elements. */
   --z-index-behind: -1;
+  /* Default stacking order. No elevation above surrounding content. */
   --z-index-default: var(--base-z-index-0);
+  /* Dropdown menus and select panels that appear above page content. */
   --z-index-dropdown: var(--base-z-index-200);
+  /* Modal dialogs and full-screen overlays. */
   --z-index-modal: var(--base-z-index-400);
+  /* Overlay backdrops, side panels, and drawers. */
   --z-index-overlay: var(--base-z-index-300);
+  /* Tooltips and popovers that appear above all normal UI. */
   --z-index-popover: var(--base-z-index-500);
+  /* Accessibility skip links. Must always be the topmost layer. */
   --z-index-skip-link: var(--base-z-index-600);
+  /* Sticky elements that remain visible while scrolling. */
   --z-index-sticky: var(--base-z-index-100);
 }

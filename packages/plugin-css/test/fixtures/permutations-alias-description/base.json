@@ -1,0 +1,25 @@
+{
+  "$type": "color",
+  "color": {
+    "blue": {
+      "$value": { "colorSpace": "srgb", "components": [0, 0.4, 1] }
+    },
+    "green": {
+      "$description": "Brand green",
+      "$value": { "colorSpace": "srgb", "components": [0, 0.6, 0.2] }
+    }
+  },
+  "text": {
+    "link": {
+      "$description": "Link text",
+      "$value": "{color.blue}"
+    },
+    "success": {
+      "$description": "Success text",
+      "$value": "{color.green}"
+    },
+    "plain": {
+      "$value": "{color.green}"
+    }
+  }
+}
