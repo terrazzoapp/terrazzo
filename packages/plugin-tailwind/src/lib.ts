@@ -28,29 +28,33 @@ export interface TailwindPluginOptions {
    * /* @custom-variant dark ([data-theme="dark"]); *\/
    *
    * /* Dark mode (@see https://tailwindcss.com/docs/dark-mode) *\/
-   * @variant dark {
-   *   @tz (theme: "dark");
+   * @media (prefers-color-scheme: dark) {
+   *   :root {
+   *     @tz (theme: "dark");
+   *   }
    * }
    *
    * /* Custom variant: light-high-contrast (shortened to "light-hc" in Tailwind) *\/
    * @custom-variant light-hc ([data-theme="light-hc"]);
    *
-   * @variant light-hc {
+   * [data-theme="light-hc"] {
    *   @tz (theme: "light-high-contrast");
    * }
    *
    * /* Custom variant: dark-high-contrast (shortened to "dark-hc" in Tailwind) *\/
    * @custom-variant dark-hc ([data-theme="dark-hc"]);
    *
-   * @variant dark-hc {
+   * [data-theme="dark-hc"] {
    *   @tz (theme: "dark-high-contrast");
    * }
    *
    * /* Custom variant for reduced motion *\/
    * @custom-variant reduced-motion (@media (prefers-reduced-motion: reduce));
    *
-   * @variant reduced-motion {
-   *   @tz (motion: "reduced");
+   * @media (prefers-reduced-motion: reduce) {
+   *   :root {
+   *     @tz (motion: "reduced");
+   *   }
    * }
    *
    * /* Custom CSS is allowed *\/
