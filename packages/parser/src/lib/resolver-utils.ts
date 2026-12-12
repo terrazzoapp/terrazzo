@@ -69,8 +69,9 @@ export function destructiveMerge(a: object, b: object): void {
         (a as any)[k] = []; // arrays are overwritten; always make an empty one
         destructiveMerge((a as any)[k], [...b2]); // shallow copy
       } else {
-        if (typeof (a as any)[k] !== 'object' || !(k in a)) {
-          (a as any)[k] = {}; // objects are merged; create empty one if none exists
+        // Resolver §6.2: merge groups, but take the last $value in full.
+        if (k === '$value' || typeof (a as any)[k] !== 'object' || !(k in a)) {
+          (a as any)[k] = {};
         }
         destructiveMerge((a as any)[k], { ...b2 }); // shallow copy
       }
