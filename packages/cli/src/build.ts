@@ -103,7 +103,7 @@ export async function buildCmd({ config, configPath, flags, logger }: BuildOptio
           messageBefore: `${pc.dim(dt.format(new Date()))} ${pc.green('tz')}} ${pc.yellow(filename)} updated ${GREEN_CHECK}`,
         });
       });
-      const configWatcher = chokidar.watch(resolveConfig(configPath)!);
+      const configWatcher = chokidar.watch(fileURLToPath(resolveConfig(configPath)!));
       configWatcher.on('change', async () => {
         await rebuild({
           messageBefore: `${pc.dim(dt.format(new Date()))} ${pc.green('tz')} ${pc.yellow('Config updated. Reloading…')}`,

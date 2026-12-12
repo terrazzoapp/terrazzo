@@ -232,17 +232,19 @@ export function printSuccess(message: string, startTime?: number) {
   console.log(`${GREEN_CHECK}  ${message}${startTime ? ` ${time(startTime)}` : ''}`);
 }
 
-/** Resolve config */
+/** Resolve config to an absolute file:// URL */
 export function resolveConfig(filename?: string): string | undefined {
   // --config [configpath]
-  if (filename && fs.existsSync(new URL(filename, cwd))) {
-    if (/^[A-Za-z]:/.test(filename)) {
-      return `file://${filename.replaceAll('\\', '/')}`;
+  // Resolve against cwd here: a relative specifier passed to import() would
+  // resolve against this module instead (#918). A file:// URL is accepted too,
+  // because loadConfig() and the build watcher pass a resolved value back in.
+  if (filename) {
+    const configPath = filename.startsWith('file:')
+      ? fileURLToPath(filename)
+      : path.resolve(fileURLToPath(cwd), filename);
+    if (fs.existsSync(configPath)) {
+      return pathToFileURL(configPath).href;
     }
-    if (!filename.startsWith('/') && !filename.startsWith('.')) {
-      return `./${filename}`;
-    }
-    return filename;
   }
   // note: the order isn’t significant; just try for most-common first.
   // if a user has multiple config files with different extensions that’s their fault
