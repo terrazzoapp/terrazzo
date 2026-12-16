@@ -115,6 +115,12 @@ export async function getVariables(
       undefined;
 
     for (const [modeID, value] of Object.entries(variable.valuesByMode)) {
+      // Figma keeps a variable’s values for a mode after the mode is deleted from its
+      // collection. Such a value belongs to no mode: emitting it would add a context named
+      // “undefined”, or overwrite the live value in a single-mode collection.
+      if (!collection.modes.some((mode) => mode.modeId === modeID)) {
+        continue;
+      }
       const modeName = modeIDToName[modeID]!;
       let node = result.code;
       if (hasMultipleModes) {
