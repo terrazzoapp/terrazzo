@@ -186,6 +186,9 @@ export default function buildCSS({
 
   const include = userInclude ? cachedMatcher.tokenIDMatch(userInclude) : () => true;
   const exclude = userExclude ? cachedMatcher.tokenIDMatch(userExclude) : () => false;
+  function matchesOutput(id: string) {
+    return include(id) && !exclude(id);
+  }
   let propertyDefsNodes: CSSRule[] = [];
   if (propertyDefinitions) {
     propertyDefsNodes = generatePropertyDefinitions(getTransforms, {
@@ -222,7 +225,7 @@ export default function buildCSS({
 
       // oxlint-disable-next-line func-style
       const includeToken = (tokenId: string): boolean =>
-        include(tokenId) && pInclude(tokenId) && !exclude(tokenId) && !pExclude(tokenId);
+        matchesOutput(tokenId) && pInclude(tokenId) && !pExclude(tokenId);
 
       for (const token of tokens) {
         if (!includeToken(token.id)) {
@@ -230,7 +233,9 @@ export default function buildCSS({
         }
         const localID = token.localID ?? makeCSSVar(token.token.id);
         const aliasTokens = token.token.aliasedBy?.length
-          ? getTransforms({ format: FORMAT_ID, id: token.token.aliasedBy, input: p.input })
+          ? getTransforms({ format: FORMAT_ID, id: token.token.aliasedBy, input: p.input }).filter(
+              (alias) => includeToken(alias.id),
+            )
           : [];
 
         // single-value token
@@ -290,9 +295,6 @@ export default function buildCSS({
         // redeclare aliases so they have the correct scope
         for (const alias of aliasTokens) {
           if (alias.localID && typeof alias.value === 'string') {
-            if (!includeToken(alias.id)) {
-              continue;
-            }
             addDeclUnique(root, decl(alias.localID, alias.value, getDescription(token)));
           }
         }
@@ -363,13 +365,15 @@ export default function buildCSS({
 
     for (const token of rootTokens) {
       // handle exclude (if any)
-      if (!include(token.token.id) || exclude(token.token.id)) {
+      if (!matchesOutput(token.token.id)) {
         continue;
       }
 
       const localID = token.localID ?? makeCSSVar(token.token.id);
       const aliasTokens = token.token.aliasedBy?.length
-        ? getTransforms({ format: FORMAT_ID, id: token.token.aliasedBy })
+        ? getTransforms({ format: FORMAT_ID, id: token.token.aliasedBy }).filter((alias) =>
+            matchesOutput(alias.id),
+          )
         : [];
 
       // single-value token
@@ -454,12 +458,17 @@ export default function buildCSS({
       rec2020: [] as CSSDeclaration[],
     };
     for (const token of selectorTokens) {
+      if (!matchesOutput(token.id)) {
+        continue;
+      }
       const localID = token.localID ?? makeCSSVar(token.token.id);
       const aliasedBy = token.token.mode[selector.mode]?.aliasedBy?.length
         ? token.token.mode[selector.mode]!.aliasedBy
         : token.token.aliasedBy;
       let aliasTokens = aliasedBy?.length
-        ? getTransforms({ format: FORMAT_ID, id: aliasedBy, mode: selector.mode })
+        ? getTransforms({ format: FORMAT_ID, id: aliasedBy, mode: selector.mode }).filter((alias) =>
+            matchesOutput(alias.id),
+          )
         : [];
       // Note: this will grab aliases from alternate and default modes. If we have duplicates, discard the default modes
       const uniqueAliasIDs = new Set(aliasTokens.map((t) => t.id));
