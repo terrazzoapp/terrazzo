@@ -330,6 +330,11 @@ export interface TokenNormalizedCore<$type extends Token['$type']> {
     filename: string | undefined;
     // biome-ignore lint/suspicious/noExplicitAny: keep parser AST nodes assignable without importing parser-only AST packages.
     node: any;
+    /**
+     * JSON pointer to the token within the file. Only set for tokens loaded through a resolver,
+     * as it may differ from their `jsonID`.
+     */
+    pointer?: string;
   };
   /** JSON Schema form of ID */
   jsonID: string;
