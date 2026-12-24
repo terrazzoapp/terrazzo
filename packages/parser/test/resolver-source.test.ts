@@ -1,5 +1,6 @@
 import { getObjMember, parseRef } from '@terrazzo/json-schema-tools';
 import type { TokenNormalized } from '@terrazzo/token-tools';
+import stripAnsi from 'strip-ansi';
 import { describe, expect, it } from 'vitest';
 import { defineConfig, Logger, parse } from '../src/index.js';
 import type { ConfigInit } from '../src/types.js';
@@ -40,6 +41,11 @@ async function parseFiles(
     return { file, pointer, content };
   }
   return { ...result, readSource };
+}
+
+async function getErrorMessage(files: Record<string, object>, config?: ConfigInit) {
+  const { message } = await parseFiles(files, config).catch((error) => error);
+  return stripAnsi(message);
 }
 
 const themes = {
@@ -176,7 +182,7 @@ describe('token.source with a resolver', () => {
   it('shows the token in parser errors', async () => {
     const link = { $type: 'color', $value: '{color.missing}' };
     const files = { ...themes, 'light.json': { padding: {}, link } };
-    await expect(parseFiles(files)).rejects.toThrow(
+    expect(await getErrorMessage(files)).toMatch(
       /Could not resolve alias \{color\.missing\}\.\s+.*\n[^>]*> 5 \|\s+"\$value": "\{color\.missing\}"/,
     );
   });
@@ -231,7 +237,7 @@ describe('token.source with a resolver', () => {
       { cwd },
     );
     const files = { ...themes, 'base.json': {}, 'light.json': { padding: {}, brand: gray(0.4) } };
-    await expect(parseFiles(files, config)).rejects.toThrow(
+    expect(await getErrorMessage(files, config)).toMatch(
       /Color brand not in colorspace oklch\s+.*\n\s+2 \|.*"padding"[^>]*> 3 \|\s+"brand": \{/,
     );
   });
