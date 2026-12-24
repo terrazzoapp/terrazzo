@@ -1,85 +1,67 @@
 import type * as momoa from '@humanwhocodes/momoa';
-import { encodeFragment, type InputSourceWithDocument } from '@terrazzo/json-schema-tools';
-import type { TokenNormalizedSet } from '@terrazzo/token-tools';
-import { tokenRawValuesFromNode } from '../parse/token.js';
+import type { InputSourceWithDocument } from '@terrazzo/json-schema-tools';
+import type { Group } from '../types.js';
 import { isRecord } from '../utils.js';
 
 export interface Origin {
   filename: string;
-  node: momoa.ObjectNode;
-  /** Path of the object in its file */
+  /** Path within the file */
   path: string[];
+  node: momoa.ValueNode;
 }
 
-/** The file and node that each evaluated object comes from */
-export type Origins = WeakMap<object, Origin>;
+/** Where tokens were authored. Not stored on tokens, because `resolver.source` is public. */
+const origins = new WeakMap<object, Origin>();
 
-/**
- * Map the objects of an evaluated bundle to their origin. Bundling moves the documents of other
- * files into $defs, but keeps their nodes, so entering the body of a document means entering its file.
- */
-export function getOrigins(
+/** Remember where the tokens of a bundle come from, as evaluating it loses track of nodes */
+export function trackOrigins(
   bundle: momoa.DocumentNode,
   evaluated: unknown,
   sources: InputSourceWithDocument[],
-): Origins {
-  const origins: Origins = new WeakMap();
-  const filenames = new Map(sources.map((s) => [s.document.body, s.filename!.href]));
+): void {
+  // Bundling moves other files into $defs, but keeps their nodes
+  const files = new Map<momoa.ValueNode, string>(
+    sources.map((s) => [s.document.body, s.filename.href]),
+  );
 
-  function visit(node: momoa.ValueNode, value: any, parent: Pick<Origin, 'filename' | 'path'>) {
-    const ownFilename = filenames.get(node);
-    const { filename, path } = ownFilename ? { filename: ownFilename, path: [] } : parent;
-    // A duplicate key is overridden, so its node may not match the value
+  function visit(value: unknown, origin: Origin) {
+    const filename = files.get(origin.node);
+    const { node, ...file } = filename ? { filename, path: [], node: origin.node } : origin;
+    // Note: with duplicate keys, only the last node matches the value
     if (node.type === 'Object' && isRecord(value)) {
-      origins.set(value, { filename, node, path });
+      if ('$value' in value) {
+        origins.set(value, { ...file, node });
+      }
       for (const { name, value: child } of node.members) {
         const key = name.type === 'String' ? name.value : name.name;
-        visit(child, value[key], { filename, path: [...path, key] });
+        visit(value[key], { ...file, path: [...file.path, key], node: child });
       }
     } else if (node.type === 'Array' && Array.isArray(value)) {
       for (const [i, { value: child }] of node.elements.entries()) {
-        visit(child, value[i], { filename, path: [...path, String(i)] });
+        visit(value[i], { ...file, path: [...file.path, String(i)], node: child });
       }
     }
   }
-  visit(bundle.body, evaluated, { filename: '', path: [] });
-
-  return origins;
+  visit(evaluated, { filename: '', path: [], node: bundle.body });
 }
 
-/** Index the origin of the tokens in a group by JSON ID, replacing the ones it overrides. */
-export function indexTokenOrigins(
-  group: unknown,
-  { origins, index, path = [] }: { origins: Origins; index: Map<string, Origin>; path?: string[] },
-): void {
-  if (!isRecord(group)) {
-    return;
-  }
-  for (const [key, value] of Object.entries(group)) {
-    if (!isRecord(value) || (key.startsWith('$') && key !== '$root')) {
-      continue;
-    }
-    const origin = origins.get(value);
-    if ('$value' in value && origin) {
-      index.set(encodeFragment([...path, key]), origin);
-    }
-    indexTokenOrigins(value, { origins, index, path: [...path, key] });
+/** Mark an object as coming from the same place as the one it was copied from */
+export function copyOrigin(from: object, to: object): void {
+  const origin = origins.get(from);
+  if (origin) {
+    origins.set(to, origin);
   }
 }
 
-/** Make tokens point to where they were authored, rather than to the merged document. */
-export function applyTokenOrigins(tokens: TokenNormalizedSet, index: Map<string, Origin>): void {
-  for (const token of Object.values(tokens)) {
-    const origin = index.get(token.jsonID);
-    const raw = origin && tokenRawValuesFromNode(origin.node, origin);
-    if (!raw) {
-      continue;
+/** Find where a token was authored, i.e. in the last of the merged groups that has it */
+export function findOrigin(groups: Group[], path: string[]): Origin | undefined {
+  for (const group of groups.toReversed()) {
+    let token: unknown = group;
+    for (const key of path) {
+      token = isRecord(token) ? token[key] : undefined;
     }
-    token.source = { ...raw.source, pointer: raw.jsonID };
-    for (const [mode, { source }] of Object.entries(raw.mode)) {
-      if (token.mode[mode]) {
-        token.mode[mode].source = source;
-      }
+    if (isRecord(token) && '$value' in token) {
+      return origins.get(token);
     }
   }
 }

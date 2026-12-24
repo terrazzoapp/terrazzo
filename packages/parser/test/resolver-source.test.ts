@@ -1,4 +1,4 @@
-import { parseRef } from '@terrazzo/json-schema-tools';
+import { getObjMember, parseRef } from '@terrazzo/json-schema-tools';
 import type { TokenNormalized } from '@terrazzo/token-tools';
 import { describe, expect, it } from 'vitest';
 import { defineConfig, Logger, parse } from '../src/index.js';
@@ -171,6 +171,58 @@ describe('token.source with a resolver', () => {
       'file:///light.json',
       'file:///dark.json',
     ]);
+  });
+
+  it('shows the token in parser errors', async () => {
+    const link = { $type: 'color', $value: '{color.missing}' };
+    const files = { ...themes, 'light.json': { padding: {}, link } };
+    await expect(parseFiles(files)).rejects.toThrow(
+      /Could not resolve alias \{color\.missing\}\.\s+.*\n[^>]*> 5 \|\s+"\$value": "\{color\.missing\}"/,
+    );
+  });
+
+  it('points to the $ref of values that are in another file', async () => {
+    const rules = { 'core/valid-dimension': 'error', 'core/valid-color': 'error' } as const;
+    const width = { value: 1, unit: 'px' };
+    const style = { lineCap: 'round', dashArray: [width] };
+    const $value = { color: gray(0).$value, width, style: { $ref: '#/dashed/$value' } };
+    const light = { outline: { $type: 'border', $value } };
+    const { tokens } = await parseFiles(
+      {
+        ...themes,
+        'base.json': { dashed: { $type: 'strokeStyle', $value: style } },
+        'light.json': light,
+      },
+      defineConfig({ lint: { rules } }, { cwd }),
+    );
+    const { source, originalValue } = tokens.outline!;
+    expect(originalValue).toEqual({ $type: 'border', $value: { ...$value, style } });
+
+    function read({ loc }: any) {
+      return JSON.parse(JSON.stringify(light, null, 2).slice(loc.start.offset, loc.end.offset));
+    }
+    const valueNode = getObjMember(source.node, '$value') as any;
+    const styleNode = getObjMember(valueNode, 'style') as any;
+    const dashArrayNode = getObjMember(styleNode, 'dashArray') as any;
+    expect(read(getObjMember(valueNode, 'width'))).toEqual(width);
+    expect(read(styleNode)).toEqual($value.style);
+    expect(read(dashArrayNode.elements[0].value)).toEqual($value.style);
+  });
+
+  it('points to the referenced token when a token is a reference', async () => {
+    const { tokens, readSource } = await parseFiles({
+      'tokens.resolver.json': {
+        version: '2025.10',
+        sets: { base: { sources: [{ size: { md: { $ref: 'base.json#/scale/2' } } }] } },
+        resolutionOrder: [{ $ref: '#/sets/base' }],
+      },
+      'base.json': { scale: { 2: { $type: 'number', $value: 16 } } },
+    });
+    expect(readSource(tokens['size.md']!)).toEqual({
+      file: 'base.json',
+      pointer: '#/scale/2',
+      content: { $type: 'number', $value: 16 },
+    });
   });
 
   it('shows the token in lint errors', async () => {

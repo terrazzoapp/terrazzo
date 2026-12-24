@@ -73,6 +73,7 @@ export async function loadResolver(
   }
 
   let resolver: Resolver | undefined;
+  let sources: InputSourceWithDocument[] = [];
   if (resolverDoc) {
     validateResolver(resolverDoc, { logger, src: inputs[0]!.src });
     const normalized = await normalizeResolver(resolverDoc, {
@@ -83,10 +84,11 @@ export async function loadResolver(
       yamlToMomoa,
     });
 
+    sources = normalized._source.sources;
     resolver = createResolver(normalized, {
       config,
       logger,
-      sources: [{ ...inputs[0]!, document: resolverDoc }],
+      sources,
       orthogonal: false, // we’ll override this in the next step
     });
 
@@ -107,10 +109,7 @@ export async function loadResolver(
   return {
     resolver,
     tokens,
-    sources: [
-      { ...inputs[0]!, document: resolverDoc! },
-      ...(resolver?.source._source.sources?.slice(1) ?? []),
-    ],
+    sources,
   };
 }
 
