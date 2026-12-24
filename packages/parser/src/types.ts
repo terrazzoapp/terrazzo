@@ -9,7 +9,6 @@ import type {
 } from '@terrazzo/token-types';
 import type ytm from 'yaml-to-momoa';
 import type Logger from './logger.js';
-import type { Origins } from './resolver/origins.js';
 
 // Export some types as a convenience, because they originally came from this package
 export type {
@@ -485,9 +484,8 @@ export interface ResolverSourceNormalized {
   _source: {
     filename?: URL;
     document: momoa.DocumentNode;
-    /** All files that make up the resolver, starting with the resolver itself */
-    sources?: InputSourceWithDocument[];
-    origins?: Origins;
+    /** The resolver file, followed by the files it references */
+    sources: InputSourceWithDocument[];
   };
 }
 
@@ -620,7 +618,6 @@ export interface LoadResolverOptions {
 export interface ResolveTokensOptions {
   input: Partial<ResolverInput>;
   resolutionOrder: ResolverSourceNormalized['resolutionOrder'];
-  origins?: Origins;
   logger: Logger;
   options?: ResolverApplicationOptions;
 }
