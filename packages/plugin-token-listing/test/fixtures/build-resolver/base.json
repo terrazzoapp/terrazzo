@@ -1,0 +1,18 @@
+{
+  "color": {
+    "$type": "color",
+    "brand": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      }
+    }
+  },
+  "copy": {
+    "$extends": "{color}"
+  }
+}

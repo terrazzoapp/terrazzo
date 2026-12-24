@@ -158,19 +158,17 @@ function encodePointerSegment(segment: string): string {
   return segment.replaceAll('~', '~0').replaceAll('/', '~1');
 }
 
-/** Convert a TokenNormalized's source filename to a path relative to the anchor (resolver dir or cwd). */
+/**
+ * Convert a TokenNormalized's source filename to a path relative to the anchor (resolver dir or cwd),
+ * or leave it as is for remote files.
+ */
 function relativeSourcePath(filename: string, anchor: string): string {
-  let absolute = filename;
-  if (filename.startsWith('file://')) {
-    try {
-      absolute = fileURLToPath(filename);
-    } catch {
-      absolute = filename;
-    }
+  const url = new URL(filename);
+  if (url.protocol !== 'file:') {
+    return filename;
   }
-  const relative = path.relative(anchor, absolute);
   // path.relative on POSIX uses /, on Windows uses \. Normalize to /.
-  return relative.split(path.sep).join('/');
+  return path.relative(anchor, fileURLToPath(url)).split(path.sep).join('/');
 }
 
 /** Build meta.groups from all tokens' immediate parent groups. */
@@ -286,19 +284,19 @@ export default function BuildTokenListing(options: TokenListingPluginOptions): P
         output.sourceOfTruth = sourceOfTruth;
       }
 
-      const sourceFilename = token.source?.filename;
-      if (sourceFilename) {
-        // token.jsonID already starts with '#/'.
-        output.source = { $ref: `${relativeSourcePath(sourceFilename, rootDir)}${token.jsonID}` };
+      // With a resolver, tokens created by $extends are not in any file, and have no pointer.
+      const { filename, node, pointer = resolver ? undefined : token.jsonID } = token.source;
+      if (filename && pointer) {
+        output.source = { $ref: `${relativeSourcePath(filename, rootDir)}${pointer}` };
         const via = resolver && deriveVia(resolver, token.id, inputs[0]!);
         if (via) {
           output.source.via = via;
         }
-        const loc = token.source.node?.loc;
-        if (loc) {
+        if (node?.loc) {
+          const { start, end } = node.loc;
           output.source.loc = {
-            start: { line: loc.start.line, column: loc.start.column, offset: loc.start.offset },
-            end: { line: loc.end.line, column: loc.end.column, offset: loc.end.offset },
+            start: { line: start.line, column: start.column, offset: start.offset },
+            end: { line: end.line, column: end.column, offset: end.offset },
           };
         }
       }

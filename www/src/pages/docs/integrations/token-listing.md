@@ -236,6 +236,8 @@ Each listed token has a `source` object with:
 - `via`: a same-document JSON Pointer into the resolver, identifying the resolver entry that brought this token in. Examples: `#/sets/color`, `#/modifiers/theme/contexts/dark`. Omitted when no `resolver.json` is provided.
 - `loc`: byte/line/column range of the token's authoring location inside the file at `$ref`. Optional in the format spec; emitted by default by this plugin.
 
+With a resolver, tokens that `$extends` creates are not in any file, so they have no `source`.
+
 This information lets documentation tools link to source files, and lets editor/IDE plugins jump to specific lines.
 
 ### Mode identification

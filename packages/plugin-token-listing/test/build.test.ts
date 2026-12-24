@@ -1065,6 +1065,43 @@ describe('token-listing plugin - Node.js API', () => {
     });
   });
 
+  describe('resolver with several files', () => {
+    const options = { filename: 'actual.listing.json' };
+    const cwd = new URL('./fixtures/build-resolver/', import.meta.url);
+
+    it('outputs the file and position where each context sets the value of a token', async () => {
+      const { data } = await setupTest('./fixtures/build-resolver/', options);
+      const sources = [];
+      for (const { $name, $value, $extensions } of data) {
+        const { mode, source } = $extensions.listing;
+        if (source) {
+          const { $ref, via, loc } = source;
+          const src = fs.readFileSync(new URL($ref.split('#')[0], cwd), 'utf8');
+          const written = JSON.parse(src.slice(loc.start.offset, loc.end.offset));
+          expect(written.$value).toMatchObject({ components: $value.components });
+          expect(src.split('\n')[loc.start.line - 1]).toContain(`"${$name.split('.').at(-1)}": {`);
+          sources.push([$name, mode?.theme, $ref, via]);
+        }
+      }
+      expect(sources).toEqual([
+        ['color.bg', 'light', 'theme/light.json#/color/bg', '#/modifiers/theme/contexts/light'],
+        ['color.bg', 'dark', 'theme/dark.json#/color/bg', '#/modifiers/theme/contexts/dark'],
+        ['color.brand', 'light', 'base.json#/color/brand', '#/sets/base'],
+        ['color.brand', 'dark', 'theme/dark.json#/color/brand', '#/modifiers/theme/contexts/dark'],
+        ['inline', undefined, 'tokens.json#/sets/base/sources/1/inline', '#/sets/base'],
+      ]);
+    });
+
+    it('omits the source of tokens that are not in any file', async () => {
+      const { data } = await setupTest('./fixtures/build-resolver/', options);
+      const extended = data.filter((d: any) => d.$name.startsWith('copy.'));
+      expect(extended.map((d: any) => d.$name)).toContain('copy.brand');
+      for (const { $extensions } of extended) {
+        expect($extensions.listing).not.toHaveProperty('source');
+      }
+    });
+  });
+
   describe('resolver with several modifiers', () => {
     const resolverSrc = {
       version: '2025.10',
