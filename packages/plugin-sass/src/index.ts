@@ -7,6 +7,8 @@ export * from './build.js';
 export * from './lib.js';
 export * from './node.js';
 
+/* oxlint-disable require-await */
+
 export default function pluginSass(options?: SassPluginOptions): Plugin {
   const filename = options?.filename ?? 'index.scss';
 
@@ -36,7 +38,7 @@ Please install @terrazzo/plugin-css and follow setup to add to your config.`,
 
         setTransform(token.id, {
           format: FORMAT_ID,
-          localID: token.id,
+          localID: token.localID,
           value,
           meta: { 'token-listing': { name: listingName } },
         });

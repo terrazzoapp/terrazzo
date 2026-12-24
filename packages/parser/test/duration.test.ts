@@ -7,7 +7,10 @@ describe('8.5 Duration', () => {
       'valid: ms',
       {
         given: [
-          { filename: DEFAULT_FILENAME, src: { quick: { $type: 'duration', $value: { value: 100, unit: 'ms' } } } },
+          {
+            filename: DEFAULT_FILENAME,
+            src: { quick: { $type: 'duration', $value: { value: 100, unit: 'ms' } } },
+          },
         ],
         want: { tokens: { quick: { $value: { value: 100, unit: 'ms' } } } },
       },
@@ -27,7 +30,12 @@ describe('8.5 Duration', () => {
     [
       'valid: 0',
       {
-        given: [{ filename: DEFAULT_FILENAME, src: { '00': { $type: 'duration', $value: { value: 0, unit: 'ms' } } } }],
+        given: [
+          {
+            filename: DEFAULT_FILENAME,
+            src: { '00': { $type: 'duration', $value: { value: 0, unit: 'ms' } } },
+          },
+        ],
         want: { tokens: { '00': { $value: { value: 0, unit: 'ms' } } } },
       },
     ],
@@ -35,7 +43,10 @@ describe('8.5 Duration', () => {
       'valid: -100',
       {
         given: [
-          { filename: DEFAULT_FILENAME, src: { '-100': { $type: 'duration', $value: { value: -100, unit: 'ms' } } } },
+          {
+            filename: DEFAULT_FILENAME,
+            src: { '-100': { $type: 'duration', $value: { value: -100, unit: 'ms' } } },
+          },
         ],
         want: { tokens: { '-100': { $value: { value: -100, unit: 'ms' } } } },
       },
@@ -43,7 +54,9 @@ describe('8.5 Duration', () => {
     [
       'invalid: legacy format',
       {
-        given: [{ filename: DEFAULT_FILENAME, src: { quick: { $type: 'duration', $value: '100ms' } } }],
+        given: [
+          { filename: DEFAULT_FILENAME, src: { quick: { $type: 'duration', $value: '100ms' } } },
+        ],
         want: {
           error: `lint:core/valid-duration: Migrate to the new object format: { "value": 2, "unit": "ms" }.
 
@@ -61,7 +74,9 @@ lint:lint: 1 error`,
     [
       'invalid: empty string',
       {
-        given: [{ filename: DEFAULT_FILENAME, src: { moderate: { $type: 'duration', $value: '' } } }],
+        given: [
+          { filename: DEFAULT_FILENAME, src: { moderate: { $type: 'duration', $value: '' } } },
+        ],
         want: {
           error: `lint:core/valid-duration: Migrate to the new object format: { "value": 2, "unit": "ms" }.
 
@@ -79,7 +94,9 @@ lint:lint: 1 error`,
     [
       'invalid: no number',
       {
-        given: [{ filename: DEFAULT_FILENAME, src: { moderate: { $type: 'duration', $value: 'ms' } } }],
+        given: [
+          { filename: DEFAULT_FILENAME, src: { moderate: { $type: 'duration', $value: 'ms' } } },
+        ],
         want: {
           error: `lint:core/valid-duration: Migrate to the new object format: { "value": 2, "unit": "ms" }.
 
@@ -97,7 +114,9 @@ lint:lint: 1 error`,
     [
       'invalid: no units',
       {
-        given: [{ filename: DEFAULT_FILENAME, src: { moderate: { $type: 'duration', $value: '250' } } }],
+        given: [
+          { filename: DEFAULT_FILENAME, src: { moderate: { $type: 'duration', $value: '250' } } },
+        ],
         want: {
           error: `lint:core/valid-duration: Migrate to the new object format: { "value": 2, "unit": "ms" }.
 
@@ -115,7 +134,9 @@ lint:lint: 1 error`,
     [
       'invalid: number',
       {
-        given: [{ filename: DEFAULT_FILENAME, src: { moderate: { $type: 'duration', $value: 250 } } }],
+        given: [
+          { filename: DEFAULT_FILENAME, src: { moderate: { $type: 'duration', $value: 250 } } },
+        ],
         want: {
           error: `lint:core/valid-duration: Migrate to the new object format: { "value": 2, "unit": "ms" }.
 
@@ -160,7 +181,9 @@ lint:lint: 1 error`,
         given: [
           {
             filename: DEFAULT_FILENAME,
-            src: { microscopic: { $type: 'duration', $value: { value: 100, unit: 'ms', bad: true } } },
+            src: {
+              microscopic: { $type: 'duration', $value: { value: 100, unit: 'ms', bad: true } },
+            },
           },
         ],
         want: {

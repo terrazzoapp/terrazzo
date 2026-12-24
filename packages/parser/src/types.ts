@@ -6,7 +6,7 @@ import type {
   TokenNormalizedSet,
   TokenTransformed,
   TokenTransformedBase,
-} from '@terrazzo/token-tools';
+} from '@terrazzo/token-types';
 import type ytm from 'yaml-to-momoa';
 import type Logger from './logger.js';
 
@@ -17,7 +17,7 @@ export type {
   TokenNormalizedSet,
   TokenTransformed,
   TokenTransformedBase,
-} from '@terrazzo/token-tools';
+} from '@terrazzo/token-types';
 
 export interface PluginHookContext {
   logger: Logger;
@@ -29,7 +29,7 @@ export interface BuildHookOptions {
   /** Map of tokens */
   tokens: Record<string, TokenNormalized>;
   /** Query transformed values */
-  getTransforms(params: TransformParams): TokenTransformed[];
+  getTransforms(this: void, params: TransformParams): TokenTransformed[];
   /** Momoa documents */
   sources: InputSourceWithDocument[];
   /** Resolver */
@@ -52,7 +52,7 @@ export interface BuildEndHookOptions {
   /** Map of tokens */
   tokens: Record<string, TokenNormalized>;
   /** Query transformed values */
-  getTransforms(params: TransformParams): TokenTransformed[];
+  getTransforms(this: void, params: TransformParams): TokenTransformed[];
   /** Momoa documents */
   sources: InputSourceWithDocument[];
   /** Final files to be written */
@@ -95,6 +95,14 @@ export interface Config {
     /** Ignore deprecated tokens */
     deprecated?: boolean;
   };
+  /**
+   * Set the maximum number of permutations before the listPermutations API is disabled.
+   *
+   * This is a safety feature to prevent denial of service issues on complex resolvers.
+   *
+   * @default 1000
+   */
+  permutationLimit?: number;
 }
 
 export interface VisitorContext {
@@ -106,7 +114,6 @@ export interface VisitorContext {
 export type Visitor<T extends momoa.AnyNode = momoa.ObjectNode | momoa.DocumentNode> = (
   node: T,
   context: VisitorContext,
-  // biome-ignore lint/suspicious/noConfusingVoidType: TS requires void
 ) => T | void | null | undefined;
 
 export interface TransformVisitors {
@@ -145,6 +152,7 @@ export interface ConfigInit {
     tokens: NonNullable<NonNullable<Config['ignore']>['tokens']>;
     deprecated: NonNullable<NonNullable<Config['ignore']>['deprecated']>;
   };
+  permutationLimit: number;
 }
 
 export interface ConfigOptions {
@@ -212,7 +220,10 @@ export interface LintRule<
   defaultOptions: LintRuleOptions;
 }
 
-export interface LintRuleContext<MessageIds extends string, LintRuleOptions extends object | undefined = undefined> {
+export interface LintRuleContext<
+  MessageIds extends string,
+  LintRuleOptions extends object | undefined = undefined,
+> {
   /** The rule ID. */
   id: string;
   /**
@@ -317,7 +328,6 @@ export interface ParseOptions {
 export interface Plugin {
   name: string;
   /** Read config, and optionally modify */
-  // biome-ignore lint/suspicious/noConfusingVoidType format: this helps plugins be a little looser on their typing
   config?(config: ConfigInit, context: PluginHookContext): void | ConfigInit | undefined;
   /**
    * Declare:
@@ -328,9 +338,9 @@ export interface Plugin {
   enforce?: 'pre' | 'post';
   /** Throw lint errors/warnings */
   lint?(): Record<string, LintRule<any, any, any>>;
-  transform?(options: TransformHookOptions): Promise<void>;
-  build?(options: BuildHookOptions): Promise<void>;
-  buildEnd?(options: BuildEndHookOptions): Promise<void>;
+  transform?(options: TransformHookOptions): void | Promise<void>;
+  build?(options: BuildHookOptions): void | Promise<void>;
+  buildEnd?(options: BuildEndHookOptions): void | Promise<void>;
 }
 
 export interface ReferenceObject {
@@ -339,15 +349,74 @@ export interface ReferenceObject {
 
 export type ResolverInput = Record<string, string>;
 
-export type ResolverApplicationOptions = {
+export interface ResolverApplicationOptions {
+  /**
+   * Resolve DTCG aliases when applying the input.
+   *
+   * @default true
+   */
+  resolveAliases?: boolean;
+  /**
+   * Limit input application only to the listed sets.
+   *
+   * In combination with `modifiers`, this will limit output to only
+   * tokens declared within the options given. If tokens are referenced by aliases
+   * outside these options, the application will fail unless `resolveAliases` is
+   * set to false.
+   */
   sets?: string[];
+  /**
+   * Limit input application only to the listed modifiers.
+   *
+   * In combination with `sets`, this will limit output to only
+   * tokens declared within the options given. If tokens are referenced by aliases
+   * outside these options, the application will fail unless `resolveAliases` is
+   * set to false.
+   */
   modifiers?: string[];
-};
+}
+
+export interface ResolverCommutativeSetOperationOptions {
+  /**
+   * Resolve DTCG aliases when applying the input.
+   *
+   * @default true
+   */
+  resolveAliases?: boolean;
+  /**
+   * Limit input application only to the listed modifiers.
+   *
+   * this will limit output to only tokens declared within the options given.
+   * If the tokens are referenced by aliases outside these options,
+   * the application will fail unless `resolveAliases` is set to false.
+   */
+  modifiers?: string[];
+
+  /**
+   * Filter tokens based on specific criteria.
+   */
+  filter?: (token: TokenNormalized) => boolean;
+}
 
 export interface Resolver<
   Inputs extends Record<string, string[]> = Record<string, string[]>,
   Input = Record<keyof Inputs, Inputs[keyof Inputs][number]>,
 > {
+  /**
+   * Do all modifiers in this resolver operate on unique tokens?
+   *
+   * This is all-or-nothing, if even a single token is referenced in 2
+   * modifiers, the entire resolver is non-orthogonal.
+   */
+  orthogonal: boolean;
+  /**
+   * Default input for this resolver based on the default context of each modifiers
+   */
+  inputDefault: ResolverInput;
+  /**
+   * The original resolver document, simplified
+   */
+  source: ResolverSourceNormalized;
   /**
    * Supply values to modifiers to produce a final tokens set. This caches the
    * results, so calling a 2nd time with the same inputs will return the same
@@ -359,14 +428,28 @@ export interface Resolver<
    * List all possible valid input combinations. Ignores default values, as they
    * would duplicate some other permutations. This also caches results, so it’s
    * only computed once on the first call.
+   *
+   * If the resolver is deemed to complex, this API is not provided.
    */
-  listPermutations: () => Input[];
+  listPermutations?: () => Input[];
   /* Generate a stable ID from any input */
   getPermutationID: (input: Input) => string;
-  /** The original resolver document, simplified */
-  source: ResolverSourceNormalized;
   /** Helper function for permutations—see if a particular input is valid. Automatically applies default values. */
   isValidInput: (input: Input, throwError?: boolean) => boolean;
+  /**
+   * Produce a token set that only contains tokens with the same value across the different modifiers passed as options.
+   * If no modifiers option is passed, it will return the tokens with the same value across all modifier permutations.
+   *
+   * This is useful for generating a "baseline" set of tokens that are guaranteed to be present across different permutations.
+   */
+  intersection(options?: ResolverCommutativeSetOperationOptions): TokenNormalizedSet;
+  /**
+   * Produce a token set that only contains tokens with unique values across the different modifiers passed as options.
+   * If no modifiers option is passed, it will return the tokens with unique values across all modifier permutations.
+   *
+   * This is useful for generating sets of tokens that have unique values across their permutations.
+   */
+  symmetricDifference(options?: ResolverCommutativeSetOperationOptions): TokenNormalizedSet;
 }
 
 export interface ResolverSource {
@@ -479,9 +562,10 @@ export interface TransformHookOptions {
   /** Map of tokens */
   tokens: Record<string, TokenNormalized>;
   /** Query transformed values */
-  getTransforms(params: TransformParams): TokenTransformed[];
+  getTransforms(this: void, params: TransformParams): TokenTransformed[];
   /** Update transformed values */
   setTransform(
+    this: void,
     id: string,
     params:
       | {
@@ -514,3 +598,24 @@ export interface RefMapEntry {
 }
 
 export type RefMap = Record<string, RefMapEntry>;
+
+export interface CreateResolverOptions {
+  config: ConfigInit;
+  logger: Logger;
+  sources: InputSourceWithDocument[];
+  orthogonal: boolean;
+}
+
+export interface LoadResolverOptions {
+  config: ConfigInit;
+  logger: Logger;
+  req: (url: URL, origin: URL) => Promise<string>;
+  yamlToMomoa?: typeof ytm;
+}
+
+export interface ResolveTokensOptions {
+  input: Partial<ResolverInput>;
+  resolutionOrder: ResolverSourceNormalized['resolutionOrder'];
+  logger: Logger;
+  options?: ResolverApplicationOptions;
+}

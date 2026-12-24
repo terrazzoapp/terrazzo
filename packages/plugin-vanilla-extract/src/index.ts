@@ -12,6 +12,8 @@ import {
 
 export * from './lib.js';
 
+/* oxlint-disable require-await */
+
 const PLUGIN_NAME = '@terrazzo/plugin-vanilla-extract';
 
 export default function vanillaExtractPlugin(options: VanillaExtractPluginOptions): Plugin {
@@ -34,7 +36,7 @@ export default function vanillaExtractPlugin(options: VanillaExtractPluginOption
       const allThemes = { ...options.themes, ...options.globalThemes };
       isResolver = Object.values(allThemes).every((t) => t.input);
 
-      if (!Object.keys(allThemes).length) {
+      if (Object.keys(allThemes).length === 0) {
         logger.error({
           group: 'plugin',
           label: PLUGIN_NAME,
@@ -111,7 +113,8 @@ export default function vanillaExtractPlugin(options: VanillaExtractPluginOption
       const output: string[] = [];
 
       // generate theme contract
-      const firstInput = Object.values(options.globalThemes ?? options.themes ?? {})[0]?.input ?? {};
+      const firstInput =
+        Object.values(options.globalThemes ?? options.themes ?? {})[0]?.input ?? {};
       output.push(
         generateThemeContract({
           tokens: getTransforms({
@@ -154,7 +157,11 @@ export default function vanillaExtractPlugin(options: VanillaExtractPluginOption
 
       outputFile(
         filename,
-        [`import { ${[...imports].sort().join(', ')} } from "@vanilla-extract/css";`, '', ...output].join('\n'),
+        [
+          `import { ${[...imports].toSorted().join(', ')} } from "@vanilla-extract/css";`,
+          '',
+          ...output,
+        ].join('\n'),
       );
     },
   };

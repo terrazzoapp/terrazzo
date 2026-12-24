@@ -12,7 +12,8 @@ describe('bundle', () => {
         return await fs.readFile(url, 'utf8');
       },
     });
-    expect(momoa.print(document, { indent: 2 }).replace(/\\\//g, '/')).toMatchInlineSnapshot(`
+    expect(momoa.print(document, { indent: 2 }).replaceAll(String.raw`\/`, '/'))
+      .toMatchInlineSnapshot(`
       "{
         "root": {
           "type": "object",
@@ -62,6 +63,7 @@ describe('bundle', () => {
       { filename: new URL('file:///c.json'), src: '{"c":"c"}' },
     ];
     const { document } = await bundle(sources, {
+      // oxlint-disable-next-line require-await
       async req() {
         return '';
       },

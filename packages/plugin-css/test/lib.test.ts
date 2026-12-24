@@ -1,5 +1,15 @@
+import { build, defineConfig, Logger, parse } from '@terrazzo/parser';
 import { describe, expect, it } from 'vitest';
-import { type CSSDeclaration, type CSSRule, getIndentFromPrepare, printRules } from '../src/lib.js';
+import cssPlugin from '../src/index.js';
+import {
+  createSubValueIdFormatter,
+  type CSSDeclaration,
+  type CSSRule,
+  ensureCSSVarPrefix,
+  getIndentFromPrepare,
+  isSelfReference,
+  printRules,
+} from '../src/lib.js';
 
 describe('printRules', () => {
   it('basic', () => {
@@ -15,7 +25,11 @@ describe('printRules', () => {
       },
       {
         type: 'Rule',
-        prelude: ['@media (prefers-color-scheme: light)', '[data-color-mode="light"]', '.color-mode-light'],
+        prelude: [
+          '@media (prefers-color-scheme: light)',
+          '[data-color-mode="light"]',
+          '.color-mode-light',
+        ],
         children: [
           { type: 'Declaration', property: '--color-blue-6', value: '#acd8fc' },
           { type: 'Declaration', property: '--color-blue-7', value: '#8ec8f6' },
@@ -24,7 +38,11 @@ describe('printRules', () => {
       },
       {
         type: 'Rule',
-        prelude: ['@media (prefers-color-scheme: dark)', '[data-color-mode="dark"]', '.color-mode-dark'],
+        prelude: [
+          '@media (prefers-color-scheme: dark)',
+          '[data-color-mode="dark"]',
+          '.color-mode-dark',
+        ],
         children: [
           { type: 'Declaration', property: '--color-blue-6', value: '#104d87' },
           { type: 'Declaration', property: '--color-blue-7', value: '#205d9e' },
@@ -35,10 +53,26 @@ describe('printRules', () => {
         type: 'Rule',
         prelude: ['.font-default'],
         children: [
-          { type: 'Declaration', property: 'font-family', value: 'var(--typography-default-font-family)' },
-          { type: 'Declaration', property: 'font-size', value: 'var(--typography-default-font-size)' },
-          { type: 'Declaration', property: 'font-weight', value: 'var(--typography-default-font-weight)' },
-          { type: 'Declaration', property: 'line-height', value: 'var(--typography-default-line-height)' },
+          {
+            type: 'Declaration',
+            property: 'font-family',
+            value: 'var(--typography-default-font-family)',
+          },
+          {
+            type: 'Declaration',
+            property: 'font-size',
+            value: 'var(--typography-default-font-size)',
+          },
+          {
+            type: 'Declaration',
+            property: 'font-weight',
+            value: 'var(--typography-default-font-weight)',
+          },
+          {
+            type: 'Declaration',
+            property: 'line-height',
+            value: 'var(--typography-default-line-height)',
+          },
         ],
       },
     ];
@@ -119,7 +153,11 @@ describe('printRules', () => {
                 property: '--color-blue-6',
                 value: 'color(display-p3 0.062745 0.301961 0.529412)',
               },
-              { type: 'Declaration', property: '--color-blue-7', value: 'color(display-p3 0.12549 0.364706 0.619608)' },
+              {
+                type: 'Declaration',
+                property: '--color-blue-7',
+                value: 'color(display-p3 0.12549 0.364706 0.619608)',
+              },
               {
                 type: 'Declaration',
                 property: '--color-blue-8',
@@ -294,11 +332,17 @@ describe('getIndentFromPrepare', () => {
   });
 
   it('0 spaces', () => {
-    expect(getIndentFromPrepare((css) => `.mySelector {${css}}`)).toEqual({ indentChar: '  ', indentLv: 1 });
+    expect(getIndentFromPrepare((css) => `.mySelector {${css}}`)).toEqual({
+      indentChar: '  ',
+      indentLv: 1,
+    });
   });
 
   it('tab', () => {
-    expect(getIndentFromPrepare((css) => `.mySelector {\n\t${css}\n}`)).toEqual({ indentChar: '\t', indentLv: 1 });
+    expect(getIndentFromPrepare((css) => `.mySelector {\n\t${css}\n}`)).toEqual({
+      indentChar: '\t',
+      indentLv: 1,
+    });
   });
 
   it('nested', () => {
@@ -342,4 +386,154 @@ describe('getIndentFromPrepare', () => {
   //       { indentChar: '  ', indentLv: 2 },
   //     ]);
   //   });
+});
+
+describe('isSelfReference', () => {
+  it('flags a variable that reads itself', () => {
+    expect(isSelfReference('--text-heading-font-size', 'var(--text-heading-font-size)')).toBe(true);
+  });
+
+  it('allows a reference to a different variable', () => {
+    expect(isSelfReference('--text-heading-font-size', 'var(--font-size-700)')).toBe(false);
+  });
+
+  it('allows a literal value', () => {
+    expect(isSelfReference('--text-heading-letter-spacing', '0em')).toBe(false);
+  });
+
+  it('allows a fallback that mentions the same name', () => {
+    expect(isSelfReference('--x', 'var(--y, var(--x))')).toBe(false);
+  });
+});
+
+describe('ensureCSSVarPrefix', () => {
+  it('keeps names that already start with -- verbatim', () => {
+    expect(ensureCSSVarPrefix('--ds_color__brandBlue')).toBe('--ds_color__brandBlue');
+    expect(ensureCSSVarPrefix('--text-md--line-height')).toBe('--text-md--line-height');
+  });
+
+  it('prepends -- without modifying casing or separators', () => {
+    expect(ensureCSSVarPrefix('ds_color__brandBlue')).toBe('--ds_color__brandBlue');
+    expect(ensureCSSVarPrefix('color-brandBlue')).toBe('--color-brandBlue');
+  });
+});
+
+describe('createSubValueIdFormatter', () => {
+  const token = { id: 'typography.body' } as any;
+
+  it('defaults to hyphen separator', () => {
+    const formatSubValueId = createSubValueIdFormatter({ logger: new Logger() });
+    expect(formatSubValueId('--ds_typography__body', 'font-size', token)).toBe(
+      '--ds_typography__body-font-size',
+    );
+  });
+
+  it('applies custom subValueVariableName', () => {
+    const formatSubValueId = createSubValueIdFormatter({
+      logger: new Logger(),
+      subValueVariableName: (variableName, subValueName) => `${variableName}__${subValueName}`,
+    });
+    expect(formatSubValueId('--ds_typography__body', 'font-size', token)).toBe(
+      '--ds_typography__body__font-size',
+    );
+  });
+
+  it('prepends -- if subValueVariableName omits it', () => {
+    const formatSubValueId = createSubValueIdFormatter({
+      logger: new Logger(),
+      subValueVariableName: (variableName, subValueName) =>
+        `${variableName.replace(/^--/, '')}__${subValueName}`,
+    });
+    expect(formatSubValueId('--ds_typography__body', 'font-size', token)).toBe(
+      '--ds_typography__body__font-size',
+    );
+  });
+});
+
+describe('variableName without -- prefix and subValueVariableName input consistency', () => {
+  it('prepends -- and passes consistent token.input across transform and build', async () => {
+    const seenInputs: Record<string, string>[] = [];
+    const config = defineConfig(
+      {
+        lint: { rules: { 'core/consistent-naming': 'off' } },
+        plugins: [
+          cssPlugin({
+            variableName: (token) => token.id.replaceAll('.', '_'),
+            subValueVariableName: (variableName, subValueName, token) => {
+              seenInputs.push(token.input);
+              return `${variableName}__${subValueName}`;
+            },
+            permutations: [
+              {
+                input: {},
+                prepare: (contents) => `:root {\n  ${contents}\n}`,
+              },
+            ],
+          }),
+        ],
+      },
+      { cwd: new URL('http://localhost:8080') },
+    );
+
+    const resolverSrc = {
+      $schema: 'https://www.designtokens.org/schemas/2025.10/resolver.json',
+      version: '2025.10',
+      resolutionOrder: [{ $ref: '#/sets/base' }, { $ref: '#/modifiers/theme' }],
+      sets: {
+        base: {
+          sources: [
+            {
+              color: {
+                brandBlue: {
+                  $type: 'color',
+                  $value: { colorSpace: 'srgb', components: [0, 0, 1] },
+                },
+                primary: {
+                  $type: 'color',
+                  $value: '{color.brandBlue}',
+                },
+              },
+              font: {
+                bodyText: {
+                  $type: 'typography',
+                  $value: {
+                    fontFamily: ['Inter'],
+                    fontSize: { value: 16, unit: 'px' },
+                  },
+                },
+                labelFont: {
+                  $type: 'typography',
+                  $value: '{font.bodyText}',
+                },
+              },
+            },
+          ],
+        },
+      },
+      modifiers: {
+        theme: {
+          contexts: { light: [{}] },
+          default: 'light',
+        },
+      },
+    };
+
+    const { tokens, resolver, sources } = await parse(
+      { filename: new URL('fs://tokens.resolver.json'), src: resolverSrc },
+      { config },
+    );
+    const result = await build(tokens, { resolver, sources, config });
+    const cssOut = result.outputFiles.find((f) => f.filename === 'index.css')?.contents;
+
+    expect(cssOut).toContain('--color_brandBlue: rgb(0% 0% 100%);');
+    expect(cssOut).toContain('--color_primary: var(--color_brandBlue);');
+    expect(cssOut).toContain('--font_labelFont__font-size: var(--font_bodyText__font-size);');
+    expect(cssOut).toContain(
+      '--font_bodyText: var(--font_bodyText__font-size) var(--font_bodyText__font-family);',
+    );
+    expect(seenInputs.length).toBeGreaterThan(0);
+    for (const input of seenInputs) {
+      expect(input).toEqual({ theme: 'light' });
+    }
+  });
 });

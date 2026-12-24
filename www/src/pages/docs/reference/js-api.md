@@ -31,10 +31,9 @@ const config = defineConfig(
 );
 
 const filename = new URL("./tokens/my-tokens.json", import.meta.url);
-const { tokens, sources } = await parse(
-  [{ filename, src: await fs.readFile(filename) }],
-  { config },
-);
+const { tokens, sources } = await parse([{ filename, src: await fs.readFile(filename) }], {
+  config,
+});
 const buildResult = await build(tokens, { sources, config });
 
 for (const { filename, contents } of buildResult) {
@@ -45,7 +44,7 @@ for (const { filename, contents } of buildResult) {
 It’s worth noting the JS API is a little more manual work than the [CLI](/docs/):
 
 - `parse()` and `build()` are distinct steps that each do some of the work.
-- `defineConfig()` needs a <abbr title="Current Working Directory">cwd</abbr> so it can resolve files (this can even be a remote URL, so long as it’s a URL())
+- `defineConfig()` needs a <abbr title="Current Working Directory">cwd</abbr> so it can resolve files (this can even be a remote URL, so long as it’s a `URL()` object)
 - The AST generated from `parse()` must get passed into `build()` so the error messages can point to the right lines in the source file.
 - The `build()` step only returns a final array of `outputFiles`in memory but doesn’t write them to disk. It’s up to you to write them to disk, upload them somewhere, etc.
 
@@ -123,38 +122,35 @@ ColorSpace.register(sRGB);
 
 const filename = new URL("./tokens/my-tokens.json", import.meta.url);
 const config = defineConfig({}, { cwd: new URL(import.meta.url) });
-const { sources } = await parse(
-  [{ filename, src: await fs.readFile(filename) }],
-  {
-    config,
-    transform: {
-      // Dynamically inject some colors
-      group(node, path) {
-        if (path.join(".").startsWith("color.base.slate")) {
-          node.members.push(
-            momoa.parse({
-              "1000": { $value: "#242424" }, // dynamically inject color.base.slate.1000
-            }).body.members[0],
-          );
-        }
-      },
+const { sources } = await parse([{ filename, src: await fs.readFile(filename) }], {
+  config,
+  transform: {
+    // Dynamically inject some colors
+    group(node, path) {
+      if (path.join(".").startsWith("color.base.slate")) {
+        node.members.push(
+          momoa.parse({
+            "1000": { $value: "#242424" }, // dynamically inject color.base.slate.1000
+          }).body.members[0],
+        );
+      }
+    },
 
-      // Transform color tokens, converting them from CSS strings into color objects
-      color(json, path, ast) {
-        const color = parseColor(json.$value);
-        const space = ColorSpace.get(color.spaceId);
-        return (node.members.find(
-          (m) => m.name.type === "String" && m.name.value === "$value",
-        ).value = momoa.parse({
-          colorSpace: space.cssId,
-          components: color.coords,
-          alpha: color.alpha,
-          hex: serialize(color, { format: "hex" }),
-        }));
-      },
+    // Transform color tokens, converting them from CSS strings into color objects
+    color(json, path, ast) {
+      const color = parseColor(json.$value);
+      const space = ColorSpace.get(color.spaceId);
+      return (node.members.find(
+        (m) => m.name.type === "String" && m.name.value === "$value",
+      ).value = momoa.parse({
+        colorSpace: space.cssId,
+        components: color.coords,
+        alpha: color.alpha,
+        hex: serialize(color, { format: "hex" }),
+      }));
     },
   },
-);
+});
 ```
 
 Return **undefined** to leave the JSON as-is, or return **any JSON-serializable value** to replace the JSON with a new one.
@@ -233,7 +229,7 @@ Because DTCG tokens can be used with or without a resolver file, this is a separ
 ### Basic usage
 
 ```ts
-import { createResolver, parse } from "@terrazzo/parser";
+import { parse } from "@terrazzo/parser";
 
 const sources = [
   {
@@ -245,50 +241,118 @@ const sources = [
 ];
 
 const { resolver } = await parse(sources, { config });
-const r = createResolver(resolver);
 
-r.apply(); // get base set ⚠️ only possible if resolver declared 0 modifiers
-r.apply({ theme: "light", size: "desktop" }); // tokens for theme: light; size: desktop
-r.apply({ theme: "dark", size: "mobile" }); // tokens for theme: dark; size: mobile
+resolver.apply({}); // tokens resolved from default modifiers contexts
+resolver.apply({ theme: "light", size: "desktop" }); // tokens for theme: light; size: desktop
+resolver.apply({ theme: "dark", size: "mobile" }); // tokens for theme: dark; size: mobile
 ```
 
-The parser will only return a `resolver` if it was handed one. This will be `undefined` otherwise.
+If a resolver is passed as a source to `parse()`, it must be the only source.
 
-It must be passed to `createResolver()`
-
-:::tip
-
-The resolver should always be passed to `parse()` first because resolvers can contain inline tokens and `$ref`s. Providing your own resolver to `createResolver()` is technically doable, but very tricky.
-
-:::
+The parser will return a `resolver` object if it was handed a resolver.json file, otherwise it will generate a new one internally which has a unique set containing all the tokens and a unique modifier with contexts derived from the unique legacy modes found across all tokens.
 
 ### Working with permutations
 
 ```ts
-import { createResolver, parse } from "@terrazzo/parser";
+import { parse } from "@terrazzo/parser";
 
 const { resolver } = await parse(sources, { config });
-const r = createResolver(resolver);
 
-for (const input of r.inputPermutations) {
-  r.apply(input); // tokens for this input
+for (const input of resolver.listPermutations?.() ?? [{}]) {
+  resolver.apply(input); // tokens for this input
 }
 ```
 
-It’s up to you to specify all the permutations desired. `.getAllInputPermutations()` will return an array of all possible inputs for the specified modifiers.
+It’s up to you to specify all the permutations desired.
 
-If the resolver specified zero modifiers, the array will be `[{}]` so you can still produce at least 1 valid tokens set. Thus, it will never be an empty array.
+The `listPermutations` API will return an array of all possible inputs for the specified modifiers only if
+that list of inputs is less than the configured maximum (`permutationLimit`), if it is more `listPermutations` will be `undefined`.
+This guards against combinatorial explosions in complex resolvers.
+
+If the resolver specified zero modifiers, `listPermutations` will return `[{}]` so you can still produce at least 1 valid tokens set. Thus, it will never be an empty array.
+
+### Partial resolver application
+
+```ts
+import { parse } from "@terrazzo/parser";
+
+const { resolver } = await parse(sources, { config });
+
+const tokens = resolver.apply({ theme: "light" }, { modifiers: ["theme"], resolveAliases: false });
+```
+
+It may be useful to apply an input to only a specific subset of tokens within the resolver.
+
+The second argument to `apply` is an object that allows you to specify to which sets or modifiers you
+wish to apply the input. This may offer a great time saving on repeated applications across
+multiple inputs.
+
+By default, `apply` will resolve DTCG aliases. If only subsets of tokens are processed, this is likely
+to cause reference errors. Setting `resolveAliases` to `false` will return unresolved aliases and enable
+partial application.
+
+Note that `$extends` directives that reference tokens outside of the subset will fail to resolve
+regardless of the `resolveAliases` setting.
+
+### Set operations
+
+Set operations allows you to filter tokens based on the permutations of the resolver.
+
+They can be useful for filtering tokens whose values don't change across modifiers, or on the contrary, tokens whose values change across modifiers.
+
+:::tip
+`intersection` and `symmetricalDifference` perform commutative set operations, meaning that the order of the modifiers doesn't change the result.
+:::
+
+Both accept the same `ResolverCommutativeSetOperationOptions` options, which are:
+
+| Name               | Type                                               | Default     | Description                                                                       |
+| :----------------- | :------------------------------------------------- | :---------- | :-------------------------------------------------------------------------------- |
+| **modifiers**      | `undefined \| string[]`                            | `[]`        | Like the `apply` method, restrict the operation to the included modifiers subset. |
+| **resolveAliases** | `undefined \| boolean`                             | `true`      | Like the `apply` method, resolve DTCG aliases when applying the input.            |
+| **filter**         | `undefined \| (token: TokenNormalized) => boolean` | `undefined` | Filter tokens based on specific criteria.                                         |
+
+#### intersection
+
+```ts
+import { parse } from "@terrazzo/parser";
+
+const { resolver } = await parse(sources, { config });
+
+const tokens = resolver.intersection({
+  modifiers: ["theme"],
+  filter: (token) => !!token.aliasOf?.length,
+});
+```
+
+In the above example `tokens` will contain all the tokens that have unchanged values across all permutations of the `theme` modifier, and that are aliases.
+
+#### symmetricDifference
+
+```ts
+import { parse } from "@terrazzo/parser";
+
+const { resolver } = await parse(sources, { config });
+
+const tokens = resolver.symmetricDifference({ modifiers: ["theme", "mode"] });
+```
+
+In this example, `symmetricDifference` does the opposite of `intersection`, in this case `tokens` will contain all the tokens that have changing values across all the permutations of the `theme` and `mode` modifiers.
+This time, we also do not use the `filter` option.
 
 ### API
 
 #### createResolver
 
-`createResolver(resolver)` returns a resolver with the following methods:
+`createResolver(resolverSource: ResolverSourceNormalized, resolverOptions: CreateResolverOptions)` returns a resolver with the following properties:
 
-| Name                  | Type                                                               | Description                                                                                                                                           |
-| :-------------------- | :----------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **apply**             | `(input: Record<string, string>) => TokensMap`                     | Apply [inputs](https://www.designtokens.org/tr/2025.10/resolver/#inputs) to the resolver.                                                             |
-| **inputPermutations** | `Record<string, string>[]`                                         | Get all valid inputs for all [modifiers](https://www.designtokens.org/tr/2025.10/resolver/#modifiers).                                                |
-| **isValidInput**      | `(input: Record<string, string>, throwError?: boolean) => boolean` | Returns a boolean value if a given input meets the resolver requirements. Optionally pass `true` for the 2nd param to throw errors with helpful info. |
-| **getPermutationID**  | `(input: Record<string, string>) => string`                        | Returns a stable, deterministic ID from an input. This can also be parsed by JSON back into a normalized input.                                       |
-| **source**            | Resolver                                                           | Original resolver, in case you want to manually verify something or implement new logic.                                                              |
+| Name                    | Type                                                                                          | Description                                                                                                                                           |
+| :---------------------- | :-------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **apply**               | `(input: Record<string, string>, options?: ResolverApplicationOptions) => TokenNormalizedSet` | Apply [inputs](https://www.designtokens.org/tr/2025.10/resolver/#inputs) to the resolver.                                                             |
+| **listPermutations**    | `undefined \| () => Record<string, string>[]`                                                 | Get all valid inputs for all [modifiers](https://www.designtokens.org/tr/2025.10/resolver/#modifiers).                                                |
+| **isValidInput**        | `(input: Record<string, string>, throwError?: boolean) => boolean`                            | Returns a boolean value if a given input meets the resolver requirements. Optionally pass `true` for the 2nd param to throw errors with helpful info. |
+| **getPermutationID**    | `(input: Record<string, string>) => string`                                                   | Returns a stable, deterministic ID from an input. This can also be parsed by JSON back into a normalized input.                                       |
+| **intersection**        | `(options?: ResolverCommutativeSetOperationOptions) => TokenNormalizedSet`                    | Use `apply()` then does an intersection operation and return a token set where all the tokens have unchanged values across permutations.              |
+| **symmetricDifference** | `(options?: ResolverCommutativeSetOperationOptions) => TokenNormalizedSet`                    | Use `apply()` then does an symmetric difference operation and return a token set where all the tokens have changed values across permutations.        |
+| **orthogonal**          | `boolean`                                                                                     | Returns `true` if all modifiers operate on unique tokens. This is all-or-nothing—a resolver is only orthogonal if all modifiers are.                  |
+| **source**              | `ResolverSourceNormalized`                                                                    | The resolver source, a representation of the resolver.json file where all tokens are loaded and flattened in-memory for performance reason.           |

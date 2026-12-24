@@ -10,6 +10,7 @@ import { pascalCase } from 'scule';
 import { FILE_HEADER, TYPE_MAP } from './lib.js';
 
 const RESOLVER_JSDOC_COMMENT = '/** Produce a token set from a given input. */';
+const localeCompare = new Intl.Collator('en-us', { numeric: true }).compare;
 
 export function buildJS({
   resolver,
@@ -30,22 +31,25 @@ export function buildJS({
   output += '\n';
 
   // 1. Permutations
-  const permutations = (contexts ? calculatePermutations(Object.entries(contexts)) : resolver.listPermutations()).map(
-    (value) => ({
-      value,
-      // Note: id MUST have modifiers sorted alphabetically, so we can index them shallowly
-      id: JSON.stringify(
-        Object.fromEntries(Object.entries(value).sort((a, b) => a[0].localeCompare(b[0], 'en-us', { numeric: true }))),
-      ),
-    }),
-  );
+  // todo: replace internal usage of listPermutations
+  const permutations = (
+    contexts
+      ? calculatePermutations(Object.entries(contexts))
+      : (resolver.listPermutations?.() ?? [])
+  ).map((value) => ({
+    value,
+    // Note: id MUST have modifiers sorted alphabetically, so we can index them shallowly
+    id: JSON.stringify(
+      Object.fromEntries(Object.entries(value).toSorted((a, b) => localeCompare(a[0], b[0]))),
+    ),
+  }));
   output += 'export const PERMUTATIONS = {\n';
   let permutationI = 1;
-  for (const { value, id } of permutations) {
+  for (const { value, id: permutationID } of permutations) {
     const start = performance.now();
     try {
       const tokens = resolver.apply(value);
-      output += `  ${JSON.stringify(id)}: {\n`;
+      output += `  ${JSON.stringify(permutationID)}: {\n`;
       for (const id of Object.keys(tokens)) {
         output += `    ${serializeToken(tokens[id]!, properties)},\n`;
         if (!(id in typeMap)) {
@@ -53,13 +57,13 @@ export function buildJS({
         }
       }
       output += '  },\n';
-    } catch (err) {
-      logger.error({ ...entry, message: (err as Error).message });
+    } catch (error) {
+      logger.error({ ...entry, message: (error as Error).message });
     }
     const timing = performance.now() - start;
     logger.info({
       ...entry,
-      message: `Permutation ${permutationI}/${permutations.length} done (${id})`,
+      message: `Permutation ${permutationI}/${permutations.length} done (${permutationID})`,
       timing,
     });
     permutationI++;
@@ -110,12 +114,13 @@ export function buildDTS({
   let output = FILE_HEADER;
   output += '\n';
   output += 'import type {\n';
+  output += '  TokenNormalizedSet,\n';
   for (const $type of unique$type) {
     if ($type in TYPE_MAP) {
       output += `  ${TYPE_MAP[$type]},\n`;
     }
   }
-  output += '} from "@terrazzo/parser";';
+  output += '} from "@terrazzo/token-types";';
   output += '\n\n';
   output += 'export const PERMUTATIONS: Record<string, TokenNormalizedSet>;\n\n';
   output += `type InputType = ${buildInputType(resolver, contexts)}\n\n`;
@@ -144,7 +149,7 @@ export function buildDTS({
 /** Generate TypeScript definition of valid inputs given a resolver */
 function buildInputType(resolver: Resolver, contexts?: Record<string, string[]>): string {
   const validContexts: Record<string, string[]> = contexts ?? {};
-  if (!Object.keys(validContexts).length) {
+  if (Object.keys(validContexts).length === 0) {
     for (const [name, m] of Object.entries(resolver.source.modifiers ?? {})) {
       validContexts[name] = Object.keys(m.contexts);
     }
@@ -158,7 +163,7 @@ function buildInputType(resolver: Resolver, contexts?: Record<string, string[]>)
 
   let output = '{';
   for (const [name, values] of Object.entries(validContexts)) {
-    output += `\n  ${JSON.stringify(name)}: ${values.length ? values.map((v) => JSON.stringify(v)).join(' | ') : 'never'};`;
+    output += `\n  ${JSON.stringify(name)}: ${values.length > 0 ? values.map((v) => JSON.stringify(v)).join(' | ') : 'never'};`;
   }
   output += '\n};';
   return output;
@@ -169,6 +174,9 @@ function localTypeName($type: Token['$type']): string {
 }
 
 /** Serialize normalized Tokens set into a string */
-function serializeToken(token: TokenNormalized, includeProperties: Set<keyof TokenNormalized>): string {
+function serializeToken(
+  token: TokenNormalized,
+  includeProperties: Set<keyof TokenNormalized>,
+): string {
   return `${JSON.stringify(token.id)}:${JSON.stringify(Object.fromEntries(Object.entries(token).filter(([k]) => includeProperties.has(k as keyof TokenNormalized))))}`;
 }

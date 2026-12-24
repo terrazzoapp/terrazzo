@@ -1,8 +1,12 @@
 import fs from 'node:fs';
-import { build, defineConfig, type Logger, type Plugin, parse } from '@terrazzo/parser';
+import { build, defineConfig, type Logger, parse, type Plugin } from '@terrazzo/parser';
 import css from '@terrazzo/plugin-css';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import listing, { type CustomFunctionParams, type ListedToken, type TokenListingPluginOptions } from '../src/index.js';
+import listing, {
+  type CustomFunctionParams,
+  type ListedToken,
+  type TokenListingPluginOptions,
+} from '../src/index.js';
 
 describe('token-listing plugin - Node.js API', () => {
   const mockLogger: Logger = {
@@ -24,6 +28,7 @@ describe('token-listing plugin - Node.js API', () => {
     vi.clearAllMocks();
   });
 
+  // oxlint-disable-next-line max-params
   async function setupTest(
     cwdPath: string,
     options: TokenListingPluginOptions,
@@ -184,7 +189,9 @@ describe('token-listing plugin - Node.js API', () => {
     });
 
     it('outputs names for a token by calling the passed custom naming function', async () => {
-      const mockNameFn = vi.fn().mockImplementation(({ token }) => `--custom-${token.id.replace(/\./g, '-')}`);
+      const mockNameFn = vi
+        .fn()
+        .mockImplementation(({ token }) => `--custom-${token.id.replaceAll('.', '-')}`);
       const options = {
         filename: 'actual.listing.json',
         platforms: {
@@ -212,7 +219,9 @@ describe('token-listing plugin - Node.js API', () => {
           },
         },
       };
-      const output = await setupTest('./fixtures/build-default/', options, [css({ filename: 'tokens.css' })]);
+      const output = await setupTest('./fixtures/build-default/', options, [
+        css({ filename: 'tokens.css' }),
+      ]);
       expect(mockLogger.error).toHaveBeenCalledTimes(0);
 
       const listed = output.data.find((d: any) => d.$name === 'base.color.black');
@@ -229,7 +238,9 @@ describe('token-listing plugin - Node.js API', () => {
           },
         },
       };
-      const output = await setupTest('./fixtures/build-default/', options, [css({ filename: 'tokens.css' })]);
+      const output = await setupTest('./fixtures/build-default/', options, [
+        css({ filename: 'tokens.css' }),
+      ]);
       expect(mockLogger.error).toHaveBeenCalledTimes(0);
 
       const listed = output.data.find((d: any) => d.$name === 'base.color.black');
@@ -377,6 +388,34 @@ describe('token-listing plugin - Node.js API', () => {
       expect(listed.$extensions.listing.previewValue).toBe(
         '400 20px/1.6 -apple-system, "BlinkMacSystemFont", "Segoe UI", "Noto Sans", "Helvetica", "Arial", sans-serif, "Apple Color Emoji", "Segoe UI Emoji"',
       );
+    });
+
+    it('resolves a preview for a typography token that aliases another typography token', async () => {
+      const options = { filename: 'actual.listing.json' };
+      const inputSrc = {
+        type: {
+          $type: 'typography',
+          base: {
+            $value: {
+              fontFamily: ['Inter', 'sans-serif'],
+              fontSize: { value: 16, unit: 'px' },
+              fontWeight: 400,
+              lineHeight: 1.5,
+            },
+          },
+          heading: { $value: '{type.base}' },
+        },
+      };
+      const output = await setupTest('./fixtures/build-default/', options, [], inputSrc);
+
+      const base = output.data.find((d: any) => d.$name === 'type.base');
+      const heading = output.data.find((d: any) => d.$name === 'type.heading');
+      const basePreview = base.$extensions.listing.previewValue;
+      const headingPreview = heading.$extensions.listing.previewValue;
+
+      expect(basePreview).toBeTruthy();
+      expect(basePreview).toContain('16px');
+      expect(headingPreview).toBe(basePreview);
     });
 
     it('calls a custom previewValue function when passed', async () => {
@@ -535,7 +574,10 @@ describe('token-listing plugin - Node.js API', () => {
           return 'other';
         }
       });
-      const options = { filename: 'actual.listing.json', sourceOfTruth: { default: 'figma', custom } };
+      const options = {
+        filename: 'actual.listing.json',
+        sourceOfTruth: { default: 'figma', custom },
+      };
       const output = await setupTest('./fixtures/build-default/', options, [], {
         tokenOne: {
           $type: 'color',
@@ -556,7 +598,7 @@ describe('token-listing plugin - Node.js API', () => {
       const options = {
         filename: 'actual.listing.json',
         platforms: {
-          css: { name: ({ token }: CustomFunctionParams) => `--${token.id.replace(/\./g, '-')}` },
+          css: { name: ({ token }: CustomFunctionParams) => `--${token.id.replaceAll('.', '-')}` },
           figma: { name: () => undefined },
         },
       };
@@ -571,7 +613,7 @@ describe('token-listing plugin - Node.js API', () => {
         filename: 'actual.listing.json',
         platforms: {
           css: {
-            name: ({ token }: CustomFunctionParams) => `--${token.id.replace(/\./g, '-')}`,
+            name: ({ token }: CustomFunctionParams) => `--${token.id.replaceAll('.', '-')}`,
             value: ({ token }: CustomFunctionParams) => `value-${token.id}`,
           },
         },
@@ -586,7 +628,7 @@ describe('token-listing plugin - Node.js API', () => {
         filename: 'actual.listing.json',
         platforms: {
           css: {
-            name: ({ token }: CustomFunctionParams) => `--${token.id.replace(/\./g, '-')}`,
+            name: ({ token }: CustomFunctionParams) => `--${token.id.replaceAll('.', '-')}`,
             value: () => undefined,
           },
         },
@@ -601,7 +643,7 @@ describe('token-listing plugin - Node.js API', () => {
         filename: 'actual.listing.json',
         platforms: {
           css: {
-            name: ({ token }: CustomFunctionParams) => `--${token.id.replace(/\./g, '-')}`,
+            name: ({ token }: CustomFunctionParams) => `--${token.id.replaceAll('.', '-')}`,
             deprecated: ({ token }: CustomFunctionParams) =>
               token.id === 'base.color.black' ? 'use base.color.neutral.10' : undefined,
           },
@@ -610,7 +652,9 @@ describe('token-listing plugin - Node.js API', () => {
       const output = await setupTest('./fixtures/build-default/', options);
       const blackListed = output.data.find((d: any) => d.$name === 'base.color.black');
       const otherListed = output.data.find((d: any) => d.$name === 'base.color.neutral.1');
-      expect(blackListed.$extensions.listing.platforms.css.deprecated).toBe('use base.color.neutral.10');
+      expect(blackListed.$extensions.listing.platforms.css.deprecated).toBe(
+        'use base.color.neutral.10',
+      );
       expect(otherListed.$extensions.listing.platforms.css.deprecated).toBeUndefined();
     });
 
@@ -619,7 +663,7 @@ describe('token-listing plugin - Node.js API', () => {
         filename: 'actual.listing.json',
         platforms: {
           css: {
-            name: ({ token }: CustomFunctionParams) => `--${token.id.replace(/\./g, '-')}`,
+            name: ({ token }: CustomFunctionParams) => `--${token.id.replaceAll('.', '-')}`,
             deprecated: () => false as const,
           },
         },
@@ -765,7 +809,14 @@ describe('token-listing plugin - Node.js API', () => {
     it('lets options.modes enrich the description when name/values/default match the resolver', async () => {
       const options = {
         filename: 'actual.listing.json',
-        modes: [{ name: 'theme', values: ['light', 'dark'], default: 'light', description: 'Custom description' }],
+        modes: [
+          {
+            name: 'theme',
+            values: ['light', 'dark'],
+            default: 'light',
+            description: 'Custom description',
+          },
+        ],
       };
       const output = await setupTest('./fixtures/build-default/', options, [], resolverSrc);
       expect(output.meta.modes![0].description).toBe('Custom description');

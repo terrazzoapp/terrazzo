@@ -9,7 +9,7 @@ Token Listing is a design token interchange format that captures everything tool
 
 ## Why a token listing format
 
-Design tokens are authored once in DTCG JSON, but they ship out to many places: CSS, Sass, Tailwind, Figma, native apps. Tools that work *across* this divide — diff tools, documentation websites, MCP servers, linting plugins, search indexes, code-migration tools — need to understand the relationship between the source token and its platform-specific outputs.
+Design tokens are authored once in DTCG JSON, but they ship out to many places: CSS, Sass, Tailwind, Figma, native apps. Tools that work _across_ this divide — diff tools, documentation websites, MCP servers, linting plugins, search indexes, code-migration tools — need to understand the relationship between the source token and its platform-specific outputs.
 
 Without a shared format, every tool reinvents an input shape. Teams maintain their tokens once for authoring, then again in tool-specific input formats. Each integration drifts. With Token Listing, tool authors have a predictable input that any DTCG-aware build can produce, and teams ship one file that every consuming tool can read.
 
@@ -17,7 +17,7 @@ The format is consumed by tools, not humans. It is verbose by design — complet
 
 ## Mental model
 
-A Token Listing is a flat list of tokens (one entry per token *per mode*) plus metadata describing the listing as a whole. Six concepts cover almost everything in the format:
+A Token Listing is a flat list of tokens (one entry per token _per mode_) plus metadata describing the listing as a whole. Six concepts cover almost everything in the format:
 
 **Identity.** Every entry carries DTCG-standard fields: `$name`, `$type`, `$value`, `$description`, `$deprecated`. These pass through unchanged from the source tokens. They answer "what is this token?".
 
@@ -25,7 +25,7 @@ A Token Listing is a flat list of tokens (one entry per token *per mode*) plus m
 
 **Modes.** When tokens have alternative values for different modes (`light`/`dark`, mobile/desktop), the listing emits one entry per mode. Listing metadata catalogs the available modes with their values, defaults, and descriptions. Tools use this to build mode pickers and to filter which token entries to display.
 
-**Source provenance.** Every token tracks where it came from in the source files. The `source.$ref` field is an [RFC 6901](https://datatracker.ietf.org/doc/html/rfc6901) JSON Pointer in [Resolver Spec](https://www.designtokens.org/tr/2025.10/resolver/) syntax — pointing into the file and JSON path the token was authored in. The `source.via` field, when a resolver is in use, identifies *which resolver entry* (a set or a modifier context) included this token. Tools that need to deep-link into source code use `$ref` and `loc`; tools that need to reason about set/modifier membership use `via`.
+**Source provenance.** Every token tracks where it came from in the source files. The `source.$ref` field is an [RFC 6901](https://datatracker.ietf.org/doc/html/rfc6901) JSON Pointer in [Resolver Spec](https://www.designtokens.org/tr/2025.10/resolver/) syntax — pointing into the file and JSON path the token was authored in. The `source.via` field, when a resolver is in use, identifies _which resolver entry_ (a set or a modifier context) included this token. Tools that need to deep-link into source code use `$ref` and `loc`; tools that need to reason about set/modifier membership use `via`.
 
 **Source of truth.** When a design system has more than one place tokens are authored (e.g. some tokens come from Figma, others from a developer-curated CSS file), the listing's `meta.sourceOfTruth` declares the global default, and individual tokens may override it. Tools that surface "where do I edit this?" links use this to direct users to the right place.
 
@@ -41,30 +41,32 @@ A minimal listing for a single color token:
     "version": 1,
     "authoringTool": "Terrazzo",
     "platforms": {
-      "css": { "description": "CSS custom properties" }
+      "css": { "description": "CSS custom properties" },
     },
-    "sourceOfTruth": "figma"
+    "sourceOfTruth": "figma",
   },
   "data": [
     {
       "$name": "color.brand.500",
       "$type": "color",
-      "$value": { "colorSpace": "srgb", "components": [0.66, 0.20, 0.20], "alpha": 1 },
+      "$value": { "colorSpace": "srgb", "components": [0.66, 0.2, 0.2], "alpha": 1 },
       "$extensions": {
         "listing": {
           "platforms": {
-            "css": { "name": "--color-brand-500", "value": "#a83232" }
+            "css": { "name": "--color-brand-500", "value": "#a83232" },
           },
           "previewValue": "#a83232",
           "source": {
             "$ref": "tokens.json#/color/brand/500",
-            "loc": { "start": { "line": 5, "column": 14, "offset": 64 },
-                     "end":   { "line": 9, "column": 8,  "offset": 134 } }
-          }
-        }
-      }
-    }
-  ]
+            "loc": {
+              "start": { "line": 5, "column": 14, "offset": 64 },
+              "end": { "line": 9, "column": 8, "offset": 134 },
+            },
+          },
+        },
+      },
+    },
+  ],
 }
 ```
 

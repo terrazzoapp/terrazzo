@@ -1,20 +1,17 @@
-import type { LocalVariable, LocalVariableCollection, RGBA } from '@figma/rest-api-spec';
+import type {
+  GetLocalVariablesResponse,
+  LocalVariable,
+  LocalVariableCollection,
+  RGBA,
+} from '@figma/rest-api-spec';
 import type { Logger } from '@terrazzo/parser';
+import {
+  getAliasID,
+  getAliasIDs,
+  isComposedColor,
+  resolveComposedColor,
+} from './composed-color.js';
 import { formatName, getFileLocalVariables, getFilePublishedVariables } from './lib.js';
-
-function getAliasID(value: unknown): string | undefined {
-  if (
-    typeof value === 'object' &&
-    value &&
-    'type' in value &&
-    value.type === 'VARIABLE_ALIAS' &&
-    'id' in value &&
-    typeof value.id === 'string'
-  ) {
-    return value.id;
-  }
-  return undefined;
-}
 
 /** /v1/files/:file_key/variables/published | /v1/files/:file_key/variables/local */
 export async function getVariables(
@@ -23,10 +20,14 @@ export async function getVariables(
     logger,
     unpublished,
     matchers,
+    localVariables,
+    additionalVariableIDs = [],
   }: {
     logger: Logger;
     unpublished?: boolean;
     matchers: Record<'fontFamily' | 'fontWeight' | 'number', RegExp | undefined>;
+    localVariables?: GetLocalVariablesResponse;
+    additionalVariableIDs?: Iterable<string>;
   },
 ): Promise<{ count: number; remoteCount: number; code: any }> {
   const result: { count: number; remoteCount: number; code: any } = {
@@ -44,7 +45,7 @@ export async function getVariables(
   const modeIDToName: Record<string, string> = {}; // Note: this can have duplicate values; they’ll be scoped in separate modifier contexts
 
   // We must always fetch local variables, no matter what, to get the data we need
-  const local = await getFileLocalVariables(fileKey, { logger });
+  const local = localVariables ?? (await getFileLocalVariables(fileKey, { logger }));
   for (const id of Object.keys(local.meta.variables)) {
     allVariables[id] = local.meta.variables[id]!;
   }
@@ -67,6 +68,11 @@ export async function getVariables(
     }
   }
 
+  for (const id of additionalVariableIDs) {
+    if (allVariables[id]) {
+      finalVariables[id] = allVariables[id]!;
+    }
+  }
   const pendingIDs = Object.keys(finalVariables);
   for (let i = 0; i < pendingIDs.length; i++) {
     const variable = finalVariables[pendingIDs[i]!];
@@ -74,12 +80,13 @@ export async function getVariables(
       continue;
     }
     for (const value of Object.values(variable.valuesByMode)) {
-      const aliasID = getAliasID(value);
-      if (!aliasID || !allVariables[aliasID] || aliasID in finalVariables) {
-        continue;
+      for (const aliasID of getAliasIDs(value)) {
+        if (!allVariables[aliasID] || aliasID in finalVariables) {
+          continue;
+        }
+        finalVariables[aliasID] = allVariables[aliasID]!;
+        pendingIDs.push(aliasID);
       }
-      finalVariables[aliasID] = allVariables[aliasID]!;
-      pendingIDs.push(aliasID);
     }
   }
 
@@ -97,10 +104,8 @@ export async function getVariables(
           default: modeIDToName[collection.defaultModeId],
         };
       }
-    } else {
-      if (!(collectionName in result.code.sets)) {
-        result.code.sets[collectionName] = { sources: [{}] };
-      }
+    } else if (!(collectionName in result.code.sets)) {
+      result.code.sets[collectionName] = { sources: [{}] };
     }
 
     const matches =
@@ -130,19 +135,39 @@ export async function getVariables(
           'figma.com': {
             name: variable.name,
             id: variable.id,
+            key: variable.key,
             variableCollectionId: variable.variableCollectionId,
-            codeSyntax: Object.keys(variable.codeSyntax).length ? variable.codeSyntax : undefined,
+            codeSyntax:
+              Object.keys(variable.codeSyntax).length > 0 ? variable.codeSyntax : undefined,
           },
         },
       };
 
       // If this token is an alias of another, keep this as a value override
       const isAliasOfID = getAliasID(value);
-      if (isAliasOfID) {
+      if (variable.resolvedType === 'COLOR' && isComposedColor(value)) {
+        const color = resolveComposedColor(value, modeID, {
+          sourceCollectionID: variable.variableCollectionId,
+          variables: allVariables,
+          collections: variableCollections,
+          remoteIDs,
+        });
+        if (!color) {
+          continue;
+        }
+        tokenBase.$type = 'color';
+        tokenBase.$value = {
+          colorSpace: 'srgb',
+          components: [color.r, color.g, color.b],
+          alpha: color.a,
+        };
+      } else if (isAliasOfID) {
         if (allVariables[isAliasOfID]) {
           tokenBase.$type =
             matches ||
-            { COLOR: 'color', BOOLEAN: 'boolean', STRING: 'string', FLOAT: 'dimension' }[variable.resolvedType];
+            { COLOR: 'color', BOOLEAN: 'boolean', STRING: 'string', FLOAT: 'dimension' }[
+              variable.resolvedType
+            ];
           tokenBase.$value = `{${allVariables[isAliasOfID].name.split('/').map(formatName).join('.')}}`;
         } else {
           remoteIDs.add(isAliasOfID);
@@ -156,7 +181,7 @@ export async function getVariables(
         tokenBase.$value = value;
       } else if (matches === 'number') {
         if (typeof value === 'object') {
-          throw new Error(`Can’t coerce ${variable.name} into number type.`);
+          throw new TypeError(`Can’t coerce ${variable.name} into number type.`);
         }
         tokenBase.$type = 'number';
         tokenBase.$value = Number(value); // fun fact: this coerces booleans correctly

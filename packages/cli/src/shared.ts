@@ -3,9 +3,6 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { type ConfigInit, defineConfig, type Logger } from '@terrazzo/parser';
 import pc from 'picocolors';
-import { createServer, type ViteDevServer } from 'vite';
-import { ViteNodeRunner } from 'vite-node/client';
-import { ViteNodeServer } from 'vite-node/server';
 import { getFigmaAuthHeaders } from './import/figma/lib.js';
 
 export const cwd = new URL(`${pathToFileURL(process.cwd())}/`); // trailing slash needed to interpret as directory
@@ -43,7 +40,6 @@ export async function loadConfig({ cmd, flags, logger }: LoadConfigOptions) {
    * Vite server for loading .ts config files
    * TODO: remove me when Node 24 is the oldest-supported Node version
    */
-  let viteServer: ViteDevServer | undefined;
   try {
     let config: ConfigInit = {
       tokens: [DEFAULT_TOKENS_PATH],
@@ -55,6 +51,7 @@ export async function loadConfig({ cmd, flags, logger }: LoadConfigOptions) {
       },
       alphabetize: false,
       ignore: { tokens: [], deprecated: false },
+      permutationLimit: 1000,
     };
     let configPath: string | undefined;
 
@@ -71,57 +68,49 @@ export async function loadConfig({ cmd, flags, logger }: LoadConfigOptions) {
 
     const resolvedConfigPath = resolveConfig(configPath);
     if (resolvedConfigPath) {
+      let mod: any;
       try {
-        // Note: we create a vite-node instance only when resolving the config,
-        // because in most scenarios we only ever need this once and never again.
-        // even in watch mode we don’t reload the config, so keeping a vite-node
-        // “hot” instance doesn’t provide obvious benefits (only potential memory leaks)
-        viteServer = await createServer({ mode: 'development' });
-        const viteNodeServer = new ViteNodeServer(viteServer as any);
-        const viteNodeRunner = new ViteNodeRunner({
-          root: viteServer.config.root,
-          base: viteServer.config.base,
-          fetchModule(...args) {
-            return viteNodeServer.fetchModule(...args);
-          },
-          resolveId(...args) {
-            return viteNodeServer.resolveId(...args);
-          },
+        mod = await import(resolvedConfigPath);
+      } catch (error) {
+        // --- Node.js 20.x support, delete on upgrade --- //
+        // oxlint-disable-next-line no-negated-condition
+        if (!mod) {
+          logger.warn({
+            group: 'config',
+            message:
+              'Node 22.0 and older will no longer work in the next major release of Terrazzo. Please update to a LTS version.',
+          });
+          const { tsImport } = await import('tsx/esm/api');
+          mod = await tsImport(resolvedConfigPath, fileURLToPath(cwd));
+        }
+        // --- End Node.js 20.x support --- //
+        else {
+          logger.error({ group: 'config', message: (error as Error).message || (error as string) });
+        }
+      }
+      if (!mod.default) {
+        logger.error({
+          group: 'config',
+          message: `No default export found in ${resolvedConfigPath.replace(fileURLToPath(cwd), '')}. See https://terrazzo.dev/docs for instructions.`,
         });
-        const mod = await viteNodeRunner.executeFile(resolvedConfigPath);
-        if (!mod.default) {
-          // we format it immediately below
-          throw new Error(
-            `No default export found in ${resolvedConfigPath.replace(fileURLToPath(cwd), '')}. See https://terrazzo.dev/docs for instructions.`,
-          );
-        }
-        config = defineConfig(mod.default, { cwd, logger });
-        if (flags['no-lint']) {
-          config.lint.build.enabled = false;
-        }
-      } catch (err) {
-        logger.error({ group: 'config', message: (err as Error).message || (err as string) });
+      }
+      config = defineConfig(mod.default, { cwd, logger });
+      if (flags['no-lint']) {
+        config.lint.build.enabled = false;
       }
     } else if (cmd !== 'init' && cmd !== 'check') {
-      logger.error({ group: 'config', message: 'No config file found. Create one with `npx terrazzo init`.' });
-    }
-
-    // clean up
-    if (viteServer) {
-      await viteServer?.close();
+      logger.error({
+        group: 'config',
+        message: 'No config file found. Create one with `npx terrazzo init`.',
+      });
     }
 
     return {
       config,
       configPath: resolvedConfigPath,
     };
-  } catch (err) {
-    printError((err as Error).message);
-
-    // clean up
-    if (viteServer) {
-      await viteServer.close();
-    }
+  } catch (error) {
+    printError((error as Error).message);
 
     process.exit(1);
   }
@@ -133,31 +122,41 @@ export async function loadTokens(tokenPaths: URL[], { logger }: { logger: Logger
     const allTokens = [];
 
     if (!Array.isArray(tokenPaths)) {
-      logger.error({ group: 'config', message: `loadTokens: Expected array, received ${typeof tokenPaths}` });
+      logger.error({
+        group: 'config',
+        message: `loadTokens: Expected array, received ${typeof tokenPaths}`,
+      });
     }
 
     // if this is the default value, also check for tokens.yaml
-    if (tokenPaths.length === 1 && tokenPaths[0]!.href === DEFAULT_TOKENS_PATH.href) {
-      if (!fs.existsSync(tokenPaths[0]!)) {
-        const yamlPath = new URL('./tokens.yaml', cwd);
-        if (fs.existsSync(yamlPath)) {
-          tokenPaths[0] = yamlPath;
-        } else {
-          logger.error({
-            group: 'config',
-            message: `Could not locate ${path.relative(cwd.href, tokenPaths[0]!.href)}. To create one, run \`npx tz init\`.`,
-          });
-          return;
-        }
+    if (
+      tokenPaths.length === 1 &&
+      tokenPaths[0]!.href === DEFAULT_TOKENS_PATH.href &&
+      !fs.existsSync(tokenPaths[0]!)
+    ) {
+      const yamlPath = new URL('./tokens.yaml', cwd);
+      if (fs.existsSync(yamlPath)) {
+        tokenPaths[0] = yamlPath;
+      } else {
+        logger.error({
+          group: 'config',
+          message: `Could not locate ${path.relative(cwd.href, tokenPaths[0]!.href)}. To create one, run \`npx tz init\`.`,
+        });
+        return;
       }
     }
 
     // download/read
+    /* oxlint-disable no-await-in-loop */
     for (let i = 0; i < tokenPaths.length; i++) {
       const filename = tokenPaths[i];
 
       if (!(filename instanceof URL)) {
-        logger.error({ group: 'config', message: `Expected URL, received ${filename}`, label: `loadTokens[${i}]` });
+        logger.error({
+          group: 'config',
+          message: `Expected URL, received ${filename}`,
+          label: `loadTokens[${i}]`,
+        });
         return;
       } else if (filename.protocol === 'http:' || filename.protocol === 'https:') {
         try {
@@ -172,7 +171,8 @@ export async function loadTokens(tokenPaths: URL[], { logger }: { logger: Logger
             }
             const headers = new Headers({
               Accept: '*/*',
-              'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:123.0) Gecko/20100101 Firefox/123.0',
+              'User-Agent':
+                'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:123.0) Gecko/20100101 Firefox/123.0',
               ...getFigmaAuthHeaders(logger),
             });
             const res = await fetch(`https://api.figma.com/v1/files/${fileKey}/variables/local`, {
@@ -182,7 +182,8 @@ export async function loadTokens(tokenPaths: URL[], { logger }: { logger: Logger
             if (res.ok) {
               allTokens.push({ filename, src: await res.text() });
             }
-            const message = res.status !== 404 ? JSON.stringify(await res.json(), undefined, 2) : '';
+            const message =
+              res.status === 404 ? '' : JSON.stringify(await res.json(), undefined, 2);
             logger.error({
               group: 'config',
               message: `Figma responded with ${res.status}${message ? `:\n${message}` : ''}`,
@@ -196,39 +197,38 @@ export async function loadTokens(tokenPaths: URL[], { logger }: { logger: Logger
             headers: { Accept: '*/*', 'User-Agent': 'Mozilla/5.0 Gecko/20100101 Firefox/123.0' },
           });
           allTokens.push({ filename, src: await res.text() });
-        } catch (err) {
-          logger.error({ group: 'config', message: `${filename.href}: ${err}` });
+        } catch (error) {
+          logger.error({ group: 'config', message: `${filename.href}: ${error}` });
           return;
         }
+      } else if (fs.existsSync(filename)) {
+        allTokens.push({ filename, src: fs.readFileSync(filename, 'utf8') });
       } else {
-        if (fs.existsSync(filename)) {
-          allTokens.push({ filename, src: fs.readFileSync(filename, 'utf8') });
-        } else {
-          logger.error({
-            group: 'config',
-            message: `Could not locate ${path.relative(cwd.href, filename.href)}. To create one, run \`npx tz init\`.`,
-          });
-          return;
-        }
+        logger.error({
+          group: 'config',
+          message: `Could not locate ${path.relative(cwd.href, filename.href)}. To create one, run \`npx tz init\`.`,
+        });
+        return;
       }
     }
+    /* oxlint-enable no-await-in-loop */
 
     return allTokens;
-  } catch (err) {
-    printError((err as Error).message);
+  } catch (error) {
+    printError((error as Error).message);
     process.exit(1);
   }
 }
 
 /** Print error */
 export function printError(message: string) {
-  // biome-ignore lint/suspicious/noConsole: this is its job
+  // oxlint-disable-next-line no-console
   console.error(pc.red(`✗  ${message}`));
 }
 
 /** Print success */
 export function printSuccess(message: string, startTime?: number) {
-  // biome-ignore lint/suspicious/noConsole: this is its job
+  // oxlint-disable-next-line no-console
   console.log(`${GREEN_CHECK}  ${message}${startTime ? ` ${time(startTime)}` : ''}`);
 }
 
@@ -236,6 +236,12 @@ export function printSuccess(message: string, startTime?: number) {
 export function resolveConfig(filename?: string): string | undefined {
   // --config [configpath]
   if (filename && fs.existsSync(new URL(filename, cwd))) {
+    if (/^[A-Za-z]:/.test(filename)) {
+      return `file://${filename.replaceAll('\\', '/')}`;
+    }
+    if (!filename.startsWith('/') && !filename.startsWith('.')) {
+      return `./${filename}`;
+    }
     return filename;
   }
   // note: the order isn’t significant; just try for most-common first.
@@ -243,7 +249,7 @@ export function resolveConfig(filename?: string): string | undefined {
   for (const ext of ['.ts', '.js', '.mts', '.cts', '.mjs', '.cjs']) {
     const maybeFilename = `terrazzo.config${ext}`;
     if (fs.existsSync(new URL(maybeFilename, cwd))) {
-      return fileURLToPath(new URL(maybeFilename, cwd));
+      return new URL(maybeFilename, cwd).href;
     }
   }
 }
@@ -252,7 +258,10 @@ export function resolveConfig(filename?: string): string | undefined {
 export function resolveTokenPath(filename: string, { logger }: { logger: Logger }) {
   const tokensPath = new URL(filename, cwd);
   if (!fs.existsSync(tokensPath)) {
-    logger.error({ group: 'config', message: `Could not locate ${filename}. Does the file exist?` });
+    logger.error({
+      group: 'config',
+      message: `Could not locate ${filename}. Does the file exist?`,
+    });
   } else if (!fs.statSync(tokensPath).isFile()) {
     logger.error({ group: 'config', message: `Expected JSON or YAML file, received ${filename}.` });
   }

@@ -4,8 +4,7 @@ export const DOCS_NAV = [
     title: 'Guides',
     items: [
       { url: '/docs/guides/dtcg/', title: 'DTCG Tokens' },
-      { url: '/docs/guides/resolvers/', title: 'Resolvers' },
-      { url: '/docs/guides/resolver-contexts/', title: 'Resolver Contexts' },
+      { url: '/docs/guides/resolvers/', title: 'Resolvers & Theming' },
       { url: '/docs/guides/import-from-figma/', title: 'Import from Figma' },
       { url: '/docs/guides/styleguide/', title: 'DS Styleguide' },
       { url: '/docs/guides/migrating-v2/', title: 'Migrating to 2.x' },
@@ -18,10 +17,12 @@ export const DOCS_NAV = [
   {
     title: 'Integrations',
     items: [
+      { url: '/docs/integrations/android/', title: 'Android' },
       { url: '/docs/integrations/css/', title: 'CSS' },
       { url: '/docs/integrations/css-in-js/', title: 'CSS-in-JS' },
       { url: '/docs/integrations/sass/', title: 'Sass' },
       { url: '/docs/integrations/js/', title: 'JS/TS' },
+      { url: '/docs/integrations/storybook/', title: 'Storybook' },
       { url: '/docs/integrations/swift/', title: 'Swift' },
       { url: '/docs/integrations/tailwind/', title: 'Tailwind' },
       { url: '/docs/integrations/vanilla-extract/', title: 'Vanilla Extract' },

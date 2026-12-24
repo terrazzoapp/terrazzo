@@ -257,12 +257,12 @@ You control the wrapper CSS, so check for mistakes! If using `@media` queries, r
 
 If you inspect the output CSS, you may find more variables than expected in the media queries. This is necessary the way CSS works: if a CSS variable is an alias of another, when the base value changes, all aliases must be redeclared otherwise they are referencing the old value in the parent scope. At first glance, this seems like a bug, with variables being redeclared with the same values, but in actuality it’s necessary so your mode selectors cascade correctly.
 
-### Selective token output
+### Omitting individual tokens
 
 The CSS plugin can filter which tokens are output to CSS. This is useful if you want to generate CSS for only a subset of your tokens, and
 can be applied at the plugin or permutation level using `include` and `exclude` token globs.
 
-#### Selective output at the plugin level
+#### Omitting tokens globally
 
 :::code-group
 
@@ -282,7 +282,7 @@ export default defineConfig({
 
 :::
 
-#### Selective output at the permutation level
+#### Omitting tokens in individual permutations
 
 :::code-group
 
@@ -309,6 +309,55 @@ export default defineConfig({
   ],
 });
 ```
+
+:::
+
+#### Omitting modifiers/sets (advanced)
+
+An alternate method of excluding tokens by ID is excluding specific modifiers and sets if using a resolver. This is desirable when your resolver is set up in a way that aligns with your desired CSS output, and this is less work than [excluding tokens by ID](#omitting-tokens-in-individual-permutations).
+
+```ts [terrazzo.config.ts]
+import { defineConfig } from "@terrazzo/cli";
+import css from "@terrazzo/plugin-css";
+
+export default defineConfig({
+  plugins: [
+    css({
+      permutations: [
+        // Default input needed, otherwise base tokens won’t be declared
+        {
+          input: {},
+          prepare: (contents) => `:root {\n  ${contents}}`,
+        },
+        {
+          input: { mode: "light" },
+          prepare: (contents) => `[data-theme="light"] {\n  color-scheme: light;\n  ${contents}}`,
+          only: { modifiers: ["mode"], sets: ["foundation"] },
+        },
+        {
+          input: { mode: "dark" },
+          prepare: (contents) => `[data-theme="dark"] {\n  color-scheme: dark;\n  ${contents}}`,
+          only: { modifiers: ["mode"], sets: ["foundation"] },
+        },
+      ],
+    }),
+  ],
+});
+```
+
+Now `{ mode: "light" }` and `{ mode: "dark" }` will ONLY output tokens referenced in `#/modifiers/mode` and `#/sets/foundation`.
+
+Each permutation requires manual listing of `modifiers` and `sets` because Terrazzo doesn’t understand all the ways your CSS selectors may overlap and combine in your application. So the extra config gives you an escape hatch to generate any CSS needed without having to refactor your resolver file (plugins should always adapt to the resolver file, not the other way around).
+
+There are a few caveats with this method to ensure correct output:
+
+- Each permutation must still resolve all its aliases and `$ref`s internally, so you’ll get “token not found” errors if you try and omit too much. The fix is simply adding the missing `sets`.
+- You’ll get a warning if you specify `only.modifiers` with a [non-orthogonal resolver](/docs/guides/resolvers#orthogonality). This is because Terrazzo knows that token’s final value is declared in multiple permutations, so you’re likely subject to CSS cascade and generated CSS specificity which may come back to bite you.
+- This is known to sidestep Terrazzo’s automated checks that ensure that downstream tokens are output (this removes them at the step before the CSS plugin sees them, as if they were never declared in the first place). So you may have to manually re-add some semantic tokens if they’re missing.
+
+:::tip
+
+There’s no right or wrong way to compose your resolver, however, this method only really reduces CSS output for systems that don’t modify their primitive values, and only modify semantic values. The reason is that when the primitive values are modified, all semantic tokens must be redeclared, which defeats the point of duplication.
 
 :::
 
@@ -475,8 +524,7 @@ export default defineConfig({
           input: { theme: "dark" },
         },
         {
-          prepare: (contents) =>
-            `@media (width >= 600px) {\n  :root {\n    ${contents}\n  }\n}`,
+          prepare: (contents) => `@media (width >= 600px) {\n  :root {\n    ${contents}\n  }\n}`,
           input: { size: "desktop" },
         },
         {
@@ -493,17 +541,19 @@ export default defineConfig({
 
 :::
 
-| Name           | Type                                                                                              | Description                                                                                                                                                     |
-| :------------- | :------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `filename`     | `string`                                                                                          | Filename to generate (default: `"tokens.css"`).                                                                                                                 |
-| `exclude`      | `string[]`                                                                                        | Glob pattern(s) of token IDs to exclude.                                                                                                                        |
-| `permutations` | `Permutation[]`                                                                                   | See [resolvers](#resolvers).                                                                                                                                    |
-| `variableName` | `(token: TokenNormalized) => string`                                                              | Function that takes in a token ID and returns a CSS variable name. Use this if you want to prefix your CSS variables, or rename them in any way.                |
-| `transform`    | `(token: TokenNormalized, options: TransformCSSValueOptions) => string \| Record<string, string>` | Override certain token values by [transforming them](#transform)                                                                                                |
-| `utility`      | [Utility CSS mapping](#utility-css)                                                               | Generate Utility CSS from your tokens ([docs](#utility-css)                                                                                                     |
-| `legacyHex`    | `boolean`                                                                                         | Output colors as hex-6/hex-8 instead of [rgb() function](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/color)                                    |
-| `skipBuild`    | `boolean`                                                                                         | Skip generating any `.css` files (useful if you are consuming values in your own plugin and don’t need any `.css` files written to disk).                       |
-| `colorDepth`   | `24 \| 30 \| 36 \| 48 \| 'unlimited'`                                                             | When [downsampling colors](#color-gamut-handling), handle [color bit depth](https://en.wikipedia.org/wiki/Color_depth). _Default: `30` (10 bits per component)_ |
+| Name                      | Type                                                                                              | Description                                                                                                                                                     |
+| :------------------------ | :------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `filename`                | `string`                                                                                          | Filename to generate (default: `"tokens.css"`).                                                                                                                 |
+| `exclude`                 | `string[]`                                                                                        | Glob pattern(s) of token IDs to exclude.                                                                                                                        |
+| `permutations`            | `Permutation[]`                                                                                   | See [resolvers](#resolvers).                                                                                                                                    |
+| `variableName`            | `(token: TokenNormalized) => string`                                                              | Function that takes in a token ID and returns a CSS variable name. Use this if you want to prefix your CSS variables, or rename them in any way.                |
+| `transform`               | `(token: TokenNormalized, options: TransformCSSValueOptions) => string \| Record<string, string>` | Override certain token values by [transforming them](#transform)                                                                                                |
+| `utility`                 | [Utility CSS mapping](#utility-css)                                                               | Generate Utility CSS from your tokens ([docs](#utility-css)                                                                                                     |
+| `legacyHex`               | `boolean`                                                                                         | Output colors as hex-6/hex-8 instead of [rgb() function](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/color)                                    |
+| `skipBuild`               | `boolean`                                                                                         | Skip generating any `.css` files (useful if you are consuming values in your own plugin and don’t need any `.css` files written to disk).                       |
+| `colorDepth`              | `24 \| 30 \| 36 \| 48 \| 'unlimited'`                                                             | When [downsampling colors](#color-gamut-handling), handle [color bit depth](https://en.wikipedia.org/wiki/Color_depth). _Default: `30` (10 bits per component)_ |
+| `omitTypographyShorthand` | `boolean`                                                                                         | Do not generate CSS shorthand declarations for typography tokens.                                                                                               |
+| `subValueVariableName`    | `(variableName: string, subValueName: string, token: TokenTransformed) => string`                 | Control how sub value names are appended to the CSS variable name.                                                                                              |
 
 ### transform()
 

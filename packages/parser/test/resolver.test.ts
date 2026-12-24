@@ -35,8 +35,8 @@ describe('Resolver module', () => {
       if (want.error) {
         try {
           await parse(given, { config });
-        } catch (err) {
-          expect(stripAnsi((err as Error).message)).toBe(want.error);
+        } catch (error) {
+          expect(stripAnsi((error as Error).message)).toBe(want.error);
         }
         return;
       }
@@ -177,7 +177,7 @@ describe('Resolver module', () => {
         const { resolver } = await parse(
           [
             {
-              filename: new URL('example.resolver.json', cwd),
+              filename: new URL('./example.resolver.json', cwd),
               src,
             },
           ],
@@ -236,6 +236,7 @@ describe('Resolver module', () => {
           },
           _source: expect.objectContaining({}), // ignore specifics here, as long as it exists
         });
+        expect(resolver.orthogonal).toBe(true);
       });
     });
 
@@ -248,8 +249,8 @@ describe('Resolver module', () => {
         try {
           validateResolver(momoa.parse(src), { logger, src });
           expect(true).toBe(false);
-        } catch (err) {
-          expect(stripAnsi((err as Error).message)).toBe(want);
+        } catch (error) {
+          expect(stripAnsi((error as Error).message)).toBe(want);
         }
       }
     });
@@ -268,7 +269,9 @@ describe('Resolver module', () => {
                 resolutionOrder: [{ $ref: '#/sets/semantic' }, { $ref: '#/modifiers/theme' }],
                 sets: {
                   semantic: {
-                    sources: [{ color: { bg: { avatar: { $type: 'color', $value: '{color.bg}' } } } }],
+                    sources: [
+                      { color: { bg: { avatar: { $type: 'color', $value: '{color.bg}' } } } },
+                    ],
                   },
                 },
                 modifiers: {
@@ -277,14 +280,20 @@ describe('Resolver module', () => {
                       light: [
                         {
                           color: {
-                            bg: { $type: 'color', $value: { colorSpace: 'srgb', components: [1, 1, 1] } },
+                            bg: {
+                              $type: 'color',
+                              $value: { colorSpace: 'srgb', components: [1, 1, 1] },
+                            },
                           },
                         },
                       ],
                       dark: [
                         {
                           color: {
-                            bg: { $type: 'color', $value: { colorSpace: 'srgb', components: [0.1, 0.1, 0.1] } },
+                            bg: {
+                              $type: 'color',
+                              $value: { colorSpace: 'srgb', components: [0.1, 0.1, 0.1] },
+                            },
                           },
                         },
                       ],
@@ -337,7 +346,11 @@ describe('Resolver module', () => {
                         border: {
                           1: {
                             $type: 'border',
-                            $value: { width: { value: 1, unit: 'px' }, style: 'solid', color: '{color.border.1}' },
+                            $value: {
+                              width: { value: 1, unit: 'px' },
+                              style: 'solid',
+                              color: '{color.border.1}',
+                            },
                           },
                         },
                         color: {
@@ -345,9 +358,15 @@ describe('Resolver module', () => {
                             gray: {
                               500: {
                                 $type: 'color',
-                                $value: { colorSpace: 'srgb', components: [0.3529, 0.3494, 0.3137] },
+                                $value: {
+                                  colorSpace: 'srgb',
+                                  components: [0.3529, 0.3494, 0.3137],
+                                },
                               },
-                              1000: { $type: 'color', $value: { colorSpace: 'srgb', components: [1, 1, 1] } },
+                              1000: {
+                                $type: 'color',
+                                $value: { colorSpace: 'srgb', components: [1, 1, 1] },
+                              },
                             },
                           },
                         },
@@ -358,8 +377,20 @@ describe('Resolver module', () => {
                 modifiers: {
                   theme: {
                     contexts: {
-                      light: [{ color: { border: { 1: { $type: 'color', $value: '{color.base.gray.500}' } } } }],
-                      dark: [{ color: { border: { 1: { $type: 'color', $value: '{color.base.gray.1000}' } } } }],
+                      light: [
+                        {
+                          color: {
+                            border: { 1: { $type: 'color', $value: '{color.base.gray.500}' } },
+                          },
+                        },
+                      ],
+                      dark: [
+                        {
+                          color: {
+                            border: { 1: { $type: 'color', $value: '{color.base.gray.1000}' } },
+                          },
+                        },
+                      ],
                     },
                   },
                 },
@@ -397,13 +428,74 @@ describe('Resolver module', () => {
         }),
       );
     });
+
+    it('raw value overrides alias correctly', async () => {
+      const config = defineConfig({}, { cwd: new URL(import.meta.url) });
+      const { resolver } = await parse(
+        [
+          {
+            filename: new URL('file:///'),
+            src: JSON.stringify({
+              version: '2025.10',
+              resolutionOrder: [
+                { $ref: '#/sets/primitive' },
+                { $ref: '#/sets/semantic' },
+                { $ref: '#/modifiers/theme' },
+              ],
+              sets: {
+                primitive: {
+                  sources: [
+                    {
+                      ramp: {
+                        100: {
+                          $type: 'color',
+                          $value: { colorSpace: 'srgb', components: [0.95, 0.95, 0.95] },
+                        },
+                      },
+                    },
+                  ],
+                },
+                semantic: {
+                  sources: [{ color: { bg: { $type: 'color', $value: '{ramp.100}' } } }],
+                },
+              },
+              modifiers: {
+                theme: {
+                  contexts: {
+                    light: [],
+                    'light-ec': [
+                      {
+                        color: {
+                          bg: {
+                            $type: 'color',
+                            $value: { colorSpace: 'srgb', components: [1, 1, 1] },
+                          },
+                        },
+                      },
+                    ],
+                  },
+                },
+              },
+            }),
+          },
+        ],
+        { config },
+      );
+
+      const lightEcTokens = resolver.apply({ theme: 'light-ec' });
+      expect(lightEcTokens['color.bg']).toEqual(
+        expect.objectContaining({
+          $value: { colorSpace: 'srgb', components: [1, 1, 1], alpha: 1 },
+        }),
+      );
+    });
   });
 
   describe('additional cases', () => {
     it('filesystem', async () => {
-      const cwd = new URL('./fixtures/resolver/', import.meta.url);
+      const cwd = new URL('./fixtures/resolver-simple/', import.meta.url);
 
-      const filename = new URL('example.resolver.json', cwd);
+      const filename = new URL('./example.resolver.json', cwd);
       const config = defineConfig({}, { cwd });
       const { tokens, resolver } = await parse(
         [
@@ -450,11 +542,299 @@ describe('Resolver module', () => {
         }),
       });
 
-      expect(resolver?.listPermutations(), 'listPermutations()').toEqual([{ theme: 'light' }, { theme: 'dark' }]);
+      expect(resolver?.orthogonal).toBe(true);
+      expect(resolver?.listPermutations?.(), 'listPermutations()').toEqual([
+        { theme: 'light' },
+        { theme: 'dark' },
+      ]);
       expect(resolver?.isValidInput({ theme: 'dark' }), 'isValidInput({theme: dark})').toBe(true);
       expect(resolver?.isValidInput({}), 'isValidInput({})').toBe(false);
-      expect(resolver?.isValidInput({ theme: 'foobar' }), 'isValidInput({theme: foobar})').toBe(false);
+      expect(resolver?.isValidInput({ theme: 'foobar' }), 'isValidInput({theme: foobar})').toBe(
+        false,
+      );
     });
+  });
+});
+
+describe('partial application', () => {
+  // oxlint-disable-next-line consistent-function-scoping
+  async function loadResolver() {
+    const cwd = new URL('./fixtures/complex-resolver/', import.meta.url);
+    const filename = new URL('./resolver.json', cwd);
+    const config = defineConfig({}, { cwd });
+    const result = await parse(
+      [
+        {
+          filename,
+          src: await fs.readFile(filename, 'utf8'),
+        },
+      ],
+      { config },
+    );
+    return result.resolver;
+  }
+
+  it('returns only tokens from a set', async () => {
+    const resolver = await loadResolver();
+    const tokens = resolver.apply({}, { modifiers: [], sets: ['primitives'] });
+
+    expect(new Set(Object.keys(tokens))).toEqual(
+      new Set(['dark-blue', 'dark-orange', 'light-blue', 'light-orange']),
+    );
+  });
+
+  it('returns only tokens from a modifier', async () => {
+    const resolver = await loadResolver();
+    // first try without disabling alias resolution - it should fail
+    expect(() => resolver.apply({}, { modifiers: ['mode'], sets: [] })).toThrow(
+      'Could not resolve alias',
+    );
+    // now with alias resolution disabled
+    const modeTokens = resolver.apply({}, { modifiers: ['mode'], sets: [], resolveAliases: false });
+    expect(new Set(Object.keys(modeTokens))).toEqual(new Set(['blue', 'orange']));
+    const themeTokens = resolver.apply(
+      {},
+      { modifiers: ['theme'], sets: [], resolveAliases: false },
+    );
+    expect(new Set(Object.keys(themeTokens))).toEqual(new Set(['color']));
+  });
+});
+
+describe('resolver set as ref in modifiers and sets sources', () => {
+  // oxlint-disable-next-line consistent-function-scoping
+  async function loadResolver() {
+    const cwd = new URL('./fixtures/resolver-set-as-ref/', import.meta.url);
+    const filename = new URL('./resolver.json', cwd);
+    const config = defineConfig({}, { cwd });
+    const result = await parse(
+      [
+        {
+          filename,
+          src: await fs.readFile(filename, 'utf8'),
+        },
+      ],
+      { config },
+    );
+    return result.resolver;
+  }
+
+  it('resolves tokens correctly for "size-mode" modifier and "primitive" set', async () => {
+    const resolver = await loadResolver();
+    const tokens = resolver.apply({});
+    const result = new Set(Object.keys(tokens));
+
+    expect(result).toEqual(
+      new Set([
+        'breakpoint.md',
+        'breakpoint.xl',
+        'duration.fast',
+        'duration.normal',
+        'papaya',
+        'purple',
+        'light-blue-200',
+        'light-blue-400',
+      ]),
+    );
+  });
+});
+
+describe('set operations', () => {
+  // oxlint-disable-next-line consistent-function-scoping
+  async function loadResolver() {
+    const cwd = new URL('./fixtures/resolver-set-operation/', import.meta.url);
+    const filename = new URL('./resolver.json', cwd);
+    const config = defineConfig({}, { cwd });
+    const result = await parse(
+      [
+        {
+          filename,
+          src: await fs.readFile(filename, 'utf8'),
+        },
+      ],
+      { config },
+    );
+    return result.resolver;
+  }
+
+  const primitiveSetTokens = [
+    'dark-blue-200',
+    'dark-blue-400',
+    'dark-blue-600',
+    'dark-blue-800',
+    'dark-orange-200',
+    'dark-orange-400',
+    'dark-orange-600',
+    'dark-orange-800',
+    'light-blue-200',
+    'light-blue-400',
+    'light-blue-600',
+    'light-blue-800',
+    'light-orange-200',
+    'light-orange-400',
+    'light-orange-600',
+    'light-orange-800',
+  ];
+
+  //////////////////////////
+  ///// intersection() /////
+  //////////////////////////
+  it('returns all tokens with the same value across all modifiers permutations', async () => {
+    const resolver = await loadResolver();
+    const tokens = resolver.intersection();
+
+    expect(new Set(Object.keys(tokens))).toEqual(
+      new Set([
+        'dark-blue',
+        'light-blue',
+        'secondary-color',
+        'papaya',
+        'purple',
+        ...primitiveSetTokens,
+      ]),
+    );
+  });
+
+  it('returns only non alias tokens with the same value across all modifiers permutations', async () => {
+    const resolver = await loadResolver();
+    const tokens = resolver.intersection({ filter: (token) => !token.aliasOf?.length });
+
+    expect(new Set(Object.keys(tokens))).toEqual(
+      new Set(['papaya', 'purple', ...primitiveSetTokens]),
+    );
+  });
+
+  it('returns only alias tokens with the same value across all modifiers permutations', async () => {
+    const resolver = await loadResolver();
+    const tokens = resolver.intersection({ filter: (token) => !!token.aliasOf?.length });
+
+    expect(new Set(Object.keys(tokens))).toEqual(
+      new Set(['dark-blue', 'light-blue', 'secondary-color']),
+    );
+  });
+
+  it('returns only alias tokens with the same value across all permutations in the "mode" modifier subset', async () => {
+    const resolver = await loadResolver();
+    const tokens = resolver.intersection({
+      filter: (token) => !!token.aliasOf?.length,
+      modifiers: ['mode'],
+    });
+
+    expect(new Set(Object.keys(tokens))).toEqual(new Set(['dark-blue', 'light-blue']));
+  });
+
+  it('returns only alias tokens with the same value across all permutations in the "mode" and "theme" modifiers subset', async () => {
+    const resolver = await loadResolver();
+    const tokens = resolver.intersection({
+      filter: (token) => !!token.aliasOf?.length,
+      modifiers: ['mode', 'theme'],
+    });
+
+    expect(new Set(Object.keys(tokens))).toEqual(
+      new Set(['dark-blue', 'light-blue', 'secondary-color']),
+    );
+  });
+
+  /////////////////////////////////
+  ///// symmetricDifference() /////
+  /////////////////////////////////
+  it('returns all tokens with unique values across all modifiers permutations', async () => {
+    const resolver = await loadResolver();
+    const tokens = resolver.symmetricDifference();
+
+    expect(new Set(Object.keys(tokens))).toEqual(
+      new Set(['main-color', 'blue', 'orange', 'light-grey']),
+    );
+  });
+
+  it('returns only non alias tokens with unique values across all modifiers permutations', async () => {
+    const resolver = await loadResolver();
+    const tokens = resolver.symmetricDifference({
+      filter: (token) => !token.aliasOf?.length,
+    });
+
+    expect(new Set(Object.keys(tokens))).toEqual(new Set(['light-grey']));
+  });
+
+  it('returns only alias tokens with unique values across all modifiers permutations', async () => {
+    const resolver = await loadResolver();
+    const tokens = resolver.symmetricDifference({
+      filter: (token) => !!token.aliasOf?.length,
+    });
+
+    expect(new Set(Object.keys(tokens))).toEqual(new Set(['main-color', 'blue', 'orange']));
+  });
+
+  it('returns only alias tokens with unique values across all permutations in the "theme" modifier subset', async () => {
+    const resolver = await loadResolver();
+    const tokens = resolver.symmetricDifference({
+      filter: (token) => !!token.aliasOf?.length,
+      modifiers: ['theme'],
+    });
+
+    expect(new Set(Object.keys(tokens))).toEqual(new Set(['main-color']));
+  });
+
+  it('returns only alias tokens with unique values across all permutations in the "theme" and "mode" modifiers subset', async () => {
+    const resolver = await loadResolver();
+    const tokens = resolver.symmetricDifference({
+      filter: (token) => !!token.aliasOf?.length,
+      modifiers: ['theme', 'mode'],
+    });
+
+    expect(new Set(Object.keys(tokens))).toEqual(new Set(['main-color', 'blue', 'orange']));
+  });
+});
+
+describe('permutation limit', () => {
+  it('allows listPermutations for small resolvers', async () => {
+    const cwd = new URL('./fixtures/resolver-simple/', import.meta.url);
+    const filename = new URL('./example.resolver.json', cwd);
+    const config = defineConfig({}, { cwd });
+    const { resolver } = await parse(
+      [
+        {
+          filename,
+          src: await fs.readFile(filename, 'utf8'),
+        },
+      ],
+      { config },
+    );
+    expect(resolver?.orthogonal).toBe(true);
+    expect(resolver.listPermutations).not.toBeUndefined();
+    expect(resolver.listPermutations!().length).toBe(2);
+  });
+
+  it('disables listPermutations for complex resolvers', async () => {
+    const cwd = new URL('./fixtures/resolver-simple/', import.meta.url);
+    const filename = new URL('./example.resolver.json', cwd);
+    const config = defineConfig({ permutationLimit: 1 }, { cwd });
+    const { resolver } = await parse(
+      [
+        {
+          filename,
+          src: await fs.readFile(filename, 'utf8'),
+        },
+      ],
+      { config },
+    );
+    expect(resolver?.orthogonal).toBe(true);
+    expect(resolver.listPermutations).toBeUndefined();
+  });
+});
+
+describe('orthogonality', () => {
+  it.each([
+    'orthogonal',
+    'non-orthogonal',
+    // 'non-orthogonal-extends' // TODO: fix this
+  ])('%s', async (dir) => {
+    const cwd = new URL(`fixtures/resolver-${dir}/`, import.meta.url);
+    const filename = new URL('./example.resolver.json', cwd);
+    const config = defineConfig({}, { cwd });
+    const { resolver } = await parse([{ filename, src: await fs.readFile(filename, 'utf8') }], {
+      config,
+    });
+    expect(resolver.orthogonal).toBe(!dir.includes('non-'));
   });
 });
 
@@ -464,7 +844,10 @@ describe('calculatePermutations', () => {
   });
 
   it('one modifier', () => {
-    expect(calculatePermutations([['theme', ['light', 'dark']]])).toEqual([{ theme: 'light' }, { theme: 'dark' }]);
+    expect(calculatePermutations([['theme', ['light', 'dark']]])).toEqual([
+      { theme: 'light' },
+      { theme: 'dark' },
+    ]);
   });
 
   it('three modifiers', () => {

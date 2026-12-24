@@ -96,34 +96,34 @@ Below is an example of v1.0 listing content:
         "name": "theme",
         "values": ["light", "dark"],
         "default": "light",
-        "description": "Color theme matching user device preferences"
-      }
+        "description": "Color theme matching user device preferences",
+      },
     ],
     "platforms": {
       "figma": {
-        "description": "Figma variables curated by the design system team"
+        "description": "Figma variables curated by the design system team",
       },
       "css": {
-        "description": "Tokens built as CSS variables for the developers"
-      }
+        "description": "Tokens built as CSS variables for the developers",
+      },
     },
     "groups": {
       "color": { "description": "All color tokens" },
-      "color.brand": { "description": "Brand-defined palette" }
+      "color.brand": { "description": "Brand-defined palette" },
     },
-    "sourceOfTruth": "figma"
+    "sourceOfTruth": "figma",
   },
   "data": [
     {
       "$name": "color.brand.500",
       "$type": "color",
       "$description": "Brand primary",
-      "$value": { "colorSpace": "srgb", "components": [0.66, 0.20, 0.20], "alpha": 1 },
+      "$value": { "colorSpace": "srgb", "components": [0.66, 0.2, 0.2], "alpha": 1 },
       "$extensions": {
         "listing": {
           "platforms": {
             "figma": { "name": "color/brand/500" },
-            "css": { "name": "--color-brand-500", "value": "#aabbcc" }
+            "css": { "name": "--color-brand-500", "value": "#aabbcc" },
           },
           "previewValue": "#a83232",
           "aliasChain": ["color.semantic.fg", "color.brand.500"],
@@ -132,13 +132,13 @@ Below is an example of v1.0 listing content:
             "via": "#/sets/brand",
             "loc": {
               "start": { "line": 21, "column": 14, "offset": 556 },
-              "end": { "line": 28, "column": 8, "offset": 770 }
-            }
-          }
-        }
-      }
-    }
-  ]
+              "end": { "line": 28, "column": 8, "offset": 770 },
+            },
+          },
+        },
+      },
+    },
+  ],
 }
 ```
 
@@ -177,17 +177,17 @@ export default defineConfig({
   plugins: [
     listing({
       platforms: {
-        css: 'css',
+        css: "css",
         sass: {
-          description: 'Design tokens as SASS variables (modes are not supported)',
-          name: 'sass',
-          filter: ({ mode }) => mode === '.',
+          description: "Design tokens as SASS variables (modes are not supported)",
+          name: "sass",
+          filter: ({ mode }) => mode === ".",
         },
         figma: {
-          description: 'Figma Variables curated by the design system team',
-          name: ({ token }) => token.id.replace(/\./g, '/'),
+          description: "Figma Variables curated by the design system team",
+          name: ({ token }) => token.id.replace(/\./g, "/"),
           deprecated: ({ token }) =>
-            token.id.startsWith('legacy.') ? 'use the modern token instead' : undefined,
+            token.id.startsWith("legacy.") ? "use the modern token instead" : undefined,
         },
       },
     }),
@@ -208,14 +208,18 @@ export default defineConfig({
   plugins: [
     listing({
       platforms: {
-        css: { /* ... */ },
-        figma: { /* ... */ },
+        css: {
+          /* ... */
+        },
+        figma: {
+          /* ... */
+        },
       },
       sourceOfTruth: {
         // goes in the listing metadata
-        default: 'figma',
+        default: "figma",
         // added only to relevant tokens
-        custom: ({ token }) => token.id.startsWith('dev') ? 'css' : undefined,
+        custom: ({ token }) => (token.id.startsWith("dev") ? "css" : undefined),
       },
     }),
   ],
@@ -250,10 +254,10 @@ export default defineConfig({
     listing({
       modes: [
         {
-          name: 'theme',
-          values: ['light', 'dark'],
-          default: 'light',
-          description: 'Color theme matching user device preferences',
+          name: "theme",
+          values: ["light", "dark"],
+          default: "light",
+          description: "Color theme matching user device preferences",
         },
       ],
     }),
@@ -280,19 +284,19 @@ export default defineConfig({
   plugins: [
     listing({
       subtype: ({ token }) => {
-        if (token.$type === 'color') {
-          if (token.id.includes('background')) return 'bgColor';
-          if (token.id.includes('border')) return 'borderColor';
-          if (token.id.includes('icon') || token.id.includes('text')) return 'fgColor';
+        if (token.$type === "color") {
+          if (token.id.includes("background")) return "bgColor";
+          if (token.id.includes("border")) return "borderColor";
+          if (token.id.includes("icon") || token.id.includes("text")) return "fgColor";
         }
 
-        if (token.$type === 'dimension') {
-          if (token.id.includes('width') || token.id.includes('height')) return 'size';
-          if (token.id.includes('space') || token.id.includes('depth')) return 'gap';
-          if (token.id.includes('padding')) return 'padding';
-          if (token.id.includes('margin')) return 'margin';
-          if (token.id.includes('stroke')) return 'borderWidth';
-          if (token.id.includes('radius')) return 'borderRadius';
+        if (token.$type === "dimension") {
+          if (token.id.includes("width") || token.id.includes("height")) return "size";
+          if (token.id.includes("space") || token.id.includes("depth")) return "gap";
+          if (token.id.includes("padding")) return "padding";
+          if (token.id.includes("margin")) return "margin";
+          if (token.id.includes("stroke")) return "borderWidth";
+          if (token.id.includes("radius")) return "borderRadius";
         }
       },
     }),
@@ -315,8 +319,12 @@ export default defineConfig({
   plugins: [
     listing({
       previewValue: ({ token }) => {
-        if (token.$type === 'color') {
-          const color = new Color({ space: token.$value.colorSpace, coords: token.$value.components, alpha: token.$value.alpha });
+        if (token.$type === "color") {
+          const color = new Color({
+            space: token.$value.colorSpace,
+            coords: token.$value.components,
+            alpha: token.$value.alpha,
+          });
           return color.to("srgb").toString();
         }
       },
@@ -345,54 +353,54 @@ export default defineConfig({
   plugins: [
     listing({
       // Name of the output file
-      filename: 'tokens.listing.json',
+      filename: "tokens.listing.json",
       // Modes included in this build
       modes: [
         {
-          name: 'color-scheme',
-          description: 'Color theme matching user device preferences',
-          values: ['light', 'dark'],
-          default: 'light',
+          name: "color-scheme",
+          description: "Color theme matching user device preferences",
+          values: ["light", "dark"],
+          default: "light",
         },
       ],
       // Platforms covered by the Terrazzo build and other platforms where the token exists
       platforms: {
         figma: {
-          description: 'Figma Variables curated by the design system team',
+          description: "Figma Variables curated by the design system team",
           // Custom function that computes the names of tokens on that platform
-          name: ({ token }) => token.id.replace(/\./g, '/'),
+          name: ({ token }) => token.id.replace(/\./g, "/"),
           // Optional custom filter function to filter out specific tokens
-          filter: ({ token }) => !token.id.startsWith('devOnly'),
+          filter: ({ token }) => !token.id.startsWith("devOnly"),
         },
         sass: {
-          description: 'Design tokens as SASS variables (modes are not supported)',
+          description: "Design tokens as SASS variables (modes are not supported)",
           // A plugin format name can be passed to reuse the naming logic of the plugin
-          name: 'sass',
+          name: "sass",
           // Token filtering can be based on modes, or on reasoning about the whole token set
-          filter: ({ mode }) => mode === '.',
+          filter: ({ mode }) => mode === ".",
         },
         // A plugin format name can be passed to the whole platform as a shorthand
-        css: 'css',
+        css: "css",
       },
       // Platform where the design tokens are authored and maintained
       sourceOfTruth: {
-        default: 'figma',
-        custom: ({ token }) => token.id.startsWith('dev') ? 'css' : undefined,
+        default: "figma",
+        custom: ({ token }) => (token.id.startsWith("dev") ? "css" : undefined),
       },
       subtype: ({ token }) => {
-        if (token.$type === 'color') {
-          if (token.id.includes('background')) return 'bgColor';
-          if (token.id.includes('border')) return 'borderColor';
-          if (token.id.includes('icon') || token.id.includes('text')) return 'fgColor';
+        if (token.$type === "color") {
+          if (token.id.includes("background")) return "bgColor";
+          if (token.id.includes("border")) return "borderColor";
+          if (token.id.includes("icon") || token.id.includes("text")) return "fgColor";
         }
 
-        if (token.$type === 'dimension') {
-          if (token.id.includes('width') || token.id.includes('height')) return 'size';
-          if (token.id.includes('space') || token.id.includes('depth')) return 'gap';
-          if (token.id.includes('padding')) return 'padding';
-          if (token.id.includes('margin')) return 'margin';
-          if (token.id.includes('stroke')) return 'borderWidth';
-          if (token.id.includes('radius')) return 'borderRadius';
+        if (token.$type === "dimension") {
+          if (token.id.includes("width") || token.id.includes("height")) return "size";
+          if (token.id.includes("space") || token.id.includes("depth")) return "gap";
+          if (token.id.includes("padding")) return "padding";
+          if (token.id.includes("margin")) return "margin";
+          if (token.id.includes("stroke")) return "borderWidth";
+          if (token.id.includes("radius")) return "borderRadius";
         }
       },
     }),

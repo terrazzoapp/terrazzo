@@ -1,5 +1,114 @@
 # @terrazzo/token-tools
 
+## 2.11.0
+
+### Minor Changes
+
+- [#893](https://github.com/terrazzoapp/terrazzo/pull/893) [`433afa1`](https://github.com/terrazzoapp/terrazzo/commit/433afa1ab688e71300582dcca2702eaa26907b35) Thanks [@chuganzy](https://github.com/chuganzy)! - Apply custom `variableName` and `subValueVariableName` consistently across permutation declarations, HDR color gamut aliases, `@property` definitions, composite shorthand references, typography-to-typography aliases, and utility CSS.
+
+### Patch Changes
+
+- [#894](https://github.com/terrazzoapp/terrazzo/pull/894) [`2cb5b3b`](https://github.com/terrazzoapp/terrazzo/commit/2cb5b3b4ef981492529d4fc94b2d8ff435b7e777) Thanks [@gasparoff](https://github.com/gasparoff)! - Accept the DTCG `"none"` keyword in color components: `core/valid-color` no longer reports it as out of range, and CSS output keeps it as `none` instead of producing `NaN` values
+- Updated dependencies []:
+  - @terrazzo/token-types@2.11.0
+
+## 2.10.0
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @terrazzo/token-types@2.10.0
+
+## 2.9.0
+
+### Minor Changes
+
+- [#867](https://github.com/terrazzoapp/terrazzo/pull/867) [`6e91ba8`](https://github.com/terrazzoapp/terrazzo/commit/6e91ba829dc39281c2a3616f362352e05507db00) Thanks [@mrginglymus](https://github.com/mrginglymus)! - Update shadow token types and css processing to allow lists of aliases
+
+### Patch Changes
+
+- Updated dependencies [[`6e91ba8`](https://github.com/terrazzoapp/terrazzo/commit/6e91ba829dc39281c2a3616f362352e05507db00)]:
+  - @terrazzo/token-types@2.9.0
+
+## 2.8.0
+
+### Minor Changes
+
+- [#865](https://github.com/terrazzoapp/terrazzo/pull/865) [`571a33e`](https://github.com/terrazzoapp/terrazzo/commit/571a33e2ef4ecd7f41796615af8f0ac26bf579f2) Thanks [@mrginglymus](https://github.com/mrginglymus)! - CSS shadow values now strip trailing zero-valued dimensions
+
+### Patch Changes
+
+- [#821](https://github.com/terrazzoapp/terrazzo/pull/821) [`ea62814`](https://github.com/terrazzoapp/terrazzo/commit/ea62814ae670c2807a2bf97936dda712dff20062) Thanks [@unpunnyfuns](https://github.com/unpunnyfuns)! - Fix dimension values that aren't `{ value, unit }` objects emitting `undefinedundefined`
+- Updated dependencies []:
+  - @terrazzo/token-types@2.8.0
+
+## 2.7.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @terrazzo/token-types@2.7.1
+
+## 2.7.0
+
+### Patch Changes
+
+- [#816](https://github.com/terrazzoapp/terrazzo/pull/816) [`27df11f`](https://github.com/terrazzoapp/terrazzo/commit/27df11f184b74d0a4ab98ebc600d3b7db5826670) Thanks [@drwpow](https://github.com/drwpow)! - Add isValidDTCGType util
+
+- [#815](https://github.com/terrazzoapp/terrazzo/pull/815) [`b1b78c6`](https://github.com/terrazzoapp/terrazzo/commit/b1b78c6d64890f01e64492633c643f5fb3496d69) Thanks [@drwpow](https://github.com/drwpow)! - Update colorjs.io to v0.7
+- Updated dependencies []:
+  - @terrazzo/token-types@2.7.0
+
+## 2.6.0
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @terrazzo/token-types@2.6.0
+
+## 2.5.0
+
+### Patch Changes
+
+- [#791](https://github.com/terrazzoapp/terrazzo/pull/791) [`2a7bb89`](https://github.com/terrazzoapp/terrazzo/commit/2a7bb898033ffbf5d4d1c5a120aa60a78dfca7ed) Thanks [@mrginglymus](https://github.com/mrginglymus)! - Upgrade to tsgo/TypeScript 7
+
+## 2.4.0
+
+### Minor Changes
+
+- [#778](https://github.com/terrazzoapp/terrazzo/pull/778) [`bdca3be`](https://github.com/terrazzoapp/terrazzo/commit/bdca3be143f7d7a1f06e4ca50e652c85f1d12a24) Thanks [@drwpow](https://github.com/drwpow)! - Feat: add orthogonality detection in resolver API (minus $extends)
+
+### Patch Changes
+
+- [#767](https://github.com/terrazzoapp/terrazzo/pull/767) [`84b1dba`](https://github.com/terrazzoapp/terrazzo/commit/84b1dbacc0fe1aa3331d90e61d308eb91f96f8d5) Thanks [@heddendorp](https://github.com/heddendorp)! - Add a dependency-free `@terrazzo/token-types` package and use it for generated JS plugin declarations so published token packages do not require consumers to install `@terrazzo/parser`.
+
+- Updated dependencies [[`bdca3be`](https://github.com/terrazzoapp/terrazzo/commit/bdca3be143f7d7a1f06e4ca50e652c85f1d12a24), [`84b1dba`](https://github.com/terrazzoapp/terrazzo/commit/84b1dbacc0fe1aa3331d90e61d308eb91f96f8d5)]:
+  - @terrazzo/token-types@2.4.0
+
+## 2.3.0
+
+### Minor Changes
+
+- [#769](https://github.com/terrazzoapp/terrazzo/pull/769) [`96972d4`](https://github.com/terrazzoapp/terrazzo/commit/96972d4d4aee14a7ca290864c275a48e8f9139ba) Thanks [@drwpow](https://github.com/drwpow)! - [plugin-css]: Minor breaking change: inherit `alphabetize` from options
+
+### Patch Changes
+
+- [#764](https://github.com/terrazzoapp/terrazzo/pull/764) [`77fc2e9`](https://github.com/terrazzoapp/terrazzo/commit/77fc2e97b3b15c9b4dcb9a66d796438c9fc482a7) Thanks [@unpunnyfuns](https://github.com/unpunnyfuns)! - Fix CSS transformation of a typography token that aliases another typography token. The alias now resolves to a complete sub-token instead of a mode-less `{ id }` stub, so consumers that recursively transform it (e.g. plugin-token-listing's preview values) get a real value instead of crashing.
+
+- [#772](https://github.com/terrazzoapp/terrazzo/pull/772) [`a9a6bdc`](https://github.com/terrazzoapp/terrazzo/commit/a9a6bdc6f42977d13069ce1d87f3ac26a513099f) Thanks [@marko1olo](https://github.com/marko1olo)! - Preserve units on zero-valued dimension tokens instead of serializing them as bare `0`.
+
+  This keeps generated design-token values such as `0px` and `0rem` type-compatible when consumers compose them in CSS math functions like `calc()`.
+
+## 2.2.0
+
+### Minor Changes
+
+- [#738](https://github.com/terrazzoapp/terrazzo/pull/738) [`5f2700e`](https://github.com/terrazzoapp/terrazzo/commit/5f2700e0bbe76cb19674feef8a3868653f273b11) Thanks [@james-nash](https://github.com/james-nash)! - Added `omitTypographyShorthand` option to `generateShorthand()` function.
+
+### Patch Changes
+
+- [#756](https://github.com/terrazzoapp/terrazzo/pull/756) [`108aad0`](https://github.com/terrazzoapp/terrazzo/commit/108aad068486ced7c6791683d30ce393cc4426ae) Thanks [@unpunnyfuns](https://github.com/unpunnyfuns)! - Round CSS gradient stop positions to 1/1000, dropping IEEE-754 artefacts like `55.00000000000001%`.
+
 ## 2.1.0
 
 ### Patch Changes

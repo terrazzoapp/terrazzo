@@ -10,13 +10,13 @@ import tailwind from '../src/index.js';
 const cmd = '../../../../cli/bin/cli.js';
 
 describe('CLI', () => {
-  const fixtures = ['legacy-modes', 'resolver', 'variable-name'];
+  const fixtures = ['descriptions', 'legacy-modes', 'resolver', 'typography', 'variable-name'];
 
   test.each(fixtures)('%s', async (dir) => {
     const cwd = new URL(`./fixtures/${dir}/`, import.meta.url);
     await execaNode({ cwd })`${cmd} build`;
 
-    const actual = fs.readFileSync(new URL('./actual.css', cwd), 'utf8').replace(/\r\n/g, '\n');
+    const actual = fs.readFileSync(new URL('./actual.css', cwd), 'utf8').replaceAll('\r\n', '\n');
     const want = fileURLToPath(new URL('./want.css', cwd));
     await expect(actual).toMatchFileSnapshot(want);
   });
@@ -37,18 +37,24 @@ describe('CLI', () => {
     // parallelized (it just may show an error on the next run after the goldens
     // have been updated).
     await execa({ cwd })`pnpm exec tailwindcss -i ${want} -o ${fileURLToPath(tailwindActual)}`;
-    await expect(fs.readFileSync(tailwindActual, 'utf8')).toMatchFileSnapshot(fileURLToPath(tailwindWant));
+    await expect(
+      fs
+        .readFileSync(tailwindActual, 'utf8')
+        .replace(/tailwindcss v4\.\d+\.\d+/, 'tailwindcss v4.x.x'),
+    ).toMatchFileSnapshot(fileURLToPath(tailwindWant));
   });
 
   describe('errors', () => {
-    test('plugin-css missing', async () => {
+    test('plugin-css missing', () => {
       const cwd = new URL('./fixtures/legacy-modes/', import.meta.url);
-      expect(() => defineConfig({ plugins: [tailwind({ template: '', theme: {} })] }, { cwd })).toThrowError(
+      expect(() =>
+        defineConfig({ plugins: [tailwind({ template: '', theme: {} })] }, { cwd }),
+      ).toThrowError(
         '@terrazzo/plugin-css missing! Please install and add to the plugins array to use the Tailwind plugin.',
       );
     });
 
-    test('bad template', async () => {
+    test('bad template', () => {
       const cwd = new URL('./fixtures/legacy-modes/', import.meta.url);
       try {
         const config = defineConfig(
@@ -56,8 +62,8 @@ describe('CLI', () => {
           { cwd },
         );
         expect(config).toThrowError();
-      } catch (err) {
-        expect(stripAnsi((err as Error).message)).toBe(
+      } catch (error) {
+        expect(stripAnsi((error as Error).message)).toBe(
           'plugin:@terrazzo/plugin-tailwind: Could not locate template "bad". Does the file exist?',
         );
       }

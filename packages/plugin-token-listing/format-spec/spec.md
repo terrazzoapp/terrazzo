@@ -16,8 +16,12 @@ A Token Listing document is a JSON object with two top-level keys:
 
 ```jsonc
 {
-  "meta": { /* see §1 */ },
-  "data": [ /* see §2 */ ]
+  "meta": {
+    /* see §1 */
+  },
+  "data": [
+    /* see §2 */
+  ],
 }
 ```
 
@@ -46,12 +50,12 @@ Both `meta` and `data` MUST be present. `data` MAY be an empty array. Producers 
 
 Each `ModeOption` object has:
 
-| Field         | Type     | Required | Semantics                                                                       |
-|---------------|----------|----------|---------------------------------------------------------------------------------|
-| `name`        | string   | yes      | The mode's identifier. Matches the per-token `mode` field.                      |
-| `values`      | string[] | yes      | Possible values for the mode.                                                   |
-| `description` | string   | no       | Human-readable description.                                                     |
-| `default`     | string   | no       | Default value. MUST be in `values` when present.                                |
+| Field         | Type     | Required | Semantics                                                  |
+| ------------- | -------- | -------- | ---------------------------------------------------------- |
+| `name`        | string   | yes      | The mode's identifier. Matches the per-token `mode` field. |
+| `values`      | string[] | yes      | Possible values for the mode.                              |
+| `description` | string   | no       | Human-readable description.                                |
+| `default`     | string   | no       | Default value. MUST be in `values` when present.           |
 
 ### `meta.platforms`
 
@@ -69,10 +73,10 @@ Each entry has the shape `{ description?: string }`. Producers MAY add additiona
 
 Each entry has:
 
-| Field         | Type                | Required | Semantics                                                                |
-|---------------|---------------------|----------|--------------------------------------------------------------------------|
-| `description` | string              | no       | Group-level description, may be cascaded from a parent group.             |
-| `deprecated`  | string \| boolean   | no       | Group-level deprecation marker. `false` SHOULD NOT be emitted.            |
+| Field         | Type              | Required | Semantics                                                      |
+| ------------- | ----------------- | -------- | -------------------------------------------------------------- |
+| `description` | string            | no       | Group-level description, may be cascaded from a parent group.  |
+| `deprecated`  | string \| boolean | no       | Group-level deprecation marker. `false` SHOULD NOT be emitted. |
 
 Only groups carrying at least one of these fields are emitted.
 
@@ -90,14 +94,14 @@ Only groups carrying at least one of these fields are emitted.
 
 These pass through from the source DTCG token. They preserve DTCG semantics.
 
-| Field          | Type                                | Required | Semantics                                                              |
-|----------------|-------------------------------------|----------|------------------------------------------------------------------------|
-| `$name`        | string                              | yes      | The token's ID (DTCG dot-separated path).                              |
-| `$type`        | string                              | yes      | DTCG type.                                                             |
-| `$description` | string                              | no       | DTCG description.                                                      |
-| `$value`       | varies (DTCG type-dependent)        | yes      | Token value for the entry's mode.                                      |
-| `$deprecated`  | string \| boolean                   | no       | DTCG deprecation marker.                                               |
-| `$extensions`  | object                              | yes      | MUST include the `listing` key (§3); MAY include other vendor keys.    |
+| Field          | Type                         | Required | Semantics                                                           |
+| -------------- | ---------------------------- | -------- | ------------------------------------------------------------------- |
+| `$name`        | string                       | yes      | The token's ID (DTCG dot-separated path).                           |
+| `$type`        | string                       | yes      | DTCG type.                                                          |
+| `$description` | string                       | no       | DTCG description.                                                   |
+| `$value`       | varies (DTCG type-dependent) | yes      | Token value for the entry's mode.                                   |
+| `$deprecated`  | string \| boolean            | no       | DTCG deprecation marker.                                            |
+| `$extensions`  | object                       | yes      | MUST include the `listing` key (§3); MAY include other vendor keys. |
 
 ### `$extensions.listing`
 
@@ -114,7 +118,7 @@ All Token Listing-specific fields live under this key. The key is the bare strin
 Each entry has:
 
 | Field        | Type              | Required | Semantics                                                                    |
-|--------------|-------------------|----------|------------------------------------------------------------------------------|
+| ------------ | ----------------- | -------- | ---------------------------------------------------------------------------- |
 | `name`       | string            | yes      | Token identifier on this platform (CSS variable, Figma path, etc.).          |
 | `value`      | string            | no       | Built/serialised value on this platform.                                     |
 | `deprecated` | string \| boolean | no       | Per-platform deprecation marker. May diverge from token-level `$deprecated`. |
@@ -173,11 +177,11 @@ Producers MUST emit a string. Numeric internal values SHOULD be coerced to strin
 - **Required:** no.
 - **Semantics:** describes the token's origin in source documents.
 
-| Field   | Type   | Required | Semantics                                                                                   |
-|---------|--------|----------|---------------------------------------------------------------------------------------------|
-| `$ref`  | string | yes      | RFC 6901 JSON Pointer, [Resolver Spec 1.0](https://www.designtokens.org/tr/2025.10/resolver/) syntax. Path component is relative to the resolver document if a resolver was used; else relative to the build's working directory. |
-| `via`   | string | no       | Same-document JSON Pointer into the resolver, identifying the resolver entry that brought this token in (e.g. `#/sets/color`, `#/modifiers/theme/contexts/dark`). Producers MUST omit when no resolver was provided.            |
-| `loc`   | object | no       | Byte/line/column range of the token's authoring location. Producers MAY emit; consumers MAY ignore.                                                                                                                              |
+| Field  | Type   | Required | Semantics                                                                                                                                                                                                                         |
+| ------ | ------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `$ref` | string | yes      | RFC 6901 JSON Pointer, [Resolver Spec 1.0](https://www.designtokens.org/tr/2025.10/resolver/) syntax. Path component is relative to the resolver document if a resolver was used; else relative to the build's working directory. |
+| `via`  | string | no       | Same-document JSON Pointer into the resolver, identifying the resolver entry that brought this token in (e.g. `#/sets/color`, `#/modifiers/theme/contexts/dark`). Producers MUST omit when no resolver was provided.              |
+| `loc`  | object | no       | Byte/line/column range of the token's authoring location. Producers MAY emit; consumers MAY ignore.                                                                                                                               |
 
 When `loc` is present, it has the shape:
 

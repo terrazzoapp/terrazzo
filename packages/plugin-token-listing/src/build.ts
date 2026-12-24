@@ -1,9 +1,16 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Logger, Plugin, Resolver, TokenNormalized, TokenTransformed, TransformParams } from '@terrazzo/parser';
+import type {
+  Logger,
+  Plugin,
+  Resolver,
+  TokenNormalized,
+  TokenTransformed,
+  TransformParams,
+} from '@terrazzo/parser';
 import {
-  FORMAT_ID,
   type BuildListingExtensionOptions,
+  FORMAT_ID,
   type ListedTokenPlatform,
   type ModeOption,
   type PlatformOption,
@@ -11,10 +18,12 @@ import {
   type TokenListingExtension,
   type TokenListingPluginOptions,
 } from './lib.js';
-import { computePreviewValue } from './utils/previewValue.js';
 import { error } from './utils/logger.js';
+import { computePreviewValue } from './utils/preview-value.js';
 
 export * from './lib.js';
+
+/* oxlint-disable require-await */
 
 function lookupTransformed({
   getTransforms,
@@ -31,7 +40,11 @@ function lookupTransformed({
   if (direct[0]) {
     return direct[0];
   }
-  const fallback = getTransforms({ format: plugin.replace('@terrazzo/plugin-', ''), id: tokenID, mode });
+  const fallback = getTransforms({
+    format: plugin.replace('@terrazzo/plugin-', ''),
+    id: tokenID,
+    mode,
+  });
   return fallback[0];
 }
 
@@ -247,7 +260,10 @@ function getPlatformDescription(platform: PlatformOption): { description?: strin
   return { description: platform.description };
 }
 
-function mapValues<T, U>(obj: Record<string, T>, fn: (value: T, key: string) => U): Record<string, U> {
+function mapValues<T, U>(
+  obj: Record<string, T>,
+  fn: (value: T, key: string) => U,
+): Record<string, U> {
   const out: Record<string, U> = {};
   for (const [key, value] of Object.entries(obj)) {
     out[key] = fn(value as T, key);
@@ -268,10 +284,10 @@ function deriveVia({
   tokenID: string;
   mode: string;
 }): string | undefined {
-  const path = tokenID.split('.');
-  const containsToken = (group: unknown): boolean => {
+  const segments = tokenID.split('.');
+  function containsToken(group: unknown): boolean {
     let node: unknown = group;
-    for (const segment of path) {
+    for (const segment of segments) {
       if (!node || typeof node !== 'object') {
         return false;
       }
@@ -281,7 +297,7 @@ function deriveVia({
       return false;
     }
     return '$value' in (node as Record<string, unknown>);
-  };
+  }
 
   // Walk resolutionOrder backwards so the latest source wins.
   const items = resolver.source.resolutionOrder ?? [];
@@ -315,7 +331,7 @@ function deriveVia({
 }
 
 function encodePointerSegment(segment: string): string {
-  return segment.replace(/~/g, '~0').replace(/\//g, '~1');
+  return segment.replaceAll('~', '~0').replaceAll('/', '~1');
 }
 
 /** Convert a TokenNormalized's source filename to a path relative to the anchor (resolver dir or cwd). */
@@ -360,7 +376,7 @@ function buildGroupsMeta(
 /**
  * When a resolver is present, errors out to encourage users to adopt a single source of truth
  * for modifiers.
- * 
+ *
  * When no resolver is present, allows teams to define modes for consumption by token listing,
  * matching the resolver syntax. Returns the merged modes array, or undefined.
  */
@@ -386,7 +402,7 @@ function resolveModes({
 function computeMeta(
   options: TokenListingPluginOptions,
   resolvedModes: ModeOption[] | undefined,
-   tokens: Record<string, TokenNormalized>,
+  tokens: Record<string, TokenNormalized>,
 ): TokenListing['meta'] {
   const meta: TokenListing['meta'] = {
     version: 1,
@@ -403,48 +419,45 @@ function computeMeta(
     meta.groups = groups;
   }
   const sourceOfTruthMeta =
-    typeof options.sourceOfTruth === 'string' ? options.sourceOfTruth : options.sourceOfTruth?.default;
+    typeof options.sourceOfTruth === 'string'
+      ? options.sourceOfTruth
+      : options.sourceOfTruth?.default;
   if (sourceOfTruthMeta) {
     meta.sourceOfTruth = sourceOfTruthMeta;
-
   }
-  
+
   return meta;
 }
 
-function computeData(
-  buildListingExtension: (options: BuildListingExtensionOptions) => TokenListingExtension,
-  getTransforms: (params: TransformParams) => TokenTransformed[],
-  logger: Logger,
-  resolver: Resolver | undefined,
-  resolverRootDir: string,
-  tokens: Record<string, TokenNormalized>,
-): TokenListing['data'] {
-  return Object.values(tokens).flatMap((token) =>
-    Object.entries(token.mode).map(([mode, tokenInMode]) => ({
-      $name: token.id,
-      $type: token.$type,
-      ...(token.$description ? { $description: token.$description } : {}),
-      $value: tokenInMode ? tokenInMode.$value : token.$value,
-      ...(token.$deprecated !== undefined ? { $deprecated: token.$deprecated } : {}),
-      $extensions: {
-        [FORMAT_ID]: buildListingExtension({
-          getTransforms,
-          logger,
-          mode,
-          resolver,
-          resolverRootDir,
-          token,
-          tokensSet: tokens,
-        }),
-      },
-    })),
-  );
+function computeData({
+  buildListingExtension,
+  tokensSet,
+  ...context
+}: Omit<BuildListingExtensionOptions, 'mode' | 'token'> & {
+  buildListingExtension: (options: BuildListingExtensionOptions) => TokenListingExtension;
+}): TokenListing['data'] {
+  const data: TokenListing['data'] = [];
+  for (const token of Object.values(tokensSet)) {
+    for (const [mode, tokenInMode] of Object.entries(token.mode)) {
+      data.push({
+        $name: token.id,
+        $type: token.$type,
+        ...(token.$description ? { $description: token.$description } : {}),
+        $value: tokenInMode ? tokenInMode.$value : token.$value,
+        ...(token.$deprecated === undefined ? {} : { $deprecated: token.$deprecated }),
+        $extensions: {
+          [FORMAT_ID]: buildListingExtension({ ...context, mode, token, tokensSet }),
+        },
+      });
+    }
+  }
+  return data;
 }
 
 export default function BuildTokenListing(options: TokenListingPluginOptions): Plugin['build'] {
   const { platforms = {} } = options;
 
+  // oxlint-disable-next-line func-style
   const buildListingExtension = ({
     getTransforms,
     logger,
@@ -456,7 +469,15 @@ export default function BuildTokenListing(options: TokenListingPluginOptions): P
   }: BuildListingExtensionOptions): TokenListingExtension => {
     const computedPlatforms: Record<string, ListedTokenPlatform> = {};
     for (const [pid, platform] of Object.entries(platforms)) {
-      const entry = buildPlatformEntry({ getTransforms, logger, mode, pid, platform, token, tokensSet });
+      const entry = buildPlatformEntry({
+        getTransforms,
+        logger,
+        mode,
+        pid,
+        platform,
+        token,
+        tokensSet,
+      });
       if (entry) {
         computedPlatforms[pid] = entry;
       }
@@ -514,7 +535,7 @@ export default function BuildTokenListing(options: TokenListingPluginOptions): P
       // token.jsonID already starts with '#/'.
       const $ref = filePath ? `${filePath}${token.jsonID}` : token.jsonID;
       const sourceField: TokenListingExtension['source'] = { $ref };
-      if (!(resolver)) {
+      if (!resolver) {
         const via = deriveVia({ resolver: resolver!, tokenID: token.id, mode });
         if (via) {
           sourceField.via = via;
@@ -533,9 +554,13 @@ export default function BuildTokenListing(options: TokenListingPluginOptions): P
     return output;
   };
 
-
-
-  return async function build({ context: { logger }, getTransforms, outputFile, resolver, tokens }) {
+  return async function build({
+    context: { logger },
+    getTransforms,
+    outputFile,
+    resolver,
+    tokens,
+  }) {
     // Compute anchor: resolver dir if real resolver, cwd otherwise.
     let resolverRootDir = process.cwd();
     if (resolver) {
@@ -553,10 +578,17 @@ export default function BuildTokenListing(options: TokenListingPluginOptions): P
 
     const content: TokenListing = {
       meta: computeMeta(options, resolvedModes, tokens),
-      data: computeData(buildListingExtension, getTransforms, logger, resolver, resolverRootDir, tokens),
+      data: computeData({
+        buildListingExtension,
+        getTransforms,
+        logger,
+        resolver,
+        resolverRootDir,
+        tokensSet: tokens,
+      }),
     };
 
-    // biome-ignore lint/suspicious/noExplicitAny: accounting for typos.
+    // Accounting for typos.
     const filename = options.filename ?? (options as any)?.fileName ?? 'tokens.listing.json';
     outputFile(filename, JSON.stringify(content, null, 2));
   };

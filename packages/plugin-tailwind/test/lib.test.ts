@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { parseTzAtRule, parseTzAtRules } from '../src/lib.js';
+import {
+  formatCompositeDeclarations,
+  formatDescriptionComment,
+  parseTzAtRule,
+  parseTzAtRules,
+} from '../src/lib.js';
 
 describe('parseTzAtRules', () => {
   it('simple', () => {
@@ -54,6 +59,64 @@ describe('parseTzAtRules', () => {
   });
 });
 
+describe('formatDescriptionComment', () => {
+  it('single line', () => {
+    expect(formatDescriptionComment('Primary brand color')).toBe('/* Primary brand color */');
+  });
+  it('multiple lines', () => {
+    expect(formatDescriptionComment('Line one\nLine two', '  ')).toBe(
+      `/*\n   * Line one\n   * Line two\n   */`,
+    );
+  });
+  it('normalizes CRLF and blank lines', () => {
+    expect(formatDescriptionComment('Line one\r\n\r\nLine two')).toBe(
+      `/*\n * Line one\n * Line two\n */`,
+    );
+  });
+  it('escapes comment terminators', () => {
+    expect(formatDescriptionComment('Danger only /* not warnings */')).toBe(
+      String.raw`/* Danger only /* not warnings *\/ */`,
+    );
+  });
+  it('empty description', () => {
+    expect(formatDescriptionComment('   ')).toBe('');
+  });
+});
+
+describe('formatCompositeDeclarations', () => {
+  it('typography', () => {
+    expect(
+      formatCompositeDeclarations(
+        '--text-tiny',
+        {
+          'font-family': '"Inter", sans-serif',
+          'font-size': '0.625rem',
+          'line-height': '1.5rem',
+          'letter-spacing': '0.125rem',
+          'font-weight': '500',
+        },
+        'typography',
+      ),
+    ).toEqual([
+      '--text-tiny: 0.625rem;',
+      '--text-tiny--font-family: "Inter", sans-serif;',
+      '--text-tiny--line-height: 1.5rem;',
+      '--text-tiny--letter-spacing: 0.125rem;',
+      '--text-tiny--font-weight: 500;',
+    ]);
+  });
+  it('typography missing font-size', () => {
+    expect(
+      formatCompositeDeclarations('--text-tiny', { 'line-height': '1.5rem' }, 'typography'),
+    ).toEqual(['--text-tiny--line-height: 1.5rem;']);
+  });
+  it('unknown type has no base declaration', () => {
+    expect(formatCompositeDeclarations('--foo-bar', { baz: '1rem' }, 'string')).toEqual([
+      '--foo-bar--baz: 1rem;',
+    ]);
+  });
+});
+
 describe('parseTzAtRule', () => {
   it('empty', () => {
     expect(
@@ -80,10 +143,18 @@ describe('parseTzAtRule', () => {
     ).toEqual({ start: 75, end: 81, input: {} });
   });
   it('single modifier', () => {
-    expect(parseTzAtRule('@tz(theme: "dark")')).toEqual({ start: 0, end: 18, input: { theme: 'dark' } });
+    expect(parseTzAtRule('@tz(theme: "dark")')).toEqual({
+      start: 0,
+      end: 18,
+      input: { theme: 'dark' },
+    });
   });
   it('single modifier with line breaks', () => {
-    expect(parseTzAtRule('@tz\n\n(theme:\n\n"dark"\n\n)\n\n')).toEqual({ start: 0, end: 25, input: { theme: 'dark' } });
+    expect(parseTzAtRule('@tz\n\n(theme:\n\n"dark"\n\n)\n\n')).toEqual({
+      start: 0,
+      end: 25,
+      input: { theme: 'dark' },
+    });
   });
   it('multiple modifiers', () => {
     expect(parseTzAtRule('@tz(theme: "dark", motion: "reduced", text-size: "small")')).toEqual({
@@ -100,7 +171,9 @@ describe('parseTzAtRule', () => {
     expect(parseTzAtRule('.foo { color: blue }')).toBeUndefined();
   });
   it('comment inside', () => {
-    expect(parseTzAtRule('@tz(theme: "dark", /* motion: "reduced" */, /* ) */ text-size: "small")')).toEqual({
+    expect(
+      parseTzAtRule('@tz(theme: "dark", /* motion: "reduced" */, /* ) */ text-size: "small")'),
+    ).toEqual({
       start: 0,
       end: 71,
       input: {

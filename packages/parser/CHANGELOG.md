@@ -1,5 +1,131 @@
 # @terrazzo/parser
 
+## 2.11.0
+
+### Patch Changes
+
+- [#890](https://github.com/terrazzoapp/terrazzo/pull/890) [`1bc6833`](https://github.com/terrazzoapp/terrazzo/commit/1bc68336ab9dd9f77c11df027a3b9baa83cab35d) Thanks [@AngelRionCervi](https://github.com/AngelRionCervi)! - Fix an issue where the resolution of locally referenced sets in the resolver was handled the same way as groups of tokens.
+
+- [#884](https://github.com/terrazzoapp/terrazzo/pull/884) [`fd00dae`](https://github.com/terrazzoapp/terrazzo/commit/fd00dae63a8a56809c8d5c4d854954a4c75f3d0b) Thanks [@dominikschreiber](https://github.com/dominikschreiber)! - Reduces token.groupFromNode() complexity by determining parents from token path.
+
+- [#894](https://github.com/terrazzoapp/terrazzo/pull/894) [`2cb5b3b`](https://github.com/terrazzoapp/terrazzo/commit/2cb5b3b4ef981492529d4fc94b2d8ff435b7e777) Thanks [@gasparoff](https://github.com/gasparoff)! - Accept the DTCG `"none"` keyword in color components: `core/valid-color` no longer reports it as out of range, and CSS output keeps it as `none` instead of producing `NaN` values
+- Updated dependencies [[`433afa1`](https://github.com/terrazzoapp/terrazzo/commit/433afa1ab688e71300582dcca2702eaa26907b35), [`2cb5b3b`](https://github.com/terrazzoapp/terrazzo/commit/2cb5b3b4ef981492529d4fc94b2d8ff435b7e777)]:
+  - @terrazzo/token-tools@2.11.0
+  - @terrazzo/token-types@2.11.0
+
+## 2.10.0
+
+### Minor Changes
+
+- [#830](https://github.com/terrazzoapp/terrazzo/pull/830) [`0dc88b5`](https://github.com/terrazzoapp/terrazzo/commit/0dc88b54315bead2ec09eb10c1c9022112f42600) Thanks [@AngelRionCervi](https://github.com/AngelRionCervi)! - Add extra methods for token set operations
+
+### Patch Changes
+
+- [#863](https://github.com/terrazzoapp/terrazzo/pull/863) [`d6586f7`](https://github.com/terrazzoapp/terrazzo/commit/d6586f72ce6a903b5023fdc8a78a29181dad70d6) Thanks [@dominikschreiber](https://github.com/dominikschreiber)! - Uses new Intl.Collator.compare() instead of localeCompare() for a 50% build performance boost.
+- Updated dependencies []:
+  - @terrazzo/token-tools@2.10.0
+  - @terrazzo/token-types@2.10.0
+
+## 2.9.0
+
+### Minor Changes
+
+- [#867](https://github.com/terrazzoapp/terrazzo/pull/867) [`6e91ba8`](https://github.com/terrazzoapp/terrazzo/commit/6e91ba829dc39281c2a3616f362352e05507db00) Thanks [@mrginglymus](https://github.com/mrginglymus)! - Update shadow token types and css processing to allow lists of aliases
+
+### Patch Changes
+
+- Updated dependencies [[`6e91ba8`](https://github.com/terrazzoapp/terrazzo/commit/6e91ba829dc39281c2a3616f362352e05507db00)]:
+  - @terrazzo/token-tools@2.9.0
+  - @terrazzo/token-types@2.9.0
+
+## 2.8.0
+
+### Patch Changes
+
+- [#842](https://github.com/terrazzoapp/terrazzo/pull/842) [`585fb43`](https://github.com/terrazzoapp/terrazzo/commit/585fb432c4061026c8c584bc6618c5312046087f) Thanks [@tomasz](https://github.com/tomasz)! - Align `core/valid-font-weight` with DTCG 2025.10 by accepting numeric weights from 1 through 1000 inclusive.
+- Updated dependencies [[`571a33e`](https://github.com/terrazzoapp/terrazzo/commit/571a33e2ef4ecd7f41796615af8f0ac26bf579f2), [`ea62814`](https://github.com/terrazzoapp/terrazzo/commit/ea62814ae670c2807a2bf97936dda712dff20062)]:
+  - @terrazzo/token-tools@2.8.0
+  - @terrazzo/token-types@2.8.0
+
+## 2.7.1
+
+### Patch Changes
+
+- [#817](https://github.com/terrazzoapp/terrazzo/pull/817) [`6f0bcab`](https://github.com/terrazzoapp/terrazzo/commit/6f0bcab10cf060f8f15b1881de90a54f47d6f977) Thanks [@drwpow](https://github.com/drwpow)! - Fix bug merging raw token value into alias in resolver permutations
+- Updated dependencies []:
+  - @terrazzo/token-tools@2.7.1
+  - @terrazzo/token-types@2.7.1
+
+## 2.7.0
+
+### Patch Changes
+
+- [#816](https://github.com/terrazzoapp/terrazzo/pull/816) [`27df11f`](https://github.com/terrazzoapp/terrazzo/commit/27df11f184b74d0a4ab98ebc600d3b7db5826670) Thanks [@drwpow](https://github.com/drwpow)! - Ignore "invalid alias" errors for custom token $types.
+
+- [#812](https://github.com/terrazzoapp/terrazzo/pull/812) [`66ad1d1`](https://github.com/terrazzoapp/terrazzo/commit/66ad1d1722ab989bb5ba6a8fe2baa0678ff7d38d) Thanks [@HeversonSilva-gif](https://github.com/HeversonSilva-gif)! - Remove the unused `fast-deep-equal` dependency. Nothing in the package imported it, so it was installed by every consumer of `@terrazzo/parser` (and by extension `@terrazzo/cli`) without ever being loaded.
+
+- [#814](https://github.com/terrazzoapp/terrazzo/pull/814) [`2eb3974`](https://github.com/terrazzoapp/terrazzo/commit/2eb3974e2400995a955bb837691c6dabab9c9a83) Thanks [@drwpow](https://github.com/drwpow)! - Fix bug where $root aliases would sometimes fail if nested
+
+- [#815](https://github.com/terrazzoapp/terrazzo/pull/815) [`b1b78c6`](https://github.com/terrazzoapp/terrazzo/commit/b1b78c6d64890f01e64492633c643f5fb3496d69) Thanks [@drwpow](https://github.com/drwpow)! - Update colorjs.io to v0.7
+- Updated dependencies [[`27df11f`](https://github.com/terrazzoapp/terrazzo/commit/27df11f184b74d0a4ab98ebc600d3b7db5826670), [`b1b78c6`](https://github.com/terrazzoapp/terrazzo/commit/b1b78c6d64890f01e64492633c643f5fb3496d69)]:
+  - @terrazzo/token-tools@2.7.0
+  - @terrazzo/token-types@2.7.0
+
+## 2.6.0
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @terrazzo/token-tools@2.6.0
+  - @terrazzo/token-types@2.6.0
+
+## 2.5.0
+
+### Minor Changes
+
+- [#762](https://github.com/terrazzoapp/terrazzo/pull/762) [`a05196b`](https://github.com/terrazzoapp/terrazzo/commit/a05196bb373c03528ca6cd6eabd6805ff27b009c) Thanks [@mrginglymus](https://github.com/mrginglymus)! - Allow partial application of input, add `resolveAliases` option to `resolver.apply` API
+
+  Setting this option to `false` allows partial application of input to the resolver using the `sets` and
+  `modifiers` options in the same API.
+
+### Patch Changes
+
+- [#791](https://github.com/terrazzoapp/terrazzo/pull/791) [`2a7bb89`](https://github.com/terrazzoapp/terrazzo/commit/2a7bb898033ffbf5d4d1c5a120aa60a78dfca7ed) Thanks [@mrginglymus](https://github.com/mrginglymus)! - Upgrade to tsgo/TypeScript 7
+
+- Updated dependencies [[`f694aa2`](https://github.com/terrazzoapp/terrazzo/commit/f694aa25ff2636e4d0c21c141d51b1756c47e767)]:
+  - @terrazzo/token-types@2.4.1
+
+## 2.4.0
+
+### Minor Changes
+
+- [#778](https://github.com/terrazzoapp/terrazzo/pull/778) [`bdca3be`](https://github.com/terrazzoapp/terrazzo/commit/bdca3be143f7d7a1f06e4ca50e652c85f1d12a24) Thanks [@drwpow](https://github.com/drwpow)! - Feat: add orthogonality detection in resolver API (minus $extends)
+
+### Patch Changes
+
+- [#767](https://github.com/terrazzoapp/terrazzo/pull/767) [`84b1dba`](https://github.com/terrazzoapp/terrazzo/commit/84b1dbacc0fe1aa3331d90e61d308eb91f96f8d5) Thanks [@heddendorp](https://github.com/heddendorp)! - Add a dependency-free `@terrazzo/token-types` package and use it for generated JS plugin declarations so published token packages do not require consumers to install `@terrazzo/parser`.
+
+- Updated dependencies [[`bdca3be`](https://github.com/terrazzoapp/terrazzo/commit/bdca3be143f7d7a1f06e4ca50e652c85f1d12a24), [`84b1dba`](https://github.com/terrazzoapp/terrazzo/commit/84b1dbacc0fe1aa3331d90e61d308eb91f96f8d5)]:
+  - @terrazzo/token-tools@2.4.0
+  - @terrazzo/token-types@2.4.0
+
+## 2.3.0
+
+### Minor Changes
+
+- [#769](https://github.com/terrazzoapp/terrazzo/pull/769) [`96972d4`](https://github.com/terrazzoapp/terrazzo/commit/96972d4d4aee14a7ca290864c275a48e8f9139ba) Thanks [@drwpow](https://github.com/drwpow)! - [plugin-css]: Minor breaking change: inherit `alphabetize` from options
+
+### Patch Changes
+
+- Updated dependencies [[`96972d4`](https://github.com/terrazzoapp/terrazzo/commit/96972d4d4aee14a7ca290864c275a48e8f9139ba), [`77fc2e9`](https://github.com/terrazzoapp/terrazzo/commit/77fc2e97b3b15c9b4dcb9a66d796438c9fc482a7), [`a9a6bdc`](https://github.com/terrazzoapp/terrazzo/commit/a9a6bdc6f42977d13069ce1d87f3ac26a513099f)]:
+  - @terrazzo/token-tools@2.3.0
+
+## 2.2.0
+
+### Patch Changes
+
+- [#754](https://github.com/terrazzoapp/terrazzo/pull/754) [`dcbf8d5b`](https://github.com/terrazzoapp/terrazzo/commit/dcbf8d5b4632858c3fcf80e21d78eb78ed0dd51f) Thanks [@mrginglymus](https://github.com/mrginglymus)! - Do not provide listPermutations API for complex resolvers
+
 ## 2.1.0
 
 ### Patch Changes

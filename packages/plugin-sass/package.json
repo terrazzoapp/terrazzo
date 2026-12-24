@@ -1,6 +1,6 @@
 {
   "name": "@terrazzo/plugin-sass",
-  "version": "2.1.0",
+  "version": "2.11.0",
   "description": "Generate .scss from your DTCG design tokens JSON.",
   "license": "MIT",
   "type": "module",
@@ -27,12 +27,11 @@
     "directory": "packages/plugin-sass"
   },
   "scripts": {
-    "build": "rolldown -c && attw --profile esm-only --pack .",
-    "dev": "rolldown -w -c",
-    "format": "biome check --fix --unsafe .",
-    "lint": "pnpm --filter @terrazzo/plugin-sass run \"/^lint:(js|ts)/\"",
-    "lint:js": "biome check .",
-    "lint:ts": "tsc --noEmit",
+    "build": "tsc -b tsconfig.build.json && attw --profile esm-only --pack .",
+    "dev": "tsc -b tsconfig.build.json -w",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "lint": "oxlint --quiet && oxfmt --check && tsc --noEmit",
     "test": "vitest run"
   },
   "peerDependencies": {

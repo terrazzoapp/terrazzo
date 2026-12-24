@@ -17,7 +17,11 @@ describe('$extends', () => {
               color: { $type: 'color', $value: { colorSpace: 'srgb', components: [1, 0, 0] } },
               border: {
                 $type: 'border',
-                $value: { width: { value: 1, unit: 'px' }, style: 'solid', color: '{extended.color}' },
+                $value: {
+                  width: { value: 1, unit: 'px' },
+                  style: 'solid',
+                  color: '{extended.color}',
+                },
               },
             },
           },

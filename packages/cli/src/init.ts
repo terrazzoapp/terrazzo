@@ -6,17 +6,10 @@ import { fileURLToPath } from 'node:url';
 import { confirm, intro, multiselect, outro, select, spinner } from '@clack/prompts';
 import type { Logger } from '@terrazzo/parser';
 import { pluralize } from '@terrazzo/token-tools';
-import { detect } from 'detect-package-manager';
 import { generate } from 'escodegen';
 import { type ESTree, parseModule } from 'meriyah';
+import { type Agent, detect, resolveCommand } from 'package-manager-detector';
 import { cwd, loadConfig, printError } from './shared.js';
-
-const INSTALL_COMMAND = {
-  npm: 'install -D --silent',
-  yarn: 'add -D --silent',
-  pnpm: 'add -D --silent',
-  bun: 'install -D --silent',
-};
 
 const SYNTAX_SETTINGS = {
   format: {
@@ -90,21 +83,31 @@ export interface InitOptions {
 export async function initCmd({ logger }: InitOptions) {
   try {
     intro('⛋ Welcome to Terrazzo');
-    const packageManager = await detect({ cwd: fileURLToPath(cwd) });
+
+    const detectedPackageManager = await detect({ cwd: fileURLToPath(cwd) });
+
+    if (!detectedPackageManager) {
+      throw new Error('Could not detect a package manager.');
+    }
+
+    const packageManager = detectedPackageManager.agent;
 
     // TODO: pass in CLI flags?
-    const { config, configPath = 'terrazzo.config.ts' } = await loadConfig({ cmd: 'init', flags: {}, logger });
+    const { config, configPath = 'terrazzo.config.ts' } = await loadConfig({
+      cmd: 'init',
+      flags: {},
+      logger,
+    });
     const tokensPath = config.tokens[0]!;
     const hasExistingConfig = fsSync.existsSync(configPath);
     let startFromDS = !(tokensPath && fsSync.existsSync(tokensPath));
 
     // 1. tokens
     if (tokensPath && fsSync.existsSync(tokensPath)) {
-      if (
-        await confirm({
-          message: `Found tokens at ${path.relative(fileURLToPath(cwd), fileURLToPath(tokensPath))}. Overwrite with a new design system?`,
-        })
-      ) {
+      const overwrite = await confirm({
+        message: `Found tokens at ${path.relative(fileURLToPath(cwd), fileURLToPath(tokensPath))}. Overwrite with a new design system?`,
+      });
+      if (overwrite) {
         startFromDS = true;
       }
     }
@@ -126,12 +129,7 @@ export async function initCmd({ logger }: InitOptions) {
       if (ds) {
         const s = spinner();
         s.start('Downloading');
-        await new Promise((resolve, reject) => {
-          // security: spawn() is much safer than exec()
-          const subprocess = spawn(packageManager, [INSTALL_COMMAND[packageManager], 'dtcg-examples'], { cwd });
-          subprocess.on('error', reject);
-          subprocess.on('exit', resolve);
-        });
+        await addPackages(packageManager, ['dtcg-examples']);
         s.stop('Download complete');
 
         if (hasExistingConfig) {
@@ -163,20 +161,17 @@ export async function initCmd({ logger }: InitOptions) {
       required: false,
     });
     const newPlugins = Array.isArray(pluginSelection)
-      ? Array.from(new Set(pluginSelection.flat().filter((p) => !existingPlugins.includes(p))))
+      ? [...new Set(pluginSelection.flat().filter((p) => !existingPlugins.includes(p)))]
       : [];
     if (newPlugins?.length) {
-      const plugins: ImportSpec[] = newPlugins.map((p) => ({ specifier: p.replace('@terrazzo/plugin-', ''), path: p }));
+      const plugins: ImportSpec[] = newPlugins.map((p) => ({
+        specifier: p.replace('@terrazzo/plugin-', ''),
+        path: p,
+      }));
       const pluginCount = `${newPlugins.length} ${pluralize(newPlugins.length, 'plugin', 'plugins')}`;
       const s = spinner();
       s.start(`Installing ${pluginCount}`);
-      // note: this is async to show the spinner
-      await new Promise((resolve, reject) => {
-        // security: spawn() is much safer than exec()
-        const subprocess = spawn(packageManager, [INSTALL_COMMAND[packageManager], newPlugins.join(' ')], { cwd });
-        subprocess.on('error', reject);
-        subprocess.on('exit', resolve);
-      });
+      await addPackages(packageManager, newPlugins);
       s.message('Updating config');
 
       await updateConfigPlugins(configPath, plugins);
@@ -191,10 +186,35 @@ export async function initCmd({ logger }: InitOptions) {
     }
 
     outro('⛋ Done! 🎉');
-  } catch (err) {
-    printError((err as Error).message);
+  } catch (error) {
+    printError((error as Error).message);
     process.exit(1);
   }
+}
+
+async function addPackages(packageManager: Agent, packages: string[]) {
+  const command = resolveCommand(packageManager, 'add', ['-D', ...packages]);
+
+  if (!command) {
+    throw new Error(`Package manager ${packageManager} does not support adding dependencies.`);
+  }
+
+  await new Promise<void>((resolve, reject) => {
+    // security: spawn() is much safer than exec()
+    const subprocess = spawn(command.command, command.args, { cwd, stdio: 'ignore' });
+    subprocess.on('error', reject);
+    subprocess.on('close', (code, signal) => {
+      if (code === 0) {
+        resolve();
+      } else {
+        reject(
+          new Error(
+            `Package manager ${packageManager} exited with ${signal ? `signal ${signal}` : `code ${code}`}.`,
+          ),
+        );
+      }
+    });
+  });
 }
 
 async function newConfigFile(configPath: string, tokens: string[], imports: ImportSpec[] = []) {
@@ -206,7 +226,7 @@ ${imports.map((p) => `import ${p.specifier} from '${p.path}';`).join('\n')}
 export default defineConfig({
   tokens: ['${tokens.join("', '")}'],
   plugins: [
-    ${imports.length ? imports.map((p) => `${p.specifier}(),`).join('\n    ') : '/** @see https://terrazzo.app/docs */'}
+    ${imports.length > 0 ? imports.map((p) => `${p.specifier}(),`).join('\n    ') : '/** @see https://terrazzo.app/docs */'}
   ],
   outDir: './dist/',
   lint: {
@@ -304,7 +324,9 @@ async function updateConfigPlugins(configPath: string, plugins: ImportSpec[]) {
         ({
           type: 'ImportDeclaration' as const,
           source: { type: 'Literal', value: p.path },
-          specifiers: [{ type: 'ImportDefaultSpecifier', local: { type: 'Identifier', name: p.specifier } }],
+          specifiers: [
+            { type: 'ImportDefaultSpecifier', local: { type: 'Identifier', name: p.specifier } },
+          ],
           attributes: [],
         }) as ESTree.ImportDeclaration,
     ),
@@ -315,7 +337,9 @@ async function updateConfigPlugins(configPath: string, plugins: ImportSpec[]) {
   const pluginsArray = (
     astConfig.properties.find(
       (property) =>
-        property.type === 'Property' && property.key.type === 'Identifier' && property.key.name === 'plugins', // ASTs are so fun 😑
+        property.type === 'Property' &&
+        property.key.type === 'Identifier' &&
+        property.key.name === 'plugins', // ASTs are so fun 😑
     ) as ESTree.Property
   )?.value as ESTree.ArrayExpression | undefined;
   const pluginsAst = plugins.map(
@@ -351,39 +375,84 @@ const EXAMPLE_TOKENS = {
     black: {
       '100': {
         $type: 'color',
-        $value: { colorSpace: 'srgb', components: [0.047, 0.047, 0.047], alpha: 0.05, hex: '#0c0c0d' },
+        $value: {
+          colorSpace: 'srgb',
+          components: [0.047, 0.047, 0.047],
+          alpha: 0.05,
+          hex: '#0c0c0d',
+        },
       },
       '200': {
         $type: 'color',
-        $value: { colorSpace: 'srgb', components: [0.047, 0.047, 0.047], alpha: 0.1, hex: '#0c0c0d' },
+        $value: {
+          colorSpace: 'srgb',
+          components: [0.047, 0.047, 0.047],
+          alpha: 0.1,
+          hex: '#0c0c0d',
+        },
       },
       '300': {
         $type: 'color',
-        $value: { colorSpace: 'srgb', components: [0.047, 0.047, 0.047], alpha: 0.2, hex: '#0c0c0d' },
+        $value: {
+          colorSpace: 'srgb',
+          components: [0.047, 0.047, 0.047],
+          alpha: 0.2,
+          hex: '#0c0c0d',
+        },
       },
       '400': {
         $type: 'color',
-        $value: { colorSpace: 'srgb', components: [0.047, 0.047, 0.047], alpha: 0.34, hex: '#0c0c04' },
+        $value: {
+          colorSpace: 'srgb',
+          components: [0.047, 0.047, 0.047],
+          alpha: 0.34,
+          hex: '#0c0c04',
+        },
       },
       '500': {
         $type: 'color',
-        $value: { colorSpace: 'srgb', components: [0.047, 0.047, 0.047], alpha: 0.7, hex: '#0c0c0d' },
+        $value: {
+          colorSpace: 'srgb',
+          components: [0.047, 0.047, 0.047],
+          alpha: 0.7,
+          hex: '#0c0c0d',
+        },
       },
       '600': {
         $type: 'color',
-        $value: { colorSpace: 'srgb', components: [0.047, 0.047, 0.047], alpha: 0.8, hex: '#0c0c0d' },
+        $value: {
+          colorSpace: 'srgb',
+          components: [0.047, 0.047, 0.047],
+          alpha: 0.8,
+          hex: '#0c0c0d',
+        },
       },
       '700': {
         $type: 'color',
-        $value: { colorSpace: 'srgb', components: [0.047, 0.047, 0.047], alpha: 0.85, hex: '#0c0c0d' },
+        $value: {
+          colorSpace: 'srgb',
+          components: [0.047, 0.047, 0.047],
+          alpha: 0.85,
+          hex: '#0c0c0d',
+        },
       },
       '800': {
         $type: 'color',
-        $value: { colorSpace: 'srgb', components: [0.047, 0.047, 0.047], alpha: 0.9, hex: '#0c0c0d' },
+        $value: {
+          colorSpace: 'srgb',
+          components: [0.047, 0.047, 0.047],
+          alpha: 0.9,
+          hex: '#0c0c0d',
+        },
       },
       '900': {
         $type: 'color',
-        $value: { colorSpace: 'srgb', components: [0.047, 0.047, 0.047], alpha: 0.95, hex: '#0c0c0d' },
+        $value: {
+          colorSpace: 'srgb',
+          components: [0.047, 0.047, 0.047],
+          alpha: 0.95,
+          hex: '#0c0c0d',
+        },
       },
       '1000': {
         $type: 'color',

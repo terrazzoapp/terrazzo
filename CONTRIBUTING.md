@@ -81,13 +81,21 @@ pnpm run test -u
 > [!TIP]
 > Because many Terrazzo packages depend on each other, you won’t be able to run tests if any of its dependencies aren’t built. Make sure to run `pnpm run build` from the root to build all packages so tests work as-expected! There are also a few instances of packages needing to build themeselves, too, before testing, but this isn’t as common.
 
-#### Linting
+#### Linting & formatting
 
-Linting is handled via [Biome](https://biomejs.dev/). To lint all packages, run the following command from the project root:
+Linting is handled via [Oxlint](https://oxc.rs/docs/guide/usage/linter.html). To lint all packages, run the following command from the project root:
 
 ```sh
 pnpm run lint
 ```
+
+Note that `pnpm run lint` will also _check_ formatting, but not format files. To format the files, that can be done with its companion package, [Oxfmt](https://oxc.rs/docs/guide/usage/formatter.html). You can format all packages with:
+
+```sh
+pnpm run fmt
+```
+
+If using VS Code, it’s recommended to install the [Oxc VS Code Extension](https://marketplace.visualstudio.com/items?itemName=oxc.oxc-vscode) to get in-editor actions and feedback. Oxc also supports [other editors as well](https://oxc.rs/docs/guide/usage/linter/editors.html#supported-editors).
 
 #### Opening the PR
 
@@ -165,15 +173,12 @@ The other packages beyond these (`token-lab`, `fonts`, `tiles`, etc.) are in var
 
 Releasing is done only by maintainers, but it’s handled by [changesets](https://github.com/changesets/changesets). Whenever any changelog is generated, an automated release PR is opened. If a maintainer approves and merges that PR, all the released versions will be published to npm.
 
-> [!WARNING]
-> Changesets has limitations in how it bumps nested packages like Terrazzo has. For this reason, the release PRs almost always have to be manually massaged to work correctly.
-
 ### Snapshot tests
 
 Snapshot tests aren’t perfect for everything. But in a project like this they really shine—they capture even the tiniest regressions in output even if you didn’t mean to test for it originally. The flipside is by capturing every minute detail, sometimes “failures” are intentional, and you’ll always get a snapshot diff when making any sort of change.
 
 > [!WARNING]
-> Be sure to inspect all changes carefully! Never blindly accept snapshot changes—they may introduce really tricky regressions that will be hard to fix later..
+> Be sure to inspect all changes carefully! Never blindly accept snapshot changes—they may introduce really tricky regressions that will be hard to fix later.
 
 ## Philosophy
 
@@ -187,6 +192,16 @@ Beyond the obvious usecase of existing to work with design tokens and generate c
 
 Any/all iterations to this library will always be pointing towards these goalposts and strengthening them. At this stage, deviating from any one of these goals would (in my opinion) constitute a different project and different North Star.
 
+### Plugin-first
+
+Plugin-first philosophy can be a different way to think, since few developers get the opportunity to work on a project with plugin architecture. But in general, following some simple rules of thumb will yield good results:
+
+- **Add to plugins first, not core.** The core should only exist to serve the plugins. NEVER add an option to the core that could be an option in a plugin.
+- **Just because all plugins need it, may not mean it needs to be in the core.** Consider a setting that all plugins need. Is it true for every language, not just the ones in this project? Will there be any need for a plugin to configure it differently than others? Has someone written a private custom plugin that may break your assumptions? If 20% of plugins don’t need a setting, or need to override it, it shouldn’t be in core.
+- **Plugins should never depend on each other directly** (outside of the global plugin API). Never import APIs or internal logic from one plugin into another. This is why [build stages](https://terrazzo.app/docs/reference/plugin-api/) exist. If one plugin imports another’s code, that’s a sign concerns haven’t been separated properly, and bumping either plugin will likely break the pipeline.
+
+In general, focusing on the plugins first, and the core as only the minimal-necessary work to execute them, will be the most maintainable setup for everyone. It’s exactly this philosophy, following in the footsteps of Rollup/Rolldown and Vite, that leads to more portable code between design systems.
+
 ### History
 
 Many of the project’s decisions can be explained as a simple timeline:
@@ -197,3 +212,27 @@ Many of the project’s decisions can be explained as a simple timeline:
 - 2023: Cobalt renames to Terrazzo (it’s the same project)
 
 So while it’s not necessarily accurate to call Terrazzo a “successor” to Style Dictionary (at least, not yet), these 3 parts—Style Dictionary, DTCG, and Terrazzo—are all reacting to one another in the design tokens tooling space. The [goal](#project-goals) of Terrazzo is to be easier to use, and more powerful, than what came before it. And that is subjective, and a work-in-progress, but the intent is to learn from mistakes and “stand on the shoulders of giants.”
+
+### Stance on AI
+
+> [!WARNING]
+>
+> If you use AI, you **MUST** add the agent as a co-author on every commit, otherwise your PR will be rejected.
+
+The use of AI is allowed to contribute to this project, provided the following criteria are met:
+
+- [ ] Agent is a co-author on every commit. Every. Commit.
+- [ ] No unnecessary slop comments in the code. The code does not need a 2-sentence description for the `sortTokensAlphabetically()` function.
+- [ ] The PR description is a readable length, and follows the existing template. PRs will be rejected if the template is overwritten, or if the description is unreadable/nonsensical.
+- [ ] Existing tests are not modified, only new tests.
+
+Lastly, **comments must be responded to,** or the PR will be rejected. It’s an established standard of both open source and the generic code review process that comments must be understood and addressed properly. A PR may not be rejected instantly from not meeting these criteria, but it is up to the maintainer’s subjective discretion at which point shepherding an AI-generated PR through incurs undue time, attention, and accommodation, and it’s unlikely the PR will meet the standard quality for this project in a resonable amount of time.
+
+#### Exceptions
+
+- Translating text, comments, and GitHub communication into English from a foreign language via AI is fine and not subject to these rules.
+- Rewriting every line of code, comments, and PR descriptions from a rough draft that has been generated by AI also is not subject to these rules. So long as the final pass is 100% human-generated.
+
+#### Bans
+
+Using AI, or getting PRs rejected will never ban you from this project. The rare, rare instance bans have happened on this project are AI agents engaging in extremely suspicious shai-huulud activity. As long as you are not trying to actively engage in cyber-terrorism, you are welcome to use agents to contribute to this project, even if a PR was rejected because it did not meet the quality standards.

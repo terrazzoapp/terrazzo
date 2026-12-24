@@ -17,41 +17,19 @@ interface PreValidatedToken {
  * Normalize token value.
  * The reason for the “any” typing is this aligns various user-provided inputs to the type
  */
-export function normalize(token: PreValidatedToken, { logger, src }: { logger: Logger; src: string }) {
-  const entry = { group: 'parser' as const, label: 'init', src };
-
-  function normalizeFontFamily(value: unknown): string[] {
-    return typeof value === 'string' ? [value] : (value as string[]);
-  }
-
-  function normalizeFontWeight(value: unknown): number {
-    return (typeof value === 'string' && FONT_WEIGHTS[value as keyof typeof FONT_WEIGHTS]) || (value as number);
-  }
-
-  function normalizeColor(value: unknown, node: momoa.AnyNode | undefined) {
-    if (typeof value === 'string' && !isAlias(value)) {
-      logger.warn({
-        ...entry,
-        node,
-        message: `${token.id}: string colors will be deprecated in a future version. Please update to object notation.`,
-      });
-      try {
-        return parseColor(value);
-      } catch {
-        return { colorSpace: 'srgb', components: [0, 0, 0], alpha: 1 };
-      }
-    } else if (value && typeof value === 'object') {
-      if ((value as any).alpha === undefined) {
-        (value as any).alpha = 1;
-      }
-    }
-    return value;
-  }
-
+export function normalize(
+  token: PreValidatedToken,
+  { logger, src }: { logger: Logger; src: string },
+) {
   switch (token.$type) {
     case 'color': {
       for (const mode of Object.keys(token.mode)) {
-        token.mode[mode]!.$value = normalizeColor(token.mode[mode]!.$value, token.mode[mode]!.source.node);
+        token.mode[mode]!.$value = normalizeColor(token.mode[mode]!.$value, {
+          logger,
+          node: token.mode[mode]!.source.node,
+          src,
+          token,
+        });
       }
       break;
     }
@@ -77,10 +55,12 @@ export function normalize(token: PreValidatedToken, { logger, src }: { logger: L
           continue;
         }
         if (border.color) {
-          border.color = normalizeColor(
-            border.color,
-            getObjMember(token.mode[mode]!.source.node as momoa.ObjectNode, 'color'),
-          );
+          border.color = normalizeColor(border.color, {
+            logger,
+            node: getObjMember(token.mode[mode]!.source.node as momoa.ObjectNode, 'color'),
+            src,
+            token,
+          });
         }
       }
       break;
@@ -104,7 +84,12 @@ export function normalize(token: PreValidatedToken, { logger, src }: { logger: L
               : token.mode[mode]!.source.node
           ) as momoa.ObjectNode;
           if (shadow.color) {
-            shadow.color = normalizeColor(shadow.color, getObjMember(shadowNode, 'color'));
+            shadow.color = normalizeColor(shadow.color, {
+              logger,
+              node: getObjMember(shadowNode, 'color'),
+              src,
+              token,
+            });
           }
           if (!('inset' in shadow)) {
             shadow.inset = false;
@@ -125,10 +110,39 @@ export function normalize(token: PreValidatedToken, { logger, src }: { logger: L
           if (!stop || typeof stop !== 'object') {
             continue;
           }
-          const stopNode = (token.mode[mode]!.source.node as momoa.ArrayNode)?.elements?.[i]?.value as momoa.ObjectNode;
+          const stopNode = (token.mode[mode]!.source.node as momoa.ArrayNode)?.elements?.[i]
+            ?.value as momoa.ObjectNode;
           if (stop.color) {
-            stop.color = normalizeColor(stop.color, getObjMember(stopNode, 'color'));
+            stop.color = normalizeColor(stop.color, {
+              logger,
+              node: getObjMember(stopNode, 'color'),
+              src,
+              token,
+            });
           }
+        }
+      }
+      break;
+    }
+
+    // Note: this normalization shouldn’t ever be necessary, but in resolvers
+    // that introduce new tokens in the non-default permutation, they can bypass
+    // validation checks, leading to this normalization.
+    // See https://github.com/terrazzoapp/terrazzo/issues/654#issuecomment-5255484839
+    case 'transition': {
+      for (const mode of Object.keys(token.mode)) {
+        const $value = token.mode[mode]!.$value as any;
+        if (typeof $value !== 'object') {
+          return;
+        }
+        if (!$value.duration) {
+          $value.duration = { value: 0, unit: 'ms' };
+        }
+        if (!$value.delay) {
+          $value.delay = { value: 0, unit: 'ms' };
+        }
+        if (!$value.timingFunction) {
+          $value.timingFunction = [0, 0, 1, 1];
         }
       }
       break;
@@ -156,4 +170,43 @@ export function normalize(token: PreValidatedToken, { logger, src }: { logger: L
       break;
     }
   }
+}
+
+function normalizeColor(
+  value: unknown,
+  {
+    logger,
+    node,
+    src,
+    token,
+  }: { logger: Logger; node: momoa.AnyNode | undefined; src: string; token: PreValidatedToken },
+) {
+  if (typeof value === 'string' && !isAlias(value)) {
+    logger.warn({
+      group: 'parser',
+      label: 'init',
+      message: `${token.id}: string colors will be deprecated in a future version. Please update to object notation.`,
+      node,
+      src,
+    });
+    try {
+      return parseColor(value);
+    } catch {
+      return { alpha: 1, colorSpace: 'srgb', components: [0, 0, 0] };
+    }
+  } else if (value && typeof value === 'object' && (value as any).alpha === undefined) {
+    (value as any).alpha = 1;
+  }
+  return value;
+}
+
+function normalizeFontFamily(value: unknown): string[] {
+  return typeof value === 'string' ? [value] : (value as string[]);
+}
+
+function normalizeFontWeight(value: unknown): number {
+  return (
+    (typeof value === 'string' && FONT_WEIGHTS[value as keyof typeof FONT_WEIGHTS]) ||
+    (value as number)
+  );
 }

@@ -14,14 +14,19 @@ describe('8.1 Color', () => {
             filename: DEFAULT_FILENAME,
             src: {
               color: {
-                cobalt: { $type: 'color', $value: { colorSpace: 'srgb', components: [0.3, 0.6, 1], alpha: 0.8 } },
+                cobalt: {
+                  $type: 'color',
+                  $value: { colorSpace: 'srgb', components: [0.3, 0.6, 1], alpha: 0.8 },
+                },
               },
             },
           },
         ],
         want: {
           tokens: {
-            'color.cobalt': { $value: { alpha: 0.8, components: [0.3, 0.6, 1], colorSpace: 'srgb' } },
+            'color.cobalt': {
+              $value: { alpha: 0.8, components: [0.3, 0.6, 1], colorSpace: 'srgb' },
+            },
           },
         },
       },
@@ -33,13 +38,49 @@ describe('8.1 Color', () => {
           {
             filename: DEFAULT_FILENAME,
             src: {
-              color: { blue: { 10: { $type: 'color', $value: { colorSpace: 'hsl', components: [218, 50, 67] } } } },
+              color: {
+                blue: {
+                  10: { $type: 'color', $value: { colorSpace: 'hsl', components: [218, 50, 67] } },
+                },
+              },
             },
           },
         ],
         want: {
           tokens: {
             'color.blue.10': { $value: { alpha: 1, components: [218, 50, 67], colorSpace: 'hsl' } },
+          },
+        },
+      },
+    ],
+    [
+      'valid: object ("none" component)',
+      {
+        given: [
+          {
+            filename: DEFAULT_FILENAME,
+            src: {
+              color: {
+                grey: {
+                  $type: 'color',
+                  $value: { colorSpace: 'oklch', components: [0.6, 0, 'none'] },
+                },
+                white: {
+                  $type: 'color',
+                  $value: { colorSpace: 'hsl', components: ['none', 0, 100], hex: '#ffffff' },
+                },
+              },
+            },
+          },
+        ],
+        want: {
+          tokens: {
+            'color.grey': {
+              $value: { alpha: 1, components: [0.6, 0, 'none'], colorSpace: 'oklch' },
+            },
+            'color.white': {
+              $value: { alpha: 1, components: ['none', 0, 100], colorSpace: 'hsl', hex: '#ffffff' },
+            },
           },
         },
       },
@@ -74,7 +115,11 @@ lint:lint: 1 error`,
         given: [
           {
             filename: DEFAULT_FILENAME,
-            src: { color: { cobalt: { $type: 'color', $value: { colorSpace: 'srgb', channels: [0.3, 0.6, 1] } } } },
+            src: {
+              color: {
+                cobalt: { $type: 'color', $value: { colorSpace: 'srgb', channels: [0.3, 0.6, 1] } },
+              },
+            },
           },
         ],
         want: {
@@ -199,7 +244,10 @@ lint:lint: 1 error`,
               src: [
                 {
                   color: {
-                    cobalt: { $type: 'color', $value: { colorSpace: 'srgb', components: [0.3, 0.6, 1, 0.2] } },
+                    cobalt: {
+                      $type: 'color',
+                      $value: { colorSpace: 'srgb', components: [0.3, 0.6, 1, 0.2] },
+                    },
                   },
                 },
               ],
@@ -228,7 +276,12 @@ lint:lint: 1 error`,
           {
             filename: DEFAULT_FILENAME,
             src: {
-              color: { cobalt: { $type: 'color', $value: { colorSpace: 'mondrian', components: [0.3, 0.6, 1] } } },
+              color: {
+                cobalt: {
+                  $type: 'color',
+                  $value: { colorSpace: 'mondrian', components: [0.3, 0.6, 1] },
+                },
+              },
             },
           },
         ],
@@ -255,7 +308,10 @@ lint:lint: 1 error`,
             filename: DEFAULT_FILENAME,
             src: {
               color: {
-                cobalt: { $type: 'color', $value: { colorSpace: 'srgb', components: [0.3, 0.6, 1], alpha: 'quack' } },
+                cobalt: {
+                  $type: 'color',
+                  $value: { colorSpace: 'srgb', components: [0.3, 0.6, 1], alpha: 'quack' },
+                },
               },
             },
           },
@@ -283,7 +339,10 @@ lint:lint: 1 error`,
             filename: DEFAULT_FILENAME,
             src: {
               color: {
-                cobalt: { $type: 'color', $value: { colorSpace: 'srgb', hex: '#abcde', components: [0.3, 0.6, 1] } },
+                cobalt: {
+                  $type: 'color',
+                  $value: { colorSpace: 'srgb', hex: '#abcde', components: [0.3, 0.6, 1] },
+                },
               },
             },
           },
@@ -311,7 +370,10 @@ lint:lint: 1 error`,
             filename: DEFAULT_FILENAME,
             src: {
               color: {
-                cobalt: { $type: 'color', $value: { colorSpace: 'srgb', components: [0.3, 0.6, 1], bad: true } },
+                cobalt: {
+                  $type: 'color',
+                  $value: { colorSpace: 'srgb', components: [0.3, 0.6, 1], bad: true },
+                },
               },
             },
           },
@@ -356,7 +418,9 @@ lint:lint: 1 error`,
 
     const result = await parse(given, { config, yamlToMomoa });
     expect(result.tokens['color.cobalt']).toEqual(
-      expect.objectContaining({ $value: { colorSpace: 'srgb', components: [0.3, 0.6, 1], alpha: 1 } }),
+      expect.objectContaining({
+        $value: { colorSpace: 'srgb', components: [0.3, 0.6, 1], alpha: 1 },
+      }),
     );
   });
 });

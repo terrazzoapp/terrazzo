@@ -131,7 +131,17 @@
 
     "Subtype": {
       "type": "string",
-      "enum": ["bgColor", "fgColor", "borderColor", "padding", "margin", "gap", "size", "borderWidth", "borderRadius"]
+      "enum": [
+        "bgColor",
+        "fgColor",
+        "borderColor",
+        "padding",
+        "margin",
+        "gap",
+        "size",
+        "borderWidth",
+        "borderRadius"
+      ]
     },
 
     "Source": {

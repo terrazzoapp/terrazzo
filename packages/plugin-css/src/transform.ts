@@ -1,6 +1,20 @@
 import type { TokenNormalized, TransformHookOptions } from '@terrazzo/parser';
-import { makeCSSVar, type TransformCSSValueOptions, transformCSSValue } from '@terrazzo/token-tools/css';
-import { type CSSPluginOptions, cachedMatcher, FORMAT_ID, PLUGIN_NAME } from './lib.js';
+import {
+  makeCSSVar,
+  type SubValueAliasContext,
+  transformCSSValue,
+  type TransformCSSValueOptions,
+} from '@terrazzo/token-tools/css';
+import {
+  cachedMatcher,
+  createSubValueIdFormatter,
+  type CSSPluginOptions,
+  ensureCSSVarPrefix,
+  FORMAT_ID,
+  PLUGIN_NAME,
+} from './lib.js';
+
+const LEGACY_PERMUTATION_ID = JSON.stringify({ tzMode: '*' });
 
 export interface TransformOptions {
   transform: TransformHookOptions;
@@ -21,6 +35,7 @@ export default function transformCSS({
     legacyHex,
     transform: customTransform,
     variableName,
+    subValueVariableName,
   },
 }: TransformOptions) {
   function transformName(token: TokenNormalized) {
@@ -32,12 +47,36 @@ export default function transformCSS({
           label: PLUGIN_NAME,
           message: `variableName() must return a string; received ${customName}`,
         });
+        return customName;
       }
-      return customName;
+      return ensureCSSVarPrefix(customName);
     }
     return makeCSSVar(token.id);
   }
-  const transformAlias = (token: TokenNormalized) => `var(${transformName(token)})`;
+
+  const formatSubValueId = createSubValueIdFormatter({ subValueVariableName, logger });
+
+  function createTransformAlias(mode: string, permutationID: string) {
+    const input: Record<string, string> = JSON.parse(permutationID);
+    return (token: TokenNormalized, subValue?: SubValueAliasContext) => {
+      if (subValue) {
+        const parentVarName = transformName(subValue.parentToken);
+        // The aliased parent token may not have been transformed yet, so `value` is empty here.
+        const subVarName = formatSubValueId(parentVarName, subValue.subValueName, {
+          id: subValue.parentToken.id,
+          localID: parentVarName,
+          mode,
+          input,
+          permutationID,
+          token: subValue.parentToken,
+          type: 'MULTI_VALUE',
+          value: {},
+        });
+        return `var(${subVarName})`;
+      }
+      return `var(${transformName(token)})`;
+    };
+  }
 
   const include = userInclude ? cachedMatcher.tokenIDMatch(userInclude) : () => true;
   const exclude = userExclude ? cachedMatcher.tokenIDMatch(userExclude) : () => false;
@@ -48,7 +87,9 @@ export default function transformCSS({
     // also duplicate the token in the global space. This plays nicer with
     // plugins that haven’t upgraded to resolvers yet.
     // If there is no “default” permutation, then take the first one
-    let defaultPermutationI = permutations.findIndex((p) => !Object.keys(p.input ?? {}).length);
+    let defaultPermutationI = permutations.findIndex(
+      (p) => Object.keys(p.input ?? {}).length === 0,
+    );
     if (defaultPermutationI === -1) {
       defaultPermutationI = 0;
     }
@@ -56,20 +97,36 @@ export default function transformCSS({
     for (let i = 0; i < permutations.length; i++) {
       const p = permutations[i]!;
       const inputRaw = p.input;
-      const input = !Object.keys(inputRaw ?? {}).length
-        ? (JSON.parse(resolver.getPermutationID(inputRaw ?? {})) as Record<string, string>)
-        : inputRaw;
+      const input =
+        Object.keys(inputRaw ?? {}).length === 0
+          ? (JSON.parse(resolver.getPermutationID(inputRaw ?? {})) as Record<string, string>)
+          : inputRaw;
 
       const pInclude = p.include ? cachedMatcher.tokenIDMatch(p.include) : () => true;
       const pExclude = p.exclude ? cachedMatcher.tokenIDMatch(p.exclude) : () => false;
 
-      const includeToken = (tokenId: string): boolean => {
-        return include(tokenId) && pInclude(tokenId) && !exclude(tokenId) && !pExclude(tokenId);
-      };
+      // warn if trying to omit modifiers on a non-orthogonal resolver
+      if (
+        Array.isArray(p.only?.modifiers) &&
+        p.only.modifiers?.length > 0 && // specifying [] (no modifiers) is not subject to orthogonality
+        !resolver.orthogonal
+      ) {
+        logger.warn({
+          group: 'plugin',
+          label: PLUGIN_NAME,
+          message:
+            'Specifying `only.modifiers` on a non-orthogonal resolver may generate incorrect output. See docs.',
+        });
+      }
+
+      // oxlint-disable-next-line func-style
+      const includeToken = (tokenId: string): boolean =>
+        include(tokenId) && pInclude(tokenId) && !exclude(tokenId) && !pExclude(tokenId);
       // Note: if we throw an error here without specifying the input, a user may
       // find it impossible to debug the issue
       try {
-        const tokens = resolver.apply(input);
+        const transformAlias = createTransformAlias('.', resolver.getPermutationID(input));
+        const tokens = resolver.apply(input, p.only);
         for (const token of Object.values(tokens)) {
           if (!includeToken(token.id)) {
             continue;
@@ -81,7 +138,9 @@ export default function transformCSS({
             permutation: input,
           };
           const value =
-            p.transform?.(token, options) ?? customTransform?.(token, options) ?? transformCSSValue(token, options);
+            p.transform?.(token, options) ??
+            customTransform?.(token, options) ??
+            transformCSSValue(token, options);
           if (value) {
             const localID = transformName(token);
             setTransform(token.id, {
@@ -91,9 +150,7 @@ export default function transformCSS({
               input,
               // Store description in metadata for plugin-css to access later
               meta: {
-                'plugin-css': {
-                  description: token.$description,
-                },
+                'plugin-css': { description: token.$description },
                 'token-listing': { name: localID },
               },
             });
@@ -108,23 +165,21 @@ export default function transformCSS({
                 mode: '.',
                 // Store description in metadata for plugin-css to access later
                 meta: {
-                  'plugin-css': {
-                    description: token.$description,
-                  },
+                  'plugin-css': { description: token.$description },
                   'token-listing': { name: localID },
                 },
               });
             }
           }
         }
-      } catch (err) {
+      } catch (error) {
         logger.error({
           group: 'plugin',
           label: PLUGIN_NAME,
           message: `There was an error trying to apply input ${resolver.getPermutationID(input)}.`,
           continueOnError: true, // throw below
         });
-        throw err; // note: this is most likely a nicely-formatted message from another logger instance; just pass it through
+        throw error; // note: this is most likely a nicely-formatted message from another logger instance; just pass it through
       }
     }
 
@@ -138,6 +193,7 @@ export default function transformCSS({
     }
     for (const mode of Object.keys(token.mode)) {
       const tokenArgs: TokenNormalized = { ...token, ...(token.mode[mode] as any) };
+      const transformAlias = createTransformAlias(mode, LEGACY_PERMUTATION_ID);
       const options: TransformCSSValueOptions = {
         tokensSet: baseTokens,
         transformAlias,

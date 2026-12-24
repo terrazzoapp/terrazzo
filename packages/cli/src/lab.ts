@@ -2,7 +2,6 @@ import fsSync from 'node:fs';
 import fs from 'node:fs/promises';
 import { Readable, Writable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
-import { serve } from '@hono/node-server';
 import type { ConfigInit, Logger } from '@terrazzo/parser';
 import mime from 'mime';
 import type { Flags } from './shared.js';
@@ -12,6 +11,13 @@ export interface LabBuildOptions {
   config: ConfigInit;
   configPath: string;
   logger: Logger;
+}
+
+function serve(
+  _options: any,
+  _ready: (details: Record<string, string>) => void,
+): { on: (status: string, callback: () => void) => void } {
+  throw new Error(`tz lab not available yet.`);
 }
 
 export async function labCmd({ config, logger }: LabBuildOptions) {
@@ -28,14 +34,16 @@ export async function labCmd({ config, logger }: LabBuildOptions) {
       continue;
     }
     const absolutePath = `${entry.parentPath.replaceAll('\\', '/')}/${entry.name}`;
-    staticFiles.add(absolutePath.replace(fileURLToPath(import.meta.resolve('./lab')).replaceAll('\\', '/'), ''));
+    staticFiles.add(
+      absolutePath.replace(fileURLToPath(import.meta.resolve('./lab')).replaceAll('\\', '/'), ''),
+    );
   }
 
   const server = serve(
     {
       port: 9000,
       overrideGlobalObjects: false,
-      async fetch(request) {
+      async fetch(request: Request) {
         const url = new URL(request.url);
         const pathname = url.pathname;
         if (pathname === '/') {
@@ -53,7 +61,9 @@ export async function labCmd({ config, logger }: LabBuildOptions) {
         if (pathname === '/api/tokens') {
           if (request.method === 'GET') {
             return new Response(
-              Readable.toWeb(fsSync.createReadStream(tokenFileUrl as fsSync.PathLike)) as ReadableStream,
+              Readable.toWeb(
+                fsSync.createReadStream(tokenFileUrl as fsSync.PathLike),
+              ) as ReadableStream,
               {
                 headers: {
                   'Content-Type': 'application/json',
@@ -62,12 +72,17 @@ export async function labCmd({ config, logger }: LabBuildOptions) {
               },
             );
           } else if (request.method === 'POST' && request.body) {
-            await request.body.pipeTo(Writable.toWeb(fsSync.createWriteStream(tokenFileUrl as fsSync.PathLike)));
-            return new Response(JSON.stringify({ success: true }), {
-              headers: {
-                'Content-Type': 'application/json',
-              },
-            });
+            await request.body.pipeTo(
+              Writable.toWeb(fsSync.createWriteStream(tokenFileUrl as fsSync.PathLike)),
+            );
+            return (
+              Response.json({ success: true }),
+              {
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+              }
+            );
           }
         }
 

@@ -149,6 +149,7 @@ export default async function main() {
         require.resolve('@terrazzo/token-lab');
         await labCmd({ config, configPath, flags, logger });
       } catch {
+        // oxlint-disable-next-line no-console
         console.error('Install @terrazzo/token-lab and try again.');
         process.exit(1);
       }

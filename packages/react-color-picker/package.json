@@ -1,6 +1,6 @@
 {
   "name": "@terrazzo/react-color-picker",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "React color picker that supports Color Module 4, wide color gamut (WCG), and Display-P3 using WebGL for monitor-accurate colors. Powered by colorjs.io.",
   "license": "MIT",
   "type": "module",
@@ -18,6 +18,11 @@
     "picker"
   ],
   "main": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./styles.css": "./dist/index.css",
+    "./*": "./dist/*"
+  },
   "homepage": "https://terrazzo.app/docs/components/color-picker",
   "repository": {
     "type": "git",
@@ -25,15 +30,11 @@
     "directory": "./packages/react-color-picker/"
   },
   "scripts": {
-    "build": "rolldown -c && size-limit",
-    "dev": "pnpm run build && chokidar \"./src/**/*\" -c \"rollup -c rollup.config.js\"",
-    "format": "pnpm --filter @terrazzo/react-color-picker run \"/^format:.*/\"",
-    "format:js": "biome check --fix --unsafe src",
-    "format:css": "stylelint --fix \"src/**/*.css\"",
-    "lint": "pnpm --filter @terrazzo/react-color-picker run \"/^lint:(js|ts)/\"",
-    "lint:js": "biome check src",
-    "lint:ts": "tsc --noEmit",
-    "lint:css": "stylelint \"src/**/*.css\""
+    "build": "vite build && size-limit",
+    "dev": "pnpm run build && chokidar \"./src/**/*\" -c \"vite build\"",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "lint": "oxlint --quiet && oxfmt --check && tsc --noEmit"
   },
   "peerDependencies": {
     "colorjs.io": "^0.6.0",
@@ -48,14 +49,15 @@
     "clsx": "^2.1.1"
   },
   "devDependencies": {
-    "@rollup/plugin-typescript": "^12.3.0",
     "@size-limit/preset-small-lib": "^12.1.0",
-    "@testing-library/jest-dom": "^6.9.1",
-    "@testing-library/react": "^16.3.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "@vanilla-extract/css": "^1.20.1",
-    "@vanilla-extract/rollup-plugin": "^1.5.3",
+    "@typescript/typescript6": "catalog:",
+    "@vanilla-extract/css": "^1.21.3",
+    "@vanilla-extract/rollup-plugin": "^1.5.4",
+    "@vanilla-extract/vite-plugin": "^5.2.6",
     "@vitejs/plugin-react": "catalog:",
     "chokidar-cli": "^3.0.0",
     "colorjs.io": "catalog:",
@@ -63,6 +65,7 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "size-limit": "^12.1.0",
+    "vite-plugin-dts": "catalog:",
     "vitest-axe": "^0.1.0"
   }
 }

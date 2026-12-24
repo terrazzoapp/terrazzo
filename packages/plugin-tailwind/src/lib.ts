@@ -73,27 +73,33 @@ export interface TailwindPluginOptions {
    * Associate Tailwind custom variants with Resolver permutations
    * @see https://tailwindcss.com/docs/dark-mode#toggling-dark-mode-manually
    */
-  customVariants?: {
-    [name: string]: {
+  customVariants?: Record<
+    string,
+    {
       /** The CSS selector to apply to this variant */
       selector: string;
       /** The resolver input to load for this custom variant */
       input: ResolverInput;
-    };
-  };
+    }
+  >;
   /** Control the final CSS variable name */
   variableName?: (defaultName: string, context: VariableNameContext) => string;
 }
 
 /** Flatten an arbitrarily-nested object */
-export function flattenThemeObj(themeObj: Record<string, unknown>): { path: string[]; value: string | string[] }[] {
+export function flattenThemeObj(
+  themeObj: Record<string, unknown>,
+): { path: string[]; value: string | string[] }[] {
   const result: { path: string[]; value: string | string[] }[] = [];
 
   function traverse(obj: Record<string, unknown>, path: string[]) {
     for (const [key, value] of Object.entries(obj)) {
       const newPath = [...path, key];
       if (typeof value === 'string' || Array.isArray(value)) {
-        if (Array.isArray(value) && (value.length === 0 || value.some((v) => typeof v !== 'string'))) {
+        if (
+          Array.isArray(value) &&
+          (value.length === 0 || value.some((v) => typeof v !== 'string'))
+        ) {
           throw new Error(
             `Invalid value at path "${newPath.join('.')}": expected a string or an array of strings, but got ${JSON.stringify(value)}`,
           );
@@ -107,6 +113,83 @@ export function flattenThemeObj(themeObj: Record<string, unknown>): { path: stri
 
   traverse(themeObj, []);
   return result;
+}
+
+/** Metadata namespace this plugin stores descriptions under */
+export const META_KEY = 'plugin-tailwind';
+
+/**
+ * Get a token’s description. Both this plugin and @terrazzo/plugin-css store the
+ * description of the _resolved_ token in metadata, which is more accurate than
+ * the base token for aliases and resolver permutations. Fall back to the base
+ * token otherwise.
+ */
+export function getTokenDescription(token: TokenTransformed): string | undefined {
+  const meta = token.meta as Record<string, { description?: string } | undefined> | undefined;
+  return (
+    meta?.[META_KEY]?.description ?? meta?.['plugin-css']?.description ?? token.token.$description
+  );
+}
+
+/**
+ * Format a token description as a CSS comment. Any `*\/` in the description is
+ * escaped so a description can’t terminate the comment early and break the
+ * generated CSS.
+ */
+export function formatDescriptionComment(description: string, indent = ''): string {
+  const lines = description
+    .replaceAll('*/', String.raw`*\/`)
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (lines.length === 0) {
+    return '';
+  }
+  if (lines.length === 1) {
+    return `/* ${lines[0]} */`;
+  }
+  return `/*\n${lines.map((line) => `${indent} * ${line}`).join('\n')}\n${indent} */`;
+}
+
+/**
+ * For composite (multi-value) tokens, the sub-value that maps to the base
+ * theme variable, per Tailwind conventions. e.g. a typography token mapped to
+ * `text.tiny` generates `--text-tiny` from its font-size, while every other
+ * sub-value uses Tailwind’s double-dash convention (`--text-tiny--line-height`).
+ * @see https://tailwindcss.com/docs/font-size#customizing-your-theme
+ */
+export const BASE_SUB_VALUES: Record<string, string> = {
+  typography: 'font-size',
+};
+
+/**
+ * Format a composite (multi-value) token as Tailwind theme declarations,
+ * using Tailwind’s double-dash convention for sub-values:
+ *
+ * ```css
+ * --text-tiny: 0.625rem;
+ * --text-tiny--line-height: 1.5rem;
+ * --text-tiny--letter-spacing: 0.125rem;
+ * --text-tiny--font-weight: 500;
+ * ```
+ */
+export function formatCompositeDeclarations(
+  localID: string,
+  value: Record<string, string>,
+  $type: string,
+): string[] {
+  const baseSubValue = BASE_SUB_VALUES[$type];
+  const declarations: string[] = [];
+  if (baseSubValue && value[baseSubValue]) {
+    declarations.push(`${localID}: ${value[baseSubValue]};`);
+  }
+  for (const [name, subValue] of Object.entries(value)) {
+    if (name === baseSubValue) {
+      continue;
+    }
+    declarations.push(`${localID}--${name}: ${subValue};`);
+  }
+  return declarations;
 }
 
 export const FILE_HEADER = `/* -------------------------------------------
@@ -177,7 +260,12 @@ export function parseTzAtRule(css: string): TzAtRule | undefined {
     }
 
     // We’ve found a match (not in a comment!) begin the search
-    if (char === '@' && css[i + 1] === 't' && css[i + 2] === 'z' && !/[A-Za-z0-9]/.test(css[i + 3] || '')) {
+    if (
+      char === '@' &&
+      css[i + 1] === 't' &&
+      css[i + 2] === 'z' &&
+      !/[A-Za-z0-9]/.test(css[i + 3] || '')
+    ) {
       start = i;
     }
 
@@ -208,10 +296,13 @@ export function parseTzAtRule(css: string): TzAtRule | undefined {
   // second pass: now that we know where the expression ends, parse the inner body (if any), and extract the inputs
   const bodyRaw = css
     .slice(start + '@tz'.length, end)
-    .replace(/\/\*.*\*\//g, '')
+    .replaceAll(/\/\*.*\*\//g, '')
     .trim();
   // because we ignored parens in parsing, make sure we don’t have mismatched pairs
-  if ((bodyRaw.includes('(') && !bodyRaw.includes(')')) || (!bodyRaw.includes('(') && bodyRaw.includes(')'))) {
+  if (
+    (bodyRaw.includes('(') && !bodyRaw.includes(')')) ||
+    (!bodyRaw.includes('(') && bodyRaw.includes(')'))
+  ) {
     throw syntaxErr;
   }
   const body = bodyRaw

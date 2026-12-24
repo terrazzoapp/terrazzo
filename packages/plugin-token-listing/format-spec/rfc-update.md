@@ -38,7 +38,7 @@ Several things settled since we last touched this thread. Most are simplificatio
 
 ## Why alpha
 
-The format itself is final. The alpha tag is on the reference plugin's *config surface*, not the format. After 1–2 weeks of public alpha use without churn we'll cut `1.0.0` final.
+The format itself is final. The alpha tag is on the reference plugin's _config surface_, not the format. After 1–2 weeks of public alpha use without churn we'll cut `1.0.0` final.
 
 ## Asks
 

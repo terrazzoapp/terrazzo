@@ -1,7 +1,7 @@
 import type * as momoa from '@humanwhocodes/momoa';
 import { getObjMember } from '@terrazzo/json-schema-tools';
 import { isAlias } from '@terrazzo/token-tools';
-import type { LintRule } from '../../../types.js';
+import type { LintRule, LintRuleContext } from '../../../types.js';
 import { docsLink } from '../lib/docs.js';
 
 export const VALID_DIMENSION = 'core/valid-dimension';
@@ -26,7 +26,11 @@ export interface RuleValidDimension {
 }
 
 const rule: LintRule<
-  typeof ERROR_FORMAT | typeof ERROR_LEGACY | typeof ERROR_UNIT | typeof ERROR_VALUE | typeof ERROR_INVALID_PROP,
+  | typeof ERROR_FORMAT
+  | typeof ERROR_LEGACY
+  | typeof ERROR_UNIT
+  | typeof ERROR_VALUE
+  | typeof ERROR_INVALID_PROP,
   RuleValidDimension
 > = {
   meta: {
@@ -57,20 +61,27 @@ const rule: LintRule<
           validateDimension(t.originalValue.$value, {
             node: getObjMember(t.source.node, '$value'),
             filename: t.source.filename,
+            options,
+            report,
           });
           break;
         }
         case 'strokeStyle': {
-          if (typeof t.originalValue.$value === 'object' && Array.isArray(t.originalValue.$value.dashArray)) {
+          if (
+            typeof t.originalValue.$value === 'object' &&
+            Array.isArray(t.originalValue.$value.dashArray)
+          ) {
             const $valueNode = getObjMember(t.source.node, '$value') as momoa.ObjectNode;
             const dashArray = getObjMember($valueNode, 'dashArray') as momoa.ArrayNode;
             for (let i = 0; i < t.originalValue.$value.dashArray.length; i++) {
-              if (isAlias(t.originalValue.$value.dashArray[i] as string)) {
+              if (isAlias(t.originalValue.$value.dashArray[i])) {
                 continue;
               }
               validateDimension(t.originalValue.$value.dashArray[i], {
                 node: dashArray.elements[i]!.value,
                 filename: t.source.filename,
+                options,
+                report,
               });
             }
           }
@@ -79,10 +90,12 @@ const rule: LintRule<
         case 'border': {
           const $valueNode = getObjMember(t.source.node, '$value') as momoa.ObjectNode;
           if (typeof t.originalValue.$value === 'object') {
-            if (t.originalValue.$value.width && !isAlias(t.originalValue.$value.width as string)) {
+            if (t.originalValue.$value.width && !isAlias(t.originalValue.$value.width)) {
               validateDimension(t.originalValue.$value.width, {
                 node: getObjMember($valueNode, 'width'),
                 filename: t.source.filename,
+                options,
+                report,
               });
             }
             if (
@@ -92,12 +105,14 @@ const rule: LintRule<
               const style = getObjMember($valueNode, 'style') as momoa.ObjectNode;
               const dashArray = getObjMember(style, 'dashArray') as momoa.ArrayNode;
               for (let i = 0; i < t.originalValue.$value.style.dashArray.length; i++) {
-                if (isAlias(t.originalValue.$value.style.dashArray[i] as string)) {
+                if (isAlias(t.originalValue.$value.style.dashArray[i])) {
                   continue;
                 }
                 validateDimension(t.originalValue.$value.style.dashArray[i], {
                   node: dashArray.elements[i]!.value,
                   filename: t.source.filename,
+                  options,
+                  report,
                 });
               }
             }
@@ -106,20 +121,30 @@ const rule: LintRule<
         }
         case 'shadow': {
           if (t.originalValue.$value && typeof t.originalValue.$value === 'object') {
-            const $valueNode = getObjMember(t.source.node, '$value') as momoa.ObjectNode | momoa.ArrayNode;
+            const $valueNode = getObjMember(t.source.node, '$value') as
+              | momoa.ObjectNode
+              | momoa.ArrayNode;
             const valueArray = Array.isArray(t.originalValue.$value)
               ? t.originalValue.$value
               : [t.originalValue.$value];
             for (let i = 0; i < valueArray.length; i++) {
               const node =
-                $valueNode.type === 'Array' ? ($valueNode.elements[i]!.value as momoa.ObjectNode) : $valueNode;
+                $valueNode.type === 'Array'
+                  ? ($valueNode.elements[i]!.value as momoa.ObjectNode)
+                  : $valueNode;
+              const value = valueArray[i];
+              if (!value || isAlias(value)) {
+                continue;
+              }
               for (const property of ['offsetX', 'offsetY', 'blur', 'spread'] as const) {
-                if (isAlias(valueArray[i]![property] as string)) {
+                if (isAlias(value[property])) {
                   continue;
                 }
-                validateDimension(valueArray[i]![property], {
+                validateDimension(value[property], {
                   node: getObjMember(node, property),
                   filename: t.source.filename,
+                  options,
+                  report,
                 });
               }
             }
@@ -132,15 +157,18 @@ const rule: LintRule<
             for (const property of ['fontSize', 'lineHeight', 'letterSpacing'] as const) {
               if (property in t.originalValue.$value) {
                 if (
-                  isAlias(t.originalValue.$value[property] as string) ||
+                  isAlias(t.originalValue.$value[property]) ||
                   // special case: lineHeight may be a number
-                  (property === 'lineHeight' && typeof t.originalValue.$value[property] === 'number')
+                  (property === 'lineHeight' &&
+                    typeof t.originalValue.$value[property] === 'number')
                 ) {
                   continue;
                 }
                 validateDimension(t.originalValue.$value[property], {
                   node: getObjMember($valueNode, property),
                   filename: t.source.filename,
+                  options,
+                  report,
                 });
               }
             }
@@ -148,52 +176,76 @@ const rule: LintRule<
           break;
         }
       }
-
-      function validateDimension(value: unknown, { node, filename }: { node?: momoa.AnyNode; filename?: string }) {
-        if (value && typeof value === 'object') {
-          for (const key of Object.keys(value)) {
-            if (!['value', 'unit'].includes(key)) {
-              report({
-                messageId: ERROR_INVALID_PROP,
-                data: { key: JSON.stringify(key) },
-                node: getObjMember(node as momoa.ObjectNode, key) ?? node,
-                filename,
-              });
-            }
-          }
-
-          const { unit, value: numValue } = value as Record<string, any>;
-          if (!('value' in value || 'unit' in value)) {
-            report({ messageId: ERROR_FORMAT, data: { value }, node, filename });
-            return;
-          }
-          if (!options.allowedUnits!.includes(unit)) {
-            report({
-              messageId: ERROR_UNIT,
-              data: {
-                unit,
-                allowed: new Intl.ListFormat('en-us', { type: 'disjunction' }).format(options.allowedUnits!),
-              },
-              node: getObjMember(node as momoa.ObjectNode, 'unit') ?? node,
-              filename,
-            });
-          }
-          if (!Number.isFinite(numValue)) {
-            report({
-              messageId: ERROR_VALUE,
-              data: { value },
-              node: getObjMember(node as momoa.ObjectNode, 'value') ?? node,
-              filename,
-            });
-          }
-        } else if (typeof value === 'string' && !options.legacyFormat) {
-          report({ messageId: ERROR_LEGACY, node, filename });
-        } else {
-          report({ messageId: ERROR_FORMAT, data: { value }, node, filename });
-        }
-      }
     }
   },
 };
+
+type Context = LintRuleContext<
+  | typeof ERROR_FORMAT
+  | typeof ERROR_LEGACY
+  | typeof ERROR_UNIT
+  | typeof ERROR_VALUE
+  | typeof ERROR_INVALID_PROP,
+  RuleValidDimension
+>;
+
+function validateDimension(
+  value: unknown,
+  {
+    node,
+    filename,
+    options,
+    report,
+  }: {
+    node?: momoa.AnyNode;
+    filename?: string;
+    options: Context['options'];
+    report: Context['report'];
+  },
+) {
+  if (value && typeof value === 'object') {
+    for (const key of Object.keys(value)) {
+      if (!['value', 'unit'].includes(key)) {
+        report({
+          messageId: ERROR_INVALID_PROP,
+          data: { key: JSON.stringify(key) },
+          node: getObjMember(node as momoa.ObjectNode, key) ?? node,
+          filename,
+        });
+      }
+    }
+
+    const { unit, value: numValue } = value as Record<string, any>;
+    if (!('value' in value || 'unit' in value)) {
+      report({ messageId: ERROR_FORMAT, data: { value }, node, filename });
+      return;
+    }
+    if (!options.allowedUnits!.includes(unit)) {
+      report({
+        messageId: ERROR_UNIT,
+        data: {
+          unit,
+          allowed: new Intl.ListFormat('en-us', { type: 'disjunction' }).format(
+            options.allowedUnits!,
+          ),
+        },
+        node: getObjMember(node as momoa.ObjectNode, 'unit') ?? node,
+        filename,
+      });
+    }
+    if (!Number.isFinite(numValue)) {
+      report({
+        messageId: ERROR_VALUE,
+        data: { value },
+        node: getObjMember(node as momoa.ObjectNode, 'value') ?? node,
+        filename,
+      });
+    }
+  } else if (typeof value === 'string' && !options.legacyFormat) {
+    report({ messageId: ERROR_LEGACY, node, filename });
+  } else {
+    report({ messageId: ERROR_FORMAT, data: { value }, node, filename });
+  }
+}
 
 export default rule;

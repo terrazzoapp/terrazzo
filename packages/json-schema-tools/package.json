@@ -1,6 +1,6 @@
 {
   "name": "@terrazzo/json-schema-tools",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Bundle JSON Schema documents and tools for resolving $refs.",
   "type": "module",
   "keywords": [
@@ -31,13 +31,12 @@
   },
   "license": "MIT",
   "scripts": {
-    "build": "rolldown -c && attw --profile esm-only --pack .",
+    "build": "tsc -b tsconfig.build.json && attw --profile esm-only --pack .",
+    "dev": "tsc -b tsconfig.build.json -w",
     "bench": "vitest bench",
-    "dev": "rolldown --watch -c",
-    "format": "biome check --fix --unsafe .",
-    "lint": "pnpm --filter @terrazzo/json-schema-tools run \"/^lint:(js|ts)/\"",
-    "lint:js": "biome check .",
-    "lint:ts": "tsc --noEmit",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "lint": "oxlint --quiet && oxfmt --check && tsc --noEmit",
     "test": "vitest run"
   },
   "peerDependencies": {

@@ -16,7 +16,7 @@ A single non-aliased color token, no resolver, no modes, no platforms beyond CSS
 {
   "meta": {
     "version": 1,
-    "authoringTool": "Terrazzo"
+    "authoringTool": "Terrazzo",
   },
   "data": [
     {
@@ -24,8 +24,8 @@ A single non-aliased color token, no resolver, no modes, no platforms beyond CSS
       "$type": "color",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.66, 0.20, 0.20],
-        "alpha": 1
+        "components": [0.66, 0.2, 0.2],
+        "alpha": 1,
       },
       "$extensions": {
         "listing": {
@@ -35,17 +35,18 @@ A single non-aliased color token, no resolver, no modes, no platforms beyond CSS
             "$ref": "tokens.json#/color/brand/500",
             "loc": {
               "start": { "line": 5, "column": 14, "offset": 64 },
-              "end":   { "line": 9, "column": 8,  "offset": 134 }
-            }
-          }
-        }
-      }
-    }
-  ]
+              "end": { "line": 9, "column": 8, "offset": 134 },
+            },
+          },
+        },
+      },
+    },
+  ],
 }
 ```
 
 Notes:
+
 - `meta.modes`, `meta.platforms`, `meta.groups`, `meta.sourceOfTruth` all omitted — none apply.
 - `platforms` under the token is empty: the producer was configured without any platforms, so no per-platform mapping is generated. The token still has identity, value, and source provenance.
 - `source.via` is absent: no `resolver.json` was used.
@@ -64,25 +65,25 @@ A multi-platform, multi-mode listing with aliases, group descriptions, modifier-
         "name": "theme",
         "values": ["light", "dark"],
         "default": "light",
-        "description": "Color theme matching user device preferences"
+        "description": "Color theme matching user device preferences",
       },
       {
         "name": "device",
         "values": ["mobile", "desktop"],
-        "description": "Device size category"
-      }
+        "description": "Device size category",
+      },
     ],
     "platforms": {
-      "css":   { "description": "Tokens built as CSS variables for the developers" },
-      "figma": { "description": "Figma variables curated by the design system team" }
+      "css": { "description": "Tokens built as CSS variables for the developers" },
+      "figma": { "description": "Figma variables curated by the design system team" },
     },
     "groups": {
-      "color":            { "description": "All color tokens" },
-      "color.brand":      { "description": "Brand-defined palette" },
-      "typography.body":  { "description": "Body text styles" },
-      "color.legacy":     { "deprecated": "use color.modern instead" }
+      "color": { "description": "All color tokens" },
+      "color.brand": { "description": "Brand-defined palette" },
+      "typography.body": { "description": "Body text styles" },
+      "color.legacy": { "deprecated": "use color.modern instead" },
     },
-    "sourceOfTruth": "figma"
+    "sourceOfTruth": "figma",
   },
   "data": [
     {
@@ -91,39 +92,39 @@ A multi-platform, multi-mode listing with aliases, group descriptions, modifier-
       "$description": "Brand primary",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.66, 0.20, 0.20],
-        "alpha": 1
+        "components": [0.66, 0.2, 0.2],
+        "alpha": 1,
       },
       "$extensions": {
         "listing": {
           "platforms": {
-            "css":   { "name": "--color-brand-500", "value": "#a83232" },
-            "figma": { "name": "color/brand/500" }
+            "css": { "name": "--color-brand-500", "value": "#a83232" },
+            "figma": { "name": "color/brand/500" },
           },
           "previewValue": "#a83232",
           "source": {
             "$ref": "base/colors.json#/color/brand/500",
-            "via":  "#/sets/brand",
+            "via": "#/sets/brand",
             "loc": {
               "start": { "line": 21, "column": 14, "offset": 556 },
-              "end":   { "line": 28, "column": 8,  "offset": 770 }
-            }
-          }
-        }
-      }
+              "end": { "line": 28, "column": 8, "offset": 770 },
+            },
+          },
+        },
+      },
     },
     {
       "$name": "color.semantic.fg",
       "$type": "color",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.66, 0.20, 0.20],
-        "alpha": 1
+        "components": [0.66, 0.2, 0.2],
+        "alpha": 1,
       },
       "$extensions": {
         "listing": {
           "platforms": {
-            "css":   { "name": "--color-semantic-fg", "value": "#a83232" }
+            "css": { "name": "--color-semantic-fg", "value": "#a83232" },
           },
           "mode": "light",
           "subtype": "fgColor",
@@ -131,14 +132,14 @@ A multi-platform, multi-mode listing with aliases, group descriptions, modifier-
           "previewValue": "#a83232",
           "source": {
             "$ref": "theme/light.json#/color/semantic/fg",
-            "via":  "#/modifiers/theme/contexts/light",
+            "via": "#/modifiers/theme/contexts/light",
             "loc": {
               "start": { "line": 8, "column": 12, "offset": 142 },
-              "end":   { "line": 8, "column": 38, "offset": 168 }
-            }
-          }
-        }
-      }
+              "end": { "line": 8, "column": 38, "offset": 168 },
+            },
+          },
+        },
+      },
     },
     {
       "$name": "color.semantic.fg",
@@ -146,12 +147,12 @@ A multi-platform, multi-mode listing with aliases, group descriptions, modifier-
       "$value": {
         "colorSpace": "srgb",
         "components": [1, 1, 1],
-        "alpha": 1
+        "alpha": 1,
       },
       "$extensions": {
         "listing": {
           "platforms": {
-            "css":   { "name": "--color-semantic-fg", "value": "#ffffff" }
+            "css": { "name": "--color-semantic-fg", "value": "#ffffff" },
           },
           "mode": "dark",
           "subtype": "fgColor",
@@ -160,14 +161,14 @@ A multi-platform, multi-mode listing with aliases, group descriptions, modifier-
           "previewValue": "#ffffff",
           "source": {
             "$ref": "theme/dark.json#/color/semantic/fg",
-            "via":  "#/modifiers/theme/contexts/dark",
+            "via": "#/modifiers/theme/contexts/dark",
             "loc": {
               "start": { "line": 8, "column": 12, "offset": 142 },
-              "end":   { "line": 8, "column": 38, "offset": 168 }
-            }
-          }
-        }
-      }
+              "end": { "line": 8, "column": 38, "offset": 168 },
+            },
+          },
+        },
+      },
     },
     {
       "$name": "color.legacy.danger",
@@ -175,7 +176,7 @@ A multi-platform, multi-mode listing with aliases, group descriptions, modifier-
       "$value": {
         "colorSpace": "srgb",
         "components": [1, 0, 0],
-        "alpha": 1
+        "alpha": 1,
       },
       "$deprecated": "use color.semantic.danger instead",
       "$extensions": {
@@ -184,26 +185,27 @@ A multi-platform, multi-mode listing with aliases, group descriptions, modifier-
             "css": {
               "name": "--color-legacy-danger",
               "value": "#ff0000",
-              "deprecated": "use --color-semantic-danger instead"
-            }
+              "deprecated": "use --color-semantic-danger instead",
+            },
           },
           "previewValue": "#ff0000",
           "source": {
             "$ref": "base/colors.json#/color/legacy/danger",
-            "via":  "#/sets/brand",
+            "via": "#/sets/brand",
             "loc": {
               "start": { "line": 32, "column": 14, "offset": 884 },
-              "end":   { "line": 39, "column": 8,  "offset": 1012 }
-            }
-          }
-        }
-      }
-    }
-  ]
+              "end": { "line": 39, "column": 8, "offset": 1012 },
+            },
+          },
+        },
+      },
+    },
+  ],
 }
 ```
 
 Notes:
+
 - The semantic FG token appears twice — once per mode (`light` and `dark`). The `dark` entry overrides the global `sourceOfTruth: "figma"` to declare that the dark variant is dev-curated.
 - The CSS plugin contributed both `name` and `value` for tokens it built.
 - `aliasChain` is per-mode: the light entry aliases `color.brand.500`; the dark entry aliases `color.white`.

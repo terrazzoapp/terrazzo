@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  generateShorthand,
   makeCSSVar,
-  type TransformCSSValueOptions,
   transformBoolean,
   transformColor,
   transformCSSValue,
+  type TransformCSSValueOptions,
   transformCubicBezier,
   transformDimension,
   transformDuration,
@@ -38,7 +39,7 @@ describe('makeCSSVar', () => {
         want: { success: '--typography-heading2' },
       },
     ],
-    ['emojis', { given: ['--🤡\\_'], want: { success: '--🤡' } }],
+    ['emojis', { given: [String.raw`--🤡\_`], want: { success: '--🤡' } }],
     [
       'ramp-pale_purple-500',
       {
@@ -65,8 +66,8 @@ describe('makeCSSVar', () => {
     let result: typeof want.success;
     try {
       result = makeCSSVar(...given);
-    } catch (err) {
-      expect((err as Error).message).toBe(want.error);
+    } catch (error) {
+      expect((error as Error).message).toBe(want.error);
     }
     expect(result).toEqual(want.success);
   });
@@ -81,7 +82,10 @@ describe('transformCSSValue', () => {
           {
             id: 'color.blue.6',
             $type: 'color',
-            originalValue: { $type: 'color', $value: { colorSpace: 'srgb', components: [0, 0, 1] } },
+            originalValue: {
+              $type: 'color',
+              $value: { colorSpace: 'srgb', components: [0, 0, 1] },
+            },
             $value: { colorSpace: 'srgb', components: [0, 0, 1], alpha: 1 },
             mode: {
               '.': {
@@ -104,13 +108,19 @@ describe('transformCSSValue', () => {
           {
             id: 'color.blue.6',
             $type: 'color',
-            originalValue: { $type: 'color', $value: { colorSpace: 'lab', components: [80, -75, 100] } },
+            originalValue: {
+              $type: 'color',
+              $value: { colorSpace: 'lab', components: [80, -75, 100] },
+            },
             $value: { colorSpace: 'lab', components: [80, -75, 100], alpha: 1 },
             mode: {
               '.': {
                 id: 'color.blue.6',
                 $type: 'color',
-                originalValue: { $type: 'color', $value: { colorSpace: 'lab', components: [80, -75, 100] } },
+                originalValue: {
+                  $type: 'color',
+                  $value: { colorSpace: 'lab', components: [80, -75, 100] },
+                },
                 $value: { colorSpace: 'lab', components: [80, -75, 100], alpha: 1 },
               },
             },
@@ -204,8 +214,8 @@ describe('transformCSSValue', () => {
     let result: typeof want.success;
     try {
       result = transformCSSValue(...given);
-    } catch (err) {
-      expect((err as Error).message).toBe(want.error);
+    } catch (error) {
+      expect((error as Error).message).toBe(want.error);
     }
     expect(result).toEqual(want.success);
   });
@@ -232,15 +242,18 @@ describe('transformBoolean', () => {
     let result: typeof want.success;
     try {
       result = transformBoolean(...given);
-    } catch (err) {
-      expect((err as Error).message).toBe(want.error);
+    } catch (error) {
+      expect((error as Error).message).toBe(want.error);
     }
     expect(result).toEqual(want.success);
   });
 });
 
 describe('transformColor', () => {
-  const tests: Test<[any, TransformCSSValueOptions], string | RegExp | Record<string, string | RegExp>>[] = [
+  const tests: Test<
+    [any, TransformCSSValueOptions],
+    string | RegExp | Record<string, string | RegExp>
+  >[] = [
     [
       'string',
       {
@@ -251,14 +264,20 @@ describe('transformColor', () => {
     [
       'srgb',
       {
-        given: [{ $value: { colorSpace: 'srgb', components: [0.4, 0.2, 0.6] } }, { tokensSet: {}, permutation: {} }],
+        given: [
+          { $value: { colorSpace: 'srgb', components: [0.4, 0.2, 0.6] } },
+          { tokensSet: {}, permutation: {} },
+        ],
         want: { success: 'rgb(40% 20% 60%)' },
       },
     ],
     [
       'a98-rgb',
       {
-        given: [{ $value: { colorSpace: 'a98-rgb', components: [0.4, 0.2, 0.6] } }, { tokensSet: {}, permutation: {} }],
+        given: [
+          { $value: { colorSpace: 'a98-rgb', components: [0.4, 0.2, 0.6] } },
+          { tokensSet: {}, permutation: {} },
+        ],
         want: { success: 'color(a98-rgb 0.4 0.2 0.6)' },
       },
     ],
@@ -295,21 +314,30 @@ describe('transformColor', () => {
     [
       'rec2020',
       {
-        given: [{ $value: { colorSpace: 'rec2020', components: [0.4, 0.2, 0.6] } }, { tokensSet: {}, permutation: {} }],
+        given: [
+          { $value: { colorSpace: 'rec2020', components: [0.4, 0.2, 0.6] } },
+          { tokensSet: {}, permutation: {} },
+        ],
         want: { success: 'color(rec2020 0.4 0.2 0.6)' },
       },
     ],
     [
       'hsl',
       {
-        given: [{ $value: { colorSpace: 'hsl', components: [218, 50, 67] } }, { tokensSet: {}, permutation: {} }],
+        given: [
+          { $value: { colorSpace: 'hsl', components: [218, 50, 67] } },
+          { tokensSet: {}, permutation: {} },
+        ],
         want: { success: 'hsl(218 50% 67%)' },
       },
     ],
     [
       'hwb',
       {
-        given: [{ $value: { colorSpace: 'hwb', components: [45, 40, 80] } }, { tokensSet: {}, permutation: {} }],
+        given: [
+          { $value: { colorSpace: 'hwb', components: [45, 40, 80] } },
+          { tokensSet: {}, permutation: {} },
+        ],
         want: { success: 'hwb(45 40% 80%)' },
       },
     ],
@@ -463,9 +491,42 @@ describe('transformColor', () => {
       },
     ],
     [
+      'oklch (none hue)',
+      {
+        given: [
+          { $value: { colorSpace: 'oklch', components: [0.6, 0, 'none'] } },
+          { tokensSet: {}, permutation: {} },
+        ],
+        want: { success: 'oklch(60% 0 none)' },
+      },
+    ],
+    [
+      'hsl (none hue)',
+      {
+        given: [
+          { $value: { colorSpace: 'hsl', components: ['none', 0, 100] } },
+          { tokensSet: {}, permutation: {} },
+        ],
+        want: { success: 'hsl(none 0% 100%)' },
+      },
+    ],
+    [
+      'srgb (none component)',
+      {
+        given: [
+          { $value: { colorSpace: 'srgb', components: [1, 'none', 0] } },
+          { tokensSet: {}, permutation: {} },
+        ],
+        want: { success: 'rgb(100% none 0%)' },
+      },
+    ],
+    [
       'unknown colorSpace',
       {
-        given: [{ $value: { colorSpace: 'bad', components: [0.1, 0.1, 0.1] } }, { tokensSet: {}, permutation: {} }],
+        given: [
+          { $value: { colorSpace: 'bad', components: [0.1, 0.1, 0.1] } },
+          { tokensSet: {}, permutation: {} },
+        ],
         want: {
           error: 'Invalid color space "bad".',
         },
@@ -476,8 +537,8 @@ describe('transformColor', () => {
     let result: typeof want.success;
     try {
       result = transformColor(...given);
-    } catch (err) {
-      expect((err as Error).message).toBe(want.error);
+    } catch (error) {
+      expect((error as Error).message).toBe(want.error);
     }
     if (typeof result === 'string') {
       expect(result).toMatch(want.success as string);
@@ -501,8 +562,8 @@ describe('transformCubicBezier', () => {
     let result: typeof want.success;
     try {
       result = transformCubicBezier(...given);
-    } catch (err) {
-      expect((err as Error).message).toBe(want.error);
+    } catch (error) {
+      expect((error as Error).message).toBe(want.error);
     }
     expect(result).toEqual(want.success);
   });
@@ -525,6 +586,34 @@ describe('transformDimension', () => {
       },
     ],
     [
+      '0px',
+      {
+        given: [{ $value: { value: 0, unit: 'px' } }, { tokensSet: {}, permutation: {} }],
+        want: { success: '0px' },
+      },
+    ],
+    [
+      '0rem',
+      {
+        given: [{ $value: { value: 0, unit: 'rem' } }, { tokensSet: {}, permutation: {} }],
+        want: { success: '0rem' },
+      },
+    ],
+    [
+      'legacy string value',
+      {
+        given: [{ $value: '1rem' }, { tokensSet: {}, permutation: {} }],
+        want: { success: '1rem' },
+      },
+    ],
+    [
+      'bare number value',
+      {
+        given: [{ $value: 0 }, { tokensSet: {}, permutation: {} }],
+        want: { success: '0' },
+      },
+    ],
+    [
       '0.75em',
       {
         given: [{ $value: { value: 0.75, unit: 'em' } }, { tokensSet: {}, permutation: {} }],
@@ -536,8 +625,8 @@ describe('transformDimension', () => {
     let result: typeof want.success;
     try {
       result = transformDimension(...given);
-    } catch (err) {
-      expect((err as Error).message).toBe(want.error);
+    } catch (error) {
+      expect((error as Error).message).toBe(want.error);
     }
     expect(result).toEqual(want.success);
   });
@@ -564,8 +653,8 @@ describe('transformDuration', () => {
     let result: typeof want.success;
     try {
       result = transformDuration(...given);
-    } catch (err) {
-      expect((err as Error).message).toBe(want.error);
+    } catch (error) {
+      expect((error as Error).message).toBe(want.error);
     }
     expect(result).toEqual(want.success);
   });
@@ -600,13 +689,67 @@ describe('transformGradient', () => {
         },
       },
     ],
+    [
+      'rounds IEEE-754 noise from naked `100 * position`',
+      {
+        given: [
+          {
+            $value: [
+              {
+                color: { colorSpace: 'srgb', components: [1, 0, 0], alpha: 1 },
+                position: 0,
+              },
+              {
+                color: { colorSpace: 'srgb', components: [0, 1, 0], alpha: 1 },
+                position: 0.55,
+              },
+              {
+                color: { colorSpace: 'srgb', components: [0, 0, 1], alpha: 1 },
+                position: 1,
+              },
+            ],
+          },
+          { tokensSet: {}, permutation: {} },
+        ],
+        want: {
+          success: 'rgb(100% 0% 0%) 0%, rgb(0% 100% 0%) 55%, rgb(0% 0% 100%) 100%',
+        },
+      },
+    ],
+    [
+      'preserves authored 3-decimal precision',
+      {
+        given: [
+          {
+            $value: [
+              {
+                color: { colorSpace: 'srgb', components: [0, 0, 0], alpha: 1 },
+                position: 0,
+              },
+              {
+                color: { colorSpace: 'srgb', components: [0.5, 0.5, 0.5], alpha: 1 },
+                position: 1 / 3,
+              },
+              {
+                color: { colorSpace: 'srgb', components: [1, 1, 1], alpha: 1 },
+                position: 1,
+              },
+            ],
+          },
+          { tokensSet: {}, permutation: {} },
+        ],
+        want: {
+          success: 'rgb(0% 0% 0%) 0%, rgb(50% 50% 50%) 33.333%, rgb(100% 100% 100%) 100%',
+        },
+      },
+    ],
   ];
   it.each(tests)('%s', (_, { given, want }) => {
     let result: typeof want.success;
     try {
       result = transformGradient(...given);
-    } catch (err) {
-      expect((err as Error).message).toBe(want.error);
+    } catch (error) {
+      expect((error as Error).message).toBe(want.error);
     }
     expect(result).toEqual(want.success);
   });
@@ -627,8 +770,8 @@ describe('transformFontWeight', () => {
     let result: typeof want.success;
     try {
       result = transformFontWeight(...given);
-    } catch (err) {
-      expect((err as Error).message).toBe(want.error);
+    } catch (error) {
+      expect((error as Error).message).toBe(want.error);
     }
     expect(result).toEqual(want.success);
   });
@@ -649,8 +792,8 @@ describe('transformNumber', () => {
     let result: typeof want.success;
     try {
       result = transformNumber(...given);
-    } catch (err) {
-      expect((err as Error).message).toBe(want.error);
+    } catch (error) {
+      expect((error as Error).message).toBe(want.error);
     }
     expect(result).toEqual(want.success);
   });
@@ -680,7 +823,7 @@ describe('transformShadow', () => {
           },
           { tokensSet: {}, permutation: {} },
         ],
-        want: { success: '0 0.25rem 0.5rem 0 rgb(0% 0% 0% / 0.1)' },
+        want: { success: '0px 0.25rem 0.5rem rgb(0% 0% 0% / 0.1)' },
       },
     ],
     [
@@ -698,14 +841,64 @@ describe('transformShadow', () => {
                 offsetX: { value: 0, unit: 'px' },
                 offsetY: { value: 0.25, unit: 'rem' },
                 blur: { value: 0.5, unit: 'rem' },
-                spread: { value: 0, unit: 'px' },
+                spread: { value: 0, unit: 'rem' },
                 inset: true,
               },
             ],
           } as any,
           { tokensSet: {}, permutation: {} },
         ],
-        want: { success: 'inset 0 0.25rem 0.5rem 0 rgb(0% 0% 0% / 0.1)' },
+        want: { success: 'inset 0px 0.25rem 0.5rem rgb(0% 0% 0% / 0.1)' },
+      },
+    ],
+    [
+      'zero-blur, zero-spread',
+      {
+        given: [
+          {
+            $value: [
+              {
+                color: {
+                  colorSpace: 'srgb',
+                  components: [0, 0, 0],
+                  alpha: 0.1,
+                },
+                offsetX: { value: 0, unit: 'px' },
+                offsetY: { value: 0.25, unit: 'rem' },
+                blur: { value: 0, unit: 'rem' },
+                spread: { value: 0, unit: 'rem' },
+                inset: false,
+              },
+            ],
+          } as any,
+          { tokensSet: {}, permutation: {} },
+        ],
+        want: { success: '0px 0.25rem rgb(0% 0% 0% / 0.1)' },
+      },
+    ],
+    [
+      'zero-blur, non-zero-spread',
+      {
+        given: [
+          {
+            $value: [
+              {
+                color: {
+                  colorSpace: 'srgb',
+                  components: [0, 0, 0],
+                  alpha: 0.1,
+                },
+                offsetX: { value: 0, unit: 'px' },
+                offsetY: { value: 0.25, unit: 'rem' },
+                blur: { value: 0, unit: 'rem' },
+                spread: { value: 0.5, unit: 'rem' },
+                inset: false,
+              },
+            ],
+          } as any,
+          { tokensSet: {}, permutation: {} },
+        ],
+        want: { success: '0px 0.25rem 0rem 0.5rem rgb(0% 0% 0% / 0.1)' },
       },
     ],
     [
@@ -743,7 +936,7 @@ describe('transformShadow', () => {
           { tokensSet: {}, permutation: {} },
         ],
         want: {
-          success: '0 0.25rem 0.5rem 0 rgb(0% 0% 0% / 0.05), 0 0.5rem 1rem 0 rgb(0% 0% 0% / 0.05)',
+          success: '0px 0.25rem 0.5rem rgb(0% 0% 0% / 0.05), 0px 0.5rem 1rem rgb(0% 0% 0% / 0.05)',
         },
       },
     ],
@@ -753,8 +946,8 @@ describe('transformShadow', () => {
     let result: typeof want.success;
     try {
       result = transformShadow(...given);
-    } catch (err) {
-      expect((err as Error).message).toBe(want.error);
+    } catch (error) {
+      expect((error as Error).message).toBe(want.error);
     }
     expect(result).toEqual(want.success);
   });
@@ -768,7 +961,13 @@ describe('transformTypography', () => {
         given: [
           {
             $value: {
-              fontFamily: ['Helvetica Neue', 'Helvetica', '-apple-system', 'system-ui', 'sans-serif'],
+              fontFamily: [
+                'Helvetica Neue',
+                'Helvetica',
+                '-apple-system',
+                'system-ui',
+                'sans-serif',
+              ],
               fontSize: { value: 16, unit: 'px' },
               fontStyle: 'italic',
               fontVariant: 'small-caps',
@@ -834,15 +1033,208 @@ describe('transformTypography', () => {
         },
       },
     ],
+    [
+      'keyword subvalues',
+      {
+        given: [
+          {
+            $value: {
+              fontSize: 'inherit',
+              letterSpacing: 'normal',
+              lineHeight: 'normal',
+            },
+          },
+          { tokensSet: {}, permutation: {} },
+        ],
+        want: {
+          success: {
+            'font-size': 'inherit',
+            'letter-spacing': 'normal',
+            'line-height': 'normal',
+          },
+        },
+      },
+    ],
+    [
+      'legacy string dimensions',
+      {
+        given: [
+          {
+            $value: {
+              fontSize: '1rem',
+              letterSpacing: '0.125em',
+              lineHeight: '1.5',
+            },
+          },
+          { tokensSet: {}, permutation: {} },
+        ],
+        want: {
+          success: {
+            'font-size': '1rem',
+            'letter-spacing': '0.125em',
+            'line-height': '1.5',
+          },
+        },
+      },
+    ],
+    [
+      'numeric lineHeight stays unitless',
+      {
+        given: [
+          {
+            $value: {
+              fontSize: { value: 16, unit: 'px' },
+              lineHeight: 1.5,
+            },
+          },
+          { tokensSet: {}, permutation: {} },
+        ],
+        want: {
+          success: {
+            'font-size': '16px',
+            'line-height': '1.5',
+          },
+        },
+      },
+    ],
+    [
+      'bare numeric letterSpacing',
+      {
+        given: [
+          {
+            $value: {
+              letterSpacing: 0,
+            },
+          },
+          { tokensSet: {}, permutation: {} },
+        ],
+        want: {
+          success: {
+            'letter-spacing': '0',
+          },
+        },
+      },
+    ],
   ];
 
   it.each(tests)('%s', (_, { given, want }) => {
     let result: typeof want.success;
     try {
       result = transformTypography(...given);
-    } catch (err) {
-      expect((err as Error).message).toBe(want.error);
+    } catch (error) {
+      expect((error as Error).message).toBe(want.error);
     }
     expect(result).toEqual(want.success);
+  });
+
+  it('passes kebab-case sub-token id and SubValueAliasContext when aliasing typography', () => {
+    const parentToken = {
+      id: 'font.bodyText',
+      $type: 'typography',
+      $value: {
+        fontFamily: ['Inter'],
+        fontSize: { value: 16, unit: 'px' },
+      },
+    } as any;
+    const seen: { id: string; parentId?: string; subValueName?: string }[] = [];
+    const result = transformTypography(
+      {
+        id: 'card.labelFont',
+        $type: 'typography',
+        $value: parentToken.$value,
+        aliasChain: ['font.bodyText'],
+      } as any,
+      {
+        tokensSet: { 'font.bodyText': parentToken },
+        permutation: {},
+        transformAlias: (subToken, subValue) => {
+          seen.push({
+            id: subToken.id,
+            parentId: subValue?.parentToken.id,
+            subValueName: subValue?.subValueName,
+          });
+          return subValue
+            ? `var(--ds_${subValue.parentToken.id.replaceAll('.', '__')}__${subValue.subValueName})`
+            : `var(--ds_${subToken.id.replaceAll('.', '__')})`;
+        },
+      },
+    );
+
+    expect(seen).toEqual([
+      { id: 'font.bodyText-font-family', parentId: 'font.bodyText', subValueName: 'font-family' },
+      { id: 'font.bodyText-font-size', parentId: 'font.bodyText', subValueName: 'font-size' },
+    ]);
+    expect(result).toEqual({
+      'font-family': 'var(--ds_font__bodyText__font-family)',
+      'font-size': 'var(--ds_font__bodyText__font-size)',
+    });
+  });
+});
+
+describe('generateShorthand', () => {
+  const typographyToken = {
+    $type: 'typography',
+    $value: {
+      'font-family': '"Inter", sans-serif',
+      'font-size': '16px',
+      'font-weight': '400',
+      'line-height': '1.5',
+    },
+  } as any;
+
+  it('preserves custom localID without re-normalizing', () => {
+    expect(
+      generateShorthand({
+        token: typographyToken,
+        localID: '--ds_typography__bodyText',
+      }),
+    ).toBe(
+      'var(--ds_typography__bodyText-font-weight) var(--ds_typography__bodyText-font-size)/var(--ds_typography__bodyText-line-height) var(--ds_typography__bodyText-font-family)',
+    );
+  });
+
+  it('uses subValueVariableName for typography shorthand', () => {
+    expect(
+      generateShorthand({
+        token: typographyToken,
+        localID: '--ds_typography__bodyText',
+        subValueVariableName: (variableName, subValueName) => `${variableName}__${subValueName}`,
+      }),
+    ).toBe(
+      'var(--ds_typography__bodyText__font-weight) var(--ds_typography__bodyText__font-size)/var(--ds_typography__bodyText__line-height) var(--ds_typography__bodyText__font-family)',
+    );
+  });
+
+  it('uses subValueVariableName for transition shorthand', () => {
+    expect(
+      generateShorthand({
+        token: { $type: 'transition', $value: {} } as any,
+        localID: '--ds_motion__fast',
+        subValueVariableName: (variableName, subValueName) => `${variableName}__${subValueName}`,
+      }),
+    ).toBe(
+      'var(--ds_motion__fast__duration) var(--ds_motion__fast__delay) var(--ds_motion__fast__timing-function)',
+    );
+  });
+
+  it('normalizes raw token IDs that do not start with --', () => {
+    expect(
+      generateShorthand({
+        token: typographyToken,
+        localID: 'typography.bodyText',
+      }),
+    ).toBe(
+      'var(--typography-body-text-font-weight) var(--typography-body-text-font-size)/var(--typography-body-text-line-height) var(--typography-body-text-font-family)',
+    );
+  });
+
+  it('omits typography shorthand when omitTypographyShorthand is true', () => {
+    expect(
+      generateShorthand({
+        token: typographyToken,
+        localID: '--ds_typography__bodyText',
+        omitTypographyShorthand: true,
+      }),
+    ).toBeUndefined();
   });
 });

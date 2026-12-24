@@ -81,7 +81,10 @@ const rule: LintRule<
         }
         case 'gradient': {
           for (let stopI = 0; stopI < t.$value.length; stopI++) {
-            if (!t.partialAliasOf?.[stopI]?.color && !inGamut(tokenToColor(t.$value[stopI]!.color), options.gamut)) {
+            if (
+              !t.partialAliasOf?.[stopI]?.color &&
+              !inGamut(tokenToColor(t.$value[stopI]!.color), options.gamut)
+            ) {
               report({
                 messageId: ERROR_GRADIENT,
                 data: { id: t.id, gamut: options.gamut },
@@ -94,8 +97,12 @@ const rule: LintRule<
         }
         case 'shadow': {
           for (let shadowI = 0; shadowI < t.$value.length; shadowI++) {
+            const partialAlias = t.partialAliasOf?.[shadowI];
+            if (partialAlias && (typeof partialAlias === 'string' || partialAlias.color)) {
+              continue;
+            }
             if (
-              !t.partialAliasOf?.[shadowI]?.color &&
+              // oxlint-disable-next-line no-non-null-assertion
               !inGamut(tokenToColor(t.$value[shadowI]!.color), options.gamut)
             ) {
               report({

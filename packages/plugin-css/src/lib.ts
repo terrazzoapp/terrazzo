@@ -1,6 +1,5 @@
-import type { TokenNormalized, TokenTransformed } from '@terrazzo/parser';
+import type { Logger, TokenNormalized, TokenTransformed } from '@terrazzo/parser';
 import { CachedWildcardMatcher } from '@terrazzo/token-tools';
-
 import type { TransformCSSValueOptions } from '@terrazzo/token-tools/css';
 
 export type UtilityCSSGroup = 'bg' | 'border' | 'font' | 'layout' | 'shadow' | 'text';
@@ -74,6 +73,24 @@ export interface CSSPluginOptions {
    * @default false
    */
   propertyDefinitions?: boolean;
+  /**
+   * Do not generate CSS shorthand declarations for typography tokens.
+   *
+   * Note that individual, per-subvalue declarations will still be generated for these tokens.
+   * @default false
+   */
+  omitTypographyShorthand?: boolean;
+  /**
+   * Control how sub value names are appended to the CSS variable name.
+   *
+   * By default, sub value names are appended as is with a hyphen. E.g. given CSS variable name `--my-token` and
+   * sub value name `font-size`, the resulting variable name would be `--my-token-font-size`.
+   */
+  subValueVariableName?: (
+    variableName: string,
+    subValueName: string,
+    token: TokenTransformed,
+  ) => string;
 }
 
 export interface Permutation<T extends Record<string, string> = Record<string, string>> {
@@ -92,6 +109,12 @@ export interface Permutation<T extends Record<string, string> = Record<string, s
     token: TokenNormalized,
     options: TransformCSSValueOptions,
   ) => TokenTransformed['value'] | undefined | null;
+  /**
+   * (Advanced) Use partial resolver application to only apply the specified sets and modifiers.
+   *
+   * This should only be used when the resolver is orthogonal AND the input has at least one key. An error will be thrown if both conditions aren’t met.
+   */
+  only?: { modifiers?: string[]; sets?: string[] };
 }
 
 export interface ModeSelector {
@@ -119,6 +142,8 @@ export interface CSSRule {
   children: (CSSRule | CSSDeclaration)[];
 }
 
+const localeCompare = new Intl.Collator('en-us', { numeric: true }).compare;
+
 /**
  * Convert CSSRules into a formatted, indented CSS string.
  * The reason we’re using this homemade version instead of something like css-tree is:
@@ -134,10 +159,24 @@ export interface CSSRule {
  */
 export function printRules(
   nodes: (CSSRule | CSSDeclaration)[],
-  { indentChar = '  ', indentLv = 0 }: { indentChar?: string; indentLv?: number } = {},
+  {
+    indentChar = '  ',
+    indentLv = 0,
+    alphabetize = true,
+  }: { indentChar?: string; indentLv?: number; alphabetize?: boolean } = {},
 ): string {
   let output = '';
-  for (const node of nodes) {
+  // only sort declarations, sorting rules will lead to broken CSS
+  const sortedNodes = [...nodes];
+  if (alphabetize) {
+    sortedNodes.sort((a, b) => {
+      if (a.type === 'Declaration' && b.type === 'Declaration') {
+        return localeCompare(a.property, b.property);
+      }
+      return 0;
+    });
+  }
+  for (const node of sortedNodes) {
     if (output && node.type === 'Rule') {
       output += '\n';
     }
@@ -163,7 +202,7 @@ export function printNode(
     return output;
   }
 
-  if (!node.prelude.length || !node.children.length) {
+  if (node.prelude.length === 0 || node.children.length === 0) {
     return output;
   }
 
@@ -197,9 +236,12 @@ export function printNode(
 }
 
 /** Infer indentation preferences from a user-defined wrapping method. */
-export function getIndentFromPrepare(prepare: Permutation['prepare']): { indentChar: string; indentLv: number } {
+export function getIndentFromPrepare(prepare: Permutation['prepare']): {
+  indentChar: string;
+  indentLv: number;
+} {
   const str = '//css//'; // this is a string that’s invalid CSS that wouldn’t be in the fn itself
-  const output = prepare(str).replace(/\/\*.*\*\//g, ''); // strip comments because we don’t need them
+  const output = prepare(str).replaceAll(/\/\*.*\*\//g, ''); // strip comments because we don’t need them
   let indentChar = '  ';
   let indentLv = 0;
   let lineStartChar = 0;
@@ -242,9 +284,51 @@ export function hasDecl(list: (CSSRule | CSSDeclaration)[], property: string): b
   return list.some((d) => d.type === 'Declaration' && d.property === property);
 }
 
+/** Is this declaration a variable that reads itself (`--x: var(--x)`)? */
+export function isSelfReference(property: string, value: string): boolean {
+  return value === `var(${property})`;
+}
+
 /** Add a declaration only if it’s unique (note: CSS, by design, allows duplication—it’s how fallbacks happen. Only use this if fallbacks aren’t needed. */
-export function addDeclUnique(list: (CSSRule | CSSDeclaration)[], declaration: CSSDeclaration): void {
+export function addDeclUnique(
+  list: (CSSRule | CSSDeclaration)[],
+  declaration: CSSDeclaration,
+): void {
   if (!hasDecl(list, declaration.property)) {
     list.push(declaration);
   }
+}
+
+/** Ensure a CSS custom property name starts with `--` without modifying the rest of the name. */
+export function ensureCSSVarPrefix(name: string): string {
+  return name.startsWith('--') ? name : `--${name}`;
+}
+
+/** Create a formatter for composite token sub-value CSS variable names. */
+export function createSubValueIdFormatter({
+  subValueVariableName,
+  logger,
+}: {
+  subValueVariableName?: CSSPluginOptions['subValueVariableName'];
+  logger: Logger;
+}) {
+  return function formatSubValueId(
+    variableName: string,
+    subValueName: string,
+    token: TokenTransformed,
+  ): string {
+    const customName = subValueVariableName?.(variableName, subValueName, token);
+    if (customName !== undefined) {
+      if (typeof customName !== 'string') {
+        logger.error({
+          group: 'plugin',
+          label: PLUGIN_NAME,
+          message: `subValueVariableName() must return a string; received ${customName}`,
+        });
+        return customName;
+      }
+      return ensureCSSVarPrefix(customName);
+    }
+    return `${variableName}-${subValueName}`;
+  };
 }

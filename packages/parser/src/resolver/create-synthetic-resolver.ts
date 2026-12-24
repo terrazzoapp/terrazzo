@@ -2,7 +2,7 @@ import * as momoa from '@humanwhocodes/momoa';
 import type { InputSourceWithDocument } from '@terrazzo/json-schema-tools';
 import type Logger from '../logger.js';
 import type { ConfigInit, Group, Resolver, TokenNormalized, TokenNormalizedSet } from '../types.js';
-import { createResolver } from './load.js';
+import { createResolver } from './create-resolver.js';
 import { normalizeResolver } from './normalize.js';
 
 export interface CreateSyntheticResolverOptions {
@@ -54,7 +54,7 @@ export async function createSyntheticResolver(
     req,
     src,
   });
-  return createResolver(normalized, { config, logger, sources });
+  return createResolver(normalized, { config, logger, sources, orthogonal: true });
 }
 
 /** Add a normalized token back into an arbitrary, hierarchial structure */

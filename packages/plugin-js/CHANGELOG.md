@@ -1,5 +1,119 @@
 # @terrazzo/plugin-js
 
+## 2.11.0
+
+### Patch Changes
+
+- Updated dependencies [[`1bc6833`](https://github.com/terrazzoapp/terrazzo/commit/1bc68336ab9dd9f77c11df027a3b9baa83cab35d), [`02a0cb6`](https://github.com/terrazzoapp/terrazzo/commit/02a0cb6e7f0b3aeb36c950b2010fc03187b13a03), [`5c2c7e5`](https://github.com/terrazzoapp/terrazzo/commit/5c2c7e5ba47232e8f0785e0977955617d81aea7a), [`0309733`](https://github.com/terrazzoapp/terrazzo/commit/030973391499750363f56589823625632edbbf59), [`fd00dae`](https://github.com/terrazzoapp/terrazzo/commit/fd00dae63a8a56809c8d5c4d854954a4c75f3d0b), [`2cb5b3b`](https://github.com/terrazzoapp/terrazzo/commit/2cb5b3b4ef981492529d4fc94b2d8ff435b7e777)]:
+  - @terrazzo/parser@2.11.0
+  - @terrazzo/cli@2.11.0
+  - @terrazzo/token-types@2.11.0
+
+## 2.10.0
+
+### Patch Changes
+
+- [#863](https://github.com/terrazzoapp/terrazzo/pull/863) [`d6586f7`](https://github.com/terrazzoapp/terrazzo/commit/d6586f72ce6a903b5023fdc8a78a29181dad70d6) Thanks [@dominikschreiber](https://github.com/dominikschreiber)! - Uses new Intl.Collator.compare() instead of localeCompare() for a 50% build performance boost.
+- Updated dependencies [[`9305ad1`](https://github.com/terrazzoapp/terrazzo/commit/9305ad1192aa040cde02622e7f08ac484743437f), [`0dc88b5`](https://github.com/terrazzoapp/terrazzo/commit/0dc88b54315bead2ec09eb10c1c9022112f42600), [`d6586f7`](https://github.com/terrazzoapp/terrazzo/commit/d6586f72ce6a903b5023fdc8a78a29181dad70d6)]:
+  - @terrazzo/cli@2.10.0
+  - @terrazzo/parser@2.10.0
+  - @terrazzo/token-types@2.10.0
+
+## 2.9.0
+
+### Patch Changes
+
+- Updated dependencies [[`6e91ba8`](https://github.com/terrazzoapp/terrazzo/commit/6e91ba829dc39281c2a3616f362352e05507db00)]:
+  - @terrazzo/token-types@2.9.0
+  - @terrazzo/parser@2.9.0
+  - @terrazzo/cli@2.9.0
+
+## 2.8.0
+
+### Patch Changes
+
+- Updated dependencies [[`18332d4`](https://github.com/terrazzoapp/terrazzo/commit/18332d441cf415fa4b20625634ddd1420fd06244), [`585fb43`](https://github.com/terrazzoapp/terrazzo/commit/585fb432c4061026c8c584bc6618c5312046087f), [`1392f4d`](https://github.com/terrazzoapp/terrazzo/commit/1392f4de4f1affb0e3081192e4268fbcb43940e2)]:
+  - @terrazzo/cli@2.8.0
+  - @terrazzo/parser@2.8.0
+  - @terrazzo/token-types@2.8.0
+
+## 2.7.1
+
+### Patch Changes
+
+- Updated dependencies [[`6f0bcab`](https://github.com/terrazzoapp/terrazzo/commit/6f0bcab10cf060f8f15b1881de90a54f47d6f977)]:
+  - @terrazzo/cli@2.7.1
+  - @terrazzo/parser@2.7.1
+  - @terrazzo/token-types@2.7.1
+
+## 2.7.0
+
+### Patch Changes
+
+- Updated dependencies [[`27df11f`](https://github.com/terrazzoapp/terrazzo/commit/27df11f184b74d0a4ab98ebc600d3b7db5826670), [`66ad1d1`](https://github.com/terrazzoapp/terrazzo/commit/66ad1d1722ab989bb5ba6a8fe2baa0678ff7d38d), [`2eb3974`](https://github.com/terrazzoapp/terrazzo/commit/2eb3974e2400995a955bb837691c6dabab9c9a83), [`b1b78c6`](https://github.com/terrazzoapp/terrazzo/commit/b1b78c6d64890f01e64492633c643f5fb3496d69)]:
+  - @terrazzo/cli@2.7.0
+  - @terrazzo/parser@2.7.0
+  - @terrazzo/token-types@2.7.0
+
+## 2.6.0
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @terrazzo/parser@2.6.0
+  - @terrazzo/cli@2.6.0
+  - @terrazzo/token-types@2.6.0
+
+## 2.5.0
+
+### Patch Changes
+
+- [#791](https://github.com/terrazzoapp/terrazzo/pull/791) [`2a7bb89`](https://github.com/terrazzoapp/terrazzo/commit/2a7bb898033ffbf5d4d1c5a120aa60a78dfca7ed) Thanks [@mrginglymus](https://github.com/mrginglymus)! - Upgrade to tsgo/TypeScript 7
+
+- Updated dependencies [[`055b580`](https://github.com/terrazzoapp/terrazzo/commit/055b580313c08dba8810e2690fea832f5d09a647), [`a05196b`](https://github.com/terrazzoapp/terrazzo/commit/a05196bb373c03528ca6cd6eabd6805ff27b009c), [`f694aa2`](https://github.com/terrazzoapp/terrazzo/commit/f694aa25ff2636e4d0c21c141d51b1756c47e767)]:
+  - @terrazzo/cli@2.4.1
+  - @terrazzo/parser@2.5.0
+  - @terrazzo/token-types@2.4.1
+
+## 2.4.0
+
+### Minor Changes
+
+- [#778](https://github.com/terrazzoapp/terrazzo/pull/778) [`bdca3be`](https://github.com/terrazzoapp/terrazzo/commit/bdca3be143f7d7a1f06e4ca50e652c85f1d12a24) Thanks [@drwpow](https://github.com/drwpow)! - Feat: add orthogonality detection in resolver API (minus $extends)
+
+- [#767](https://github.com/terrazzoapp/terrazzo/pull/767) [`84b1dba`](https://github.com/terrazzoapp/terrazzo/commit/84b1dbacc0fe1aa3331d90e61d308eb91f96f8d5) Thanks [@heddendorp](https://github.com/heddendorp)! - Add a dependency-free `@terrazzo/token-types` package and use it for generated JS plugin declarations so published token packages do not require consumers to install `@terrazzo/parser`.
+
+### Patch Changes
+
+- Updated dependencies [[`bdca3be`](https://github.com/terrazzoapp/terrazzo/commit/bdca3be143f7d7a1f06e4ca50e652c85f1d12a24), [`84b1dba`](https://github.com/terrazzoapp/terrazzo/commit/84b1dbacc0fe1aa3331d90e61d308eb91f96f8d5)]:
+  - @terrazzo/parser@2.4.0
+  - @terrazzo/cli@2.4.0
+  - @terrazzo/token-types@2.4.0
+
+## 2.3.0
+
+### Minor Changes
+
+- [#769](https://github.com/terrazzoapp/terrazzo/pull/769) [`96972d4`](https://github.com/terrazzoapp/terrazzo/commit/96972d4d4aee14a7ca290864c275a48e8f9139ba) Thanks [@drwpow](https://github.com/drwpow)! - [plugin-css]: Minor breaking change: inherit `alphabetize` from options
+
+- [#763](https://github.com/terrazzoapp/terrazzo/pull/763) [`1d353be`](https://github.com/terrazzoapp/terrazzo/commit/1d353be6bc126c7cfb73a8ecc78680fbd42ca2f3) Thanks [@unpunnyfuns](https://github.com/unpunnyfuns)! - Register a `transform` hook on plugin-js so each token gets a transform entry under `format: "js"`. The transform's `localID` matches the token id; the `value` and `meta['token-listing'].name` carry a JS access expression like `tokens["color.brand.500"]`. This aligns plugin-js with the other format plugins (css/sass/swift/tailwind/vanilla-extract/css-in-js) which all register transforms, and lets plugin-token-listing populate the `js` row of its per-platform `names` map by name lookup the same way it does for the other plugins.
+
+  No build-output change; the existing `build` hook is unchanged. Consumers not using token-listing see no functional difference.
+
+### Patch Changes
+
+- Updated dependencies [[`96972d4`](https://github.com/terrazzoapp/terrazzo/commit/96972d4d4aee14a7ca290864c275a48e8f9139ba)]:
+  - @terrazzo/cli@2.3.0
+  - @terrazzo/parser@2.3.0
+
+## 2.2.0
+
+### Patch Changes
+
+- [#705](https://github.com/terrazzoapp/terrazzo/pull/705) [`8979deb`](https://github.com/terrazzoapp/terrazzo/commit/8979deb7eba13db9999a9d30fa04fc55f3c12fe1) Thanks [@suikkee](https://github.com/suikkee)! - Fixed an issue where TokenNormalizedSet was missing from the generated type imports.
+
+  Previously, the build logic only included individual token types in the .d.ts imports. This change ensures that TokenNormalizedSet, a structural type required for permutations, is always included in the generated imports.
+
 ## 2.1.0
 
 ### Patch Changes

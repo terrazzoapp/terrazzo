@@ -1,5 +1,121 @@
 # @terrazzo/cli
 
+## 2.11.0
+
+### Minor Changes
+
+- [#900](https://github.com/terrazzoapp/terrazzo/pull/900) [`0309733`](https://github.com/terrazzoapp/terrazzo/commit/030973391499750363f56589823625632edbbf59) Thanks [@drwpow](https://github.com/drwpow)! - Drop vite-node for loading terrazzo.config.ts. Loading of .ts configs is still supported in older versions of Node. If your version of Node.js supports .ts execution, it will now run natively for a speedup. If not, it will fall back to tsx. This is not considered a breaking change, because influencing Terrazzo's behavior based on a vite config was never a supported API (in fact the opposite—most folks expect Terrazzo to operate independently of Vite)
+
+### Patch Changes
+
+- [#883](https://github.com/terrazzoapp/terrazzo/pull/883) [`02a0cb6`](https://github.com/terrazzoapp/terrazzo/commit/02a0cb6e7f0b3aeb36c950b2010fc03187b13a03) Thanks [@heddendorp](https://github.com/heddendorp)! - Import Figma composed color variables with numeric or aliased opacity instead of emitting undefined color components. Resolve composed values for the corresponding named mode (or the referenced collection default), include nested alias dependencies, and detect cyclic references.
+
+- [#886](https://github.com/terrazzoapp/terrazzo/pull/886) [`5c2c7e5`](https://github.com/terrazzoapp/terrazzo/commit/5c2c7e5ba47232e8f0785e0977955617d81aea7a) Thanks [@heddendorp](https://github.com/heddendorp)! - Preserve Figma shadow colour and geometry variable bindings as DTCG references, including hidden style-variable dependencies, so effect styles respect resolver modes instead of freezing their raw values. Styles-only imports retain raw values.
+- Updated dependencies [[`1bc6833`](https://github.com/terrazzoapp/terrazzo/commit/1bc68336ab9dd9f77c11df027a3b9baa83cab35d), [`fd00dae`](https://github.com/terrazzoapp/terrazzo/commit/fd00dae63a8a56809c8d5c4d854954a4c75f3d0b), [`433afa1`](https://github.com/terrazzoapp/terrazzo/commit/433afa1ab688e71300582dcca2702eaa26907b35), [`2cb5b3b`](https://github.com/terrazzoapp/terrazzo/commit/2cb5b3b4ef981492529d4fc94b2d8ff435b7e777)]:
+  - @terrazzo/parser@2.11.0
+  - @terrazzo/token-tools@2.11.0
+
+## 2.10.0
+
+### Patch Changes
+
+- [#828](https://github.com/terrazzoapp/terrazzo/pull/828) [`9305ad1`](https://github.com/terrazzoapp/terrazzo/commit/9305ad1192aa040cde02622e7f08ac484743437f) Thanks [@klaseca](https://github.com/klaseca)! - Replace `detect-package-manager` with `package-manager-detector`
+- Updated dependencies [[`0dc88b5`](https://github.com/terrazzoapp/terrazzo/commit/0dc88b54315bead2ec09eb10c1c9022112f42600), [`d6586f7`](https://github.com/terrazzoapp/terrazzo/commit/d6586f72ce6a903b5023fdc8a78a29181dad70d6)]:
+  - @terrazzo/parser@2.10.0
+  - @terrazzo/token-tools@2.10.0
+
+## 2.9.0
+
+### Patch Changes
+
+- Updated dependencies [[`6e91ba8`](https://github.com/terrazzoapp/terrazzo/commit/6e91ba829dc39281c2a3616f362352e05507db00)]:
+  - @terrazzo/token-tools@2.9.0
+  - @terrazzo/parser@2.9.0
+
+## 2.8.0
+
+### Patch Changes
+
+- [#846](https://github.com/terrazzoapp/terrazzo/pull/846) [`18332d4`](https://github.com/terrazzoapp/terrazzo/commit/18332d441cf415fa4b20625634ddd1420fd06244) Thanks [@tomasz](https://github.com/tomasz)! - Omit unsupported non-shadow Figma effect styles instead of emitting valueless shadow tokens.
+
+- [#860](https://github.com/terrazzoapp/terrazzo/pull/860) [`1392f4d`](https://github.com/terrazzoapp/terrazzo/commit/1392f4de4f1affb0e3081192e4268fbcb43940e2) Thanks [@roboteich](https://github.com/roboteich)! - Preserve each Figma variable’s `key` beside its `id` in `$extensions["figma.com"]` on import, so exported tokens can be joined back to the variable after a republish or from another file
+- Updated dependencies [[`585fb43`](https://github.com/terrazzoapp/terrazzo/commit/585fb432c4061026c8c584bc6618c5312046087f), [`571a33e`](https://github.com/terrazzoapp/terrazzo/commit/571a33e2ef4ecd7f41796615af8f0ac26bf579f2), [`ea62814`](https://github.com/terrazzoapp/terrazzo/commit/ea62814ae670c2807a2bf97936dda712dff20062)]:
+  - @terrazzo/parser@2.8.0
+  - @terrazzo/token-tools@2.8.0
+
+## 2.7.1
+
+### Patch Changes
+
+- [#817](https://github.com/terrazzoapp/terrazzo/pull/817) [`6f0bcab`](https://github.com/terrazzoapp/terrazzo/commit/6f0bcab10cf060f8f15b1881de90a54f47d6f977) Thanks [@drwpow](https://github.com/drwpow)! - Fix bug merging raw token value into alias in resolver permutations
+- Updated dependencies [[`6f0bcab`](https://github.com/terrazzoapp/terrazzo/commit/6f0bcab10cf060f8f15b1881de90a54f47d6f977)]:
+  - @terrazzo/parser@2.7.1
+  - @terrazzo/token-tools@2.7.1
+
+## 2.7.0
+
+### Patch Changes
+
+- [#816](https://github.com/terrazzoapp/terrazzo/pull/816) [`27df11f`](https://github.com/terrazzoapp/terrazzo/commit/27df11f184b74d0a4ab98ebc600d3b7db5826670) Thanks [@drwpow](https://github.com/drwpow)! - Ignore "invalid alias" errors for custom token $types.
+
+- [#814](https://github.com/terrazzoapp/terrazzo/pull/814) [`2eb3974`](https://github.com/terrazzoapp/terrazzo/commit/2eb3974e2400995a955bb837691c6dabab9c9a83) Thanks [@drwpow](https://github.com/drwpow)! - Fix bug where $root aliases would sometimes fail if nested
+- Updated dependencies [[`27df11f`](https://github.com/terrazzoapp/terrazzo/commit/27df11f184b74d0a4ab98ebc600d3b7db5826670), [`27df11f`](https://github.com/terrazzoapp/terrazzo/commit/27df11f184b74d0a4ab98ebc600d3b7db5826670), [`66ad1d1`](https://github.com/terrazzoapp/terrazzo/commit/66ad1d1722ab989bb5ba6a8fe2baa0678ff7d38d), [`2eb3974`](https://github.com/terrazzoapp/terrazzo/commit/2eb3974e2400995a955bb837691c6dabab9c9a83), [`b1b78c6`](https://github.com/terrazzoapp/terrazzo/commit/b1b78c6d64890f01e64492633c643f5fb3496d69)]:
+  - @terrazzo/token-tools@2.7.0
+  - @terrazzo/parser@2.7.0
+
+## 2.6.0
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @terrazzo/parser@2.6.0
+  - @terrazzo/token-tools@2.6.0
+
+## 2.5.0
+
+### Patch Changes
+
+- [#791](https://github.com/terrazzoapp/terrazzo/pull/791) [`2a7bb89`](https://github.com/terrazzoapp/terrazzo/commit/2a7bb898033ffbf5d4d1c5a120aa60a78dfca7ed) Thanks [@mrginglymus](https://github.com/mrginglymus)! - Upgrade to tsgo/TypeScript 7
+
+## 2.4.1
+
+### Patch Changes
+
+- [#793](https://github.com/terrazzoapp/terrazzo/pull/793) [`055b580`](https://github.com/terrazzoapp/terrazzo/commit/055b580313c08dba8810e2690fea832f5d09a647) Thanks [@drwpow](https://github.com/drwpow)! - Bump vite-node to 6.x
+
+- Updated dependencies [[`a05196b`](https://github.com/terrazzoapp/terrazzo/commit/a05196bb373c03528ca6cd6eabd6805ff27b009c)]:
+  - @terrazzo/parser@2.5.0
+
+## 2.4.0
+
+### Minor Changes
+
+- [#778](https://github.com/terrazzoapp/terrazzo/pull/778) [`bdca3be`](https://github.com/terrazzoapp/terrazzo/commit/bdca3be143f7d7a1f06e4ca50e652c85f1d12a24) Thanks [@drwpow](https://github.com/drwpow)! - Feat: add orthogonality detection in resolver API (minus $extends)
+
+### Patch Changes
+
+- Updated dependencies [[`bdca3be`](https://github.com/terrazzoapp/terrazzo/commit/bdca3be143f7d7a1f06e4ca50e652c85f1d12a24), [`84b1dba`](https://github.com/terrazzoapp/terrazzo/commit/84b1dbacc0fe1aa3331d90e61d308eb91f96f8d5)]:
+  - @terrazzo/parser@2.4.0
+  - @terrazzo/token-tools@2.4.0
+
+## 2.3.0
+
+### Minor Changes
+
+- [#769](https://github.com/terrazzoapp/terrazzo/pull/769) [`96972d4`](https://github.com/terrazzoapp/terrazzo/commit/96972d4d4aee14a7ca290864c275a48e8f9139ba) Thanks [@drwpow](https://github.com/drwpow)! - [plugin-css]: Minor breaking change: inherit `alphabetize` from options
+
+### Patch Changes
+
+- Updated dependencies [[`96972d4`](https://github.com/terrazzoapp/terrazzo/commit/96972d4d4aee14a7ca290864c275a48e8f9139ba), [`77fc2e9`](https://github.com/terrazzoapp/terrazzo/commit/77fc2e97b3b15c9b4dcb9a66d796438c9fc482a7), [`a9a6bdc`](https://github.com/terrazzoapp/terrazzo/commit/a9a6bdc6f42977d13069ce1d87f3ac26a513099f)]:
+  - @terrazzo/parser@2.3.0
+  - @terrazzo/token-tools@2.3.0
+
+## 2.2.0
+
+### Patch Changes
+
+- [#754](https://github.com/terrazzoapp/terrazzo/pull/754) [`dcbf8d5b`](https://github.com/terrazzoapp/terrazzo/commit/dcbf8d5b4632858c3fcf80e21d78eb78ed0dd51f) Thanks [@mrginglymus](https://github.com/mrginglymus)! - Do not provide listPermutations API for complex resolvers
+
 ## 2.1.0
 
 ### Minor Changes

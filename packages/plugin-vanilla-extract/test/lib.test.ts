@@ -72,7 +72,7 @@ describe('serializeValue', () => {
       id: "color.'.-07",
       localID: "color.'.-07",
       type: 'MULTI_VALUE',
-      value: { __cssName: "--color-\\'--07" },
+      value: { __cssName: String.raw`--color-\'--07` },
     },
     {
       id: '1.2.3',
@@ -87,7 +87,8 @@ describe('serializeValue', () => {
     ['#2c2c2c', ['#2c2c2c', '#2c2c2c']],
     ['1.5rem', ['1.5rem', '1.5rem']],
     ['8px', ['8px', '8px']],
-    ['0rem', ['0rem', '0']],
+    ['0rem', ['0rem', '0rem']],
+    ['0px', ['0px', '0px']],
     ['2.5px', ['2.5px', '2.5px']], // not a real value
     ['0.875em', ['0.875em', '0.875em']],
     ['15ms', ['15ms', '15ms']],
@@ -100,12 +101,21 @@ describe('serializeValue', () => {
       'var(--color-background-default)',
       ['var(--color-background-default)', '__ident__vars.color.background.default__ident__'],
     ],
-    ['var(--color-green-600)', ['var(--color-green-600)', '__ident__vars.color.green[600]__ident__']],
+    [
+      'var(--color-green-600)',
+      ['var(--color-green-600)', '__ident__vars.color.green[600]__ident__'],
+    ],
     ['var(--color-blue-07)', ['var(--color-blue-07)', "__ident__vars.color.blue['07']__ident__"]],
     ['var(--123abc)', ['var(--123abc)', "__ident__vars['123abc']__ident__"]],
-    ['var(--on_brand.disabled)', ['var(--on_brand.disabled)', '__ident__vars.on_brand.disabled__ident__']],
+    [
+      'var(--on_brand.disabled)',
+      ['var(--on_brand.disabled)', '__ident__vars.on_brand.disabled__ident__'],
+    ],
     ['var(--foo-bar)', ['var(--foo-bar)', "__ident__vars['foo-bar']__ident__"]],
-    ["var(--color-\\'--07)", ["var(--color-\\'--07)", "__ident__vars.color['\\'']['-07']__ident__"]],
+    [
+      String.raw`var(--color-\'--07)`,
+      [String.raw`var(--color-\'--07)`, String.raw`__ident__vars.color['\'']['-07']__ident__`],
+    ],
     ['var(--1-2-3)', ['var(--1-2-3)', '__ident__vars[1][2][3]__ident__']],
   ];
 

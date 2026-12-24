@@ -11,7 +11,12 @@ layout: ../../../layouts/docs.astro
 A Token Listing document declares its format version in `meta.version`, an integer:
 
 ```jsonc
-{ "meta": { "version": 1, /* ... */ }, "data": [/* ... */] }
+{
+  "meta": { "version": 1 /* ... */ },
+  "data": [
+    /* ... */
+  ],
+}
 ```
 
 Producers MUST emit an integer. Consumers MUST validate it before processing.

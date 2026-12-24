@@ -1,5 +1,32 @@
 # @terrazzo/plugin-swift
 
+## 0.3.4
+
+### Patch Changes
+
+Package refresh to dedupe common dependencies
+
+## 0.3.3
+
+### Patch Changes
+
+- [#791](https://github.com/terrazzoapp/terrazzo/pull/791) [`2a7bb89`](https://github.com/terrazzoapp/terrazzo/commit/2a7bb898033ffbf5d4d1c5a120aa60a78dfca7ed) Thanks [@mrginglymus](https://github.com/mrginglymus)! - Upgrade to tsgo/TypeScript 7
+
+- [#771](https://github.com/terrazzoapp/terrazzo/pull/771) [`ec166ad`](https://github.com/terrazzoapp/terrazzo/commit/ec166adabfeb465b06e861822731481ce0046772) Thanks [@marko1olo](https://github.com/marko1olo)! - Emit exact zero and one Swift asset-catalog color components as decimal strings (`"0.0"` and `"1.0"`) so Xcode treats them as normalized values instead of 8-bit integers.
+
+- Updated dependencies [[`055b580`](https://github.com/terrazzoapp/terrazzo/commit/055b580313c08dba8810e2690fea832f5d09a647), [`a05196b`](https://github.com/terrazzoapp/terrazzo/commit/a05196bb373c03528ca6cd6eabd6805ff27b009c)]:
+  - @terrazzo/cli@2.4.1
+  - @terrazzo/parser@2.5.0
+
+## 0.3.2
+
+### Patch Changes
+
+- Updated dependencies [[`96972d4`](https://github.com/terrazzoapp/terrazzo/commit/96972d4d4aee14a7ca290864c275a48e8f9139ba), [`77fc2e9`](https://github.com/terrazzoapp/terrazzo/commit/77fc2e97b3b15c9b4dcb9a66d796438c9fc482a7), [`a9a6bdc`](https://github.com/terrazzoapp/terrazzo/commit/a9a6bdc6f42977d13069ce1d87f3ac26a513099f)]:
+  - @terrazzo/cli@2.3.0
+  - @terrazzo/parser@2.3.0
+  - @terrazzo/token-tools@2.3.0
+
 ## 0.3.1
 
 ### Patch Changes

@@ -6,7 +6,9 @@ describe('padStr', () => {
     expect(padStr('input', 10)).toMatchInlineSnapshot(`"input     "`);
     expect(padStr('input', 10, 'right')).toMatchInlineSnapshot(`"     input"`);
     expect(padStr('input', 10, 'center')).toMatchInlineSnapshot(`"  input   "`);
-    expect(padStr('reallyreallylongword', 5, 'center')).toMatchInlineSnapshot(`"reallyreallylongword"`);
+    expect(padStr('reallyreallylongword', 5, 'center')).toMatchInlineSnapshot(
+      `"reallyreallylongword"`,
+    );
   });
 
   it('chaotic', () => {

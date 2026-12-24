@@ -1,3 +1,4 @@
+import { unified } from '@astrojs/markdown-remark';
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
@@ -25,11 +26,14 @@ export default defineConfig({
     remarkRehype: {
       allowDangerousHtml: true,
     },
-    remarkPlugins: [remarkDirective, remarkVitepress, remarkColorSwatch],
-    rehypePlugins: [rehypeSlug, rehypeAutolinkHeadings, rehypeAutoToc],
+    processor: unified({
+      remarkPlugins: [remarkDirective, remarkVitepress, remarkColorSwatch],
+      rehypePlugins: [rehypeSlug, rehypeAutolinkHeadings, rehypeAutoToc],
+    }),
   },
 
   redirects: {
+    '/docs/guides/resolver-contexts': '/docs/guides/resolvers',
     '/docs/cli/api/js/': '/docs/reference/js-api/',
     '/docs/cli/api/node/': '/docs/reference/js-api/',
     '/docs/cli/api/plugin-development/': '/docs/reference/plugin-api/',

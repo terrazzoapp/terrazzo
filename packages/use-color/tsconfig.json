@@ -1,9 +1,3 @@
 {
-  "extends": "../../tsconfig.react.json",
-  "compilerOptions": {
-    "noEmit": true,
-    "outDir": "dist",
-    "rootDir": "src"
-  },
-  "include": ["./*.{js,ts}", "test/index.test.tsx"]
+  "extends": "../../tsconfig.base.json"
 }

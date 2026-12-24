@@ -9,13 +9,13 @@ import {
   Lab,
   Lab_D65,
   LCH,
+  Okhsv,
   OKLab,
   OKLCH,
-  Okhsv,
   P3,
+  parse,
   type PlainColorObject,
   ProPhoto,
-  parse,
   REC_2020,
   serialize,
   sRGB,
@@ -77,8 +77,8 @@ export function tokenToColor(value: ColorValueNormalized): ColorConstructor & Pl
   }
   return {
     spaceId: space.id,
-    space: space,
-    coords: value.components as Coords,
+    space,
+    coords: value.components.map((c) => ((c as unknown) === 'none' ? null : c)) as Coords,
     alpha: value.alpha,
   };
 }

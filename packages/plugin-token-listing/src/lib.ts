@@ -1,4 +1,10 @@
-import type { Logger, Resolver, ResolverModifierNormalized, TokenNormalized, TokenTransformed, TransformParams } from '@terrazzo/parser';
+import type {
+  Logger,
+  Resolver,
+  TokenNormalized,
+  TokenTransformed,
+  TransformParams,
+} from '@terrazzo/parser';
 
 /** ID of this plugin's per-token extension key, and of the format produced by this plugin. */
 export const FORMAT_ID = 'listing';
@@ -89,7 +95,12 @@ export interface TokenListing {
   data: ListedToken[];
 }
 
-export type ModeOption = Omit<ResolverModifierNormalized, 'type' | '$extensions' | '$defs'>;
+export interface ModeOption {
+  name: string;
+  values: string[];
+  description?: string;
+  default?: string;
+}
 
 export type PlatformOption =
   | string
@@ -177,13 +188,13 @@ export interface TokenListingPluginOptions {
 }
 
 export interface BuildListingExtensionOptions {
-    /** Tz utility to retrieve transformed values from other Tz plugins. */
-    getTransforms: (params: TransformParams) => TokenTransformed[];
-    /** Tz logger instance. */
-    logger: Logger;
-    mode: string;
-    resolver: Resolver | undefined;
-    resolverRootDir: string;
-    token: TokenNormalized;
-    tokensSet: Record<string, TokenNormalized>;
-  }
+  /** Tz utility to retrieve transformed values from other Tz plugins. */
+  getTransforms: (params: TransformParams) => TokenTransformed[];
+  /** Tz logger instance. */
+  logger: Logger;
+  mode: string;
+  resolver: Resolver | undefined;
+  resolverRootDir: string;
+  token: TokenNormalized;
+  tokensSet: Record<string, TokenNormalized>;
+}

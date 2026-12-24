@@ -13,7 +13,9 @@ describe('8.7 Number', () => {
     [
       'invalid',
       {
-        given: [{ filename: DEFAULT_FILENAME, src: { number: { $type: 'number', $value: '100' } } }],
+        given: [
+          { filename: DEFAULT_FILENAME, src: { number: { $type: 'number', $value: '100' } } },
+        ],
         want: {
           error: `lint:core/valid-number: Must be a number.
 
