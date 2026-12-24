@@ -90,14 +90,21 @@ export interface ListedToken {
   };
 }
 
+/** What a group declares. Nothing is inherited from its parents. */
+export interface ListedGroup {
+  description?: string;
+  /** `false` is only listed for groups that override a deprecated parent. */
+  deprecated?: string | boolean;
+}
+
 export interface TokenListing {
   meta: {
     version: 1;
     authoringTool: string;
     modes?: ModeOption[];
     platforms?: Record<string, { description?: string }>;
-    /** Group-level descriptions and deprecation, keyed by group ID. */
-    groups?: Record<string, { description?: string; deprecated?: string | boolean }>;
+    /** What each group declares, keyed by group ID. */
+    groups?: Record<string, ListedGroup>;
     /** Identity of the platform acting as a source of truth for this listing's tokens. */
     sourceOfTruth?: string;
   };

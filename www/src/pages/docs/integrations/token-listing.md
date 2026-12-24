@@ -281,6 +281,8 @@ export default defineConfig({
 
 When source DTCG token files attach `$description` or `$deprecated` to groups, this plugin emits them under `meta.groups`, keyed by group ID. Tools can render group headers, mark deprecated sections, or surface explanatory descriptions in documentation UIs without having to walk the original token tree.
 
+Each group only has what it declares itself. A deprecated group also deprecates the groups and tokens inside it, unless they set `$deprecated` to `false`. Tokens in the listing already include the deprecation of their groups.
+
 ### Design token subtyping
 
 Some design token tools benefit from a more fine-grained typing of tokens than provided by the DTCG. Pass a custom function to the `subtype` config property to map tokens to one of the v1.0 subtypes (see [Subtype enum](#subtype-enum) below).

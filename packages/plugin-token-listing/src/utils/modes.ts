@@ -41,14 +41,22 @@ function getModifiers(resolver: Resolver) {
   return resolver.source.resolutionOrder.filter((item) => item.type === 'modifier');
 }
 
-/** Lists the inputs of a resolver, starting with the one that the parser uses by default. */
+/** The input that the parser uses by default */
+export function getDefaultInput(resolver: Resolver): ResolverInput {
+  return Object.fromEntries(
+    getModifiers(resolver).map(({ name, contexts }) => [
+      name,
+      resolver.inputDefault[name] ?? Object.keys(contexts)[0]!,
+    ]),
+  );
+}
+
+/** Lists the inputs of a resolver, starting with the default one. */
 function listInputs(resolver: Resolver, logger: Logger): ResolverInput[] {
   const contexts = getModifiers(resolver).map(
     ({ name, contexts: c }) => [name, Object.keys(c)] as const,
   );
-  const defaultInput = Object.fromEntries(
-    contexts.map(([name, values]) => [name, resolver.inputDefault[name] ?? values[0]!]),
-  );
+  const defaultInput = getDefaultInput(resolver);
 
   let inputs = resolver.listPermutations?.();
   if (!inputs) {

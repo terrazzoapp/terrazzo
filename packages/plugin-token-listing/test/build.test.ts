@@ -839,46 +839,74 @@ describe('token-listing plugin - Node.js API', () => {
   });
 
   describe('meta.groups', () => {
-    it('emits group descriptions cascaded from DTCG groups', async () => {
-      const options = { filename: 'actual.listing.json' };
-      const output = await setupTest('./fixtures/build-default/', options, [], {
+    const options = { filename: 'actual.listing.json' };
+
+    it('lists what each group declares, without what it inherits', async () => {
+      const { meta, data } = await setupTest('./fixtures/build-default/', options, [], {
         color: {
-          $type: 'color',
-          $description: 'All color tokens',
+          $description: 'All color tokens.',
           brand: {
-            $description: 'Brand-defined palette',
-            primary: {
-              $value: { colorSpace: 'srgb', components: [1, 0, 0], alpha: 1 },
-            },
+            $description: 'Brand palette.',
+            deep: { 500: { $type: 'color', $value: gray(0.5) } },
           },
+          text: { primary: { $type: 'color', $value: gray(0) } },
         },
+        old: { $deprecated: 'use new', a: { b: { $type: 'color', $value: gray(1) } } },
       });
-      // Cascade: child group inherits from parent if child has no own description.
-      // Both color.brand (own description) and color (parent description) appear via leaf-parent emission.
-      expect(output.meta.groups['color.brand']).toBeDefined();
-      expect(typeof output.meta.groups['color.brand'].description).toBe('string');
+      expect(meta.groups).toEqual({
+        color: { description: 'All color tokens.' },
+        'color.brand': { description: 'Brand palette.' },
+        old: { deprecated: 'use new' },
+      });
+      const deprecated = data.filter((d: ListedToken) => '$deprecated' in d);
+      expect(deprecated).toMatchObject([{ $name: 'old.a.b', $deprecated: 'use new' }]);
     });
 
-    it('emits group deprecated when a group is marked deprecated', async () => {
-      const options = { filename: 'actual.listing.json' };
-      const output = await setupTest('./fixtures/build-default/', options, [], {
-        color: {
-          $type: 'color',
-          legacy: {
-            $deprecated: 'use color.modern instead',
-            primary: {
-              $value: { colorSpace: 'srgb', components: [1, 0, 0], alpha: 1 },
+    it('lists groups that override a deprecated parent', async () => {
+      const token = { a: { $type: 'color', $value: gray(0) } };
+      const { meta, data } = await setupTest('./fixtures/build-default/', options, [], {
+        legacy: { $deprecated: true, old: token, kept: { x: { $deprecated: false, ...token } } },
+        current: { $deprecated: false, ...token, nested: { $deprecated: false, ...token } },
+      });
+      expect(meta.groups).toEqual({
+        legacy: { deprecated: true },
+        'legacy.kept.x': { deprecated: false },
+      });
+      expect(
+        Object.fromEntries(data.map((d: ListedToken) => [d.$name, d.$deprecated])),
+      ).toMatchObject({ 'legacy.old.a': true, 'legacy.kept.x.a': false });
+    });
+
+    it('lists the groups of all files and contexts of a resolver', async () => {
+      const token = { $type: 'color', $value: gray(0) };
+      const { meta } = await setupTest('./fixtures/build-default/', options, [], {
+        version: '2025.10',
+        sets: {
+          base: { sources: [{ color: { $description: 'Colors', bg: { base: token } } }] },
+          unused: { sources: [{ unused: { $description: 'Unused', token } }] },
+        },
+        modifiers: {
+          theme: {
+            contexts: {
+              light: [{ color: { bg: { $description: 'Backgrounds', base: token } } }],
+              dark: [
+                { color: { $description: 'Dark', bg: { $deprecated: 'dark' }, glow: { token } } },
+                { glow: { $description: 'Glows', token } },
+              ],
             },
+            default: 'light',
           },
         },
+        resolutionOrder: [{ $ref: '#/sets/base' }, { $ref: '#/modifiers/theme' }],
       });
-      expect(output.meta.groups['color.legacy']).toEqual({
-        deprecated: 'use color.modern instead',
+      expect(meta.groups).toEqual({
+        color: { description: 'Colors' },
+        'color.bg': { description: 'Backgrounds' },
+        glow: { description: 'Glows' },
       });
     });
 
     it('omits meta.groups entirely when no group has description or deprecated', async () => {
-      const options = { filename: 'actual.listing.json' };
       const output = await setupTest('./fixtures/build-default/', options, [], {
         color: {
           $type: 'color',

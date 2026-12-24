@@ -68,17 +68,19 @@ Each entry has the shape `{ description?: string }`. Producers MAY add additiona
 ### `meta.groups`
 
 - **Type:** map keyed by group ID (DTCG dot-separated path).
-- **Required:** no. Omitted when no group has description or deprecation.
-- **Semantics:** group-level metadata extracted from DTCG groups during the build.
+- **Required:** no. Omitted when no group declares a description or deprecation.
+- **Semantics:** what each DTCG group declares, for tools that rebuild the structure of groups, e.g. as sections of a documentation page. It isn't needed to read tokens, as entries in [`data`](#data) already include what they inherit from their groups.
 
 Each entry has:
 
-| Field         | Type              | Required | Semantics                                                      |
-| ------------- | ----------------- | -------- | -------------------------------------------------------------- |
-| `description` | string            | no       | Group-level description, may be cascaded from a parent group.  |
-| `deprecated`  | string \| boolean | no       | Group-level deprecation marker. `false` SHOULD NOT be emitted. |
+| Field         | Type              | Required | Semantics                                                                                                 |
+| ------------- | ----------------- | -------- | --------------------------------------------------------------------------------------------------------- |
+| `description` | string            | no       | The group's own `$description`.                                                                           |
+| `deprecated`  | string \| boolean | no       | The group's own `$deprecated`. `false` SHALL only be emitted when it overrides a deprecated parent group. |
 
-Only groups carrying at least one of these fields are emitted.
+Producers SHALL emit every group that declares at least one of these fields, including groups that only contain other groups. They SHALL NOT emit values that a group inherits from its parents.
+
+As in DTCG, a deprecation applies to everything inside the group, unless a nested group or token overrides it. To find out whether a group is deprecated, consumers use the `deprecated` field of the group or, without one, of its closest parent that has one. Descriptions only apply to the group itself.
 
 ### `meta.sourceOfTruth`
 
@@ -94,14 +96,14 @@ Only groups carrying at least one of these fields are emitted.
 
 These pass through from the source DTCG token. They preserve DTCG semantics.
 
-| Field          | Type                         | Required | Semantics                                                           |
-| -------------- | ---------------------------- | -------- | ------------------------------------------------------------------- |
-| `$name`        | string                       | yes      | The token's ID (DTCG dot-separated path).                           |
-| `$type`        | string                       | yes      | DTCG type.                                                          |
-| `$description` | string                       | no       | DTCG description.                                                   |
-| `$value`       | varies (DTCG type-dependent) | yes      | Token value for the entry's `mode`.                                 |
-| `$deprecated`  | string \| boolean            | no       | DTCG deprecation marker.                                            |
-| `$extensions`  | object                       | yes      | MUST include the `listing` key (§3); MAY include other vendor keys. |
+| Field          | Type                         | Required | Semantics                                                                                                    |
+| -------------- | ---------------------------- | -------- | ------------------------------------------------------------------------------------------------------------ |
+| `$name`        | string                       | yes      | The token's ID (DTCG dot-separated path).                                                                    |
+| `$type`        | string                       | yes      | DTCG type.                                                                                                   |
+| `$description` | string                       | no       | DTCG description.                                                                                            |
+| `$value`       | varies (DTCG type-dependent) | yes      | Token value for the entry's `mode`.                                                                          |
+| `$deprecated`  | string \| boolean            | no       | DTCG deprecation marker. If the token doesn't declare one, it is inherited from its closest group that does. |
+| `$extensions`  | object                       | yes      | MUST include the `listing` key (§3); MAY include other vendor keys.                                          |
 
 ### `$extensions.listing`
 

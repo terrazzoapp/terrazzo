@@ -39,6 +39,7 @@
     "@terrazzo/parser": "workspace:^"
   },
   "dependencies": {
+    "@humanwhocodes/momoa": "catalog:",
     "@terrazzo/token-tools": "workspace:^"
   },
   "devDependencies": {

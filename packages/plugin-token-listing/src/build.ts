@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Plugin, Resolver, TokenNormalized } from '@terrazzo/parser';
+import type { Plugin, Resolver } from '@terrazzo/parser';
 import {
   type CustomFunctionParams,
   FORMAT_ID,
@@ -12,6 +12,7 @@ import {
   type TokenListingExtension,
   type TokenListingPluginOptions,
 } from './lib.js';
+import { listGroups } from './utils/groups.js';
 import { error } from './utils/logger.js';
 import {
   getUserResolver,
@@ -171,34 +172,10 @@ function relativeSourcePath(filename: string, anchor: string): string {
   return path.relative(anchor, fileURLToPath(url)).split(path.sep).join('/');
 }
 
-/** Build meta.groups from all tokens' immediate parent groups. */
-function buildGroupsMeta(
-  tokens: Record<string, TokenNormalized>,
-): Record<string, { description?: string; deprecated?: string | boolean }> | undefined {
-  const groups: Record<string, { description?: string; deprecated?: string | boolean }> = {};
-  for (const token of Object.values(tokens)) {
-    const g = token.group;
-    if (!g?.id || groups[g.id]) {
-      continue;
-    }
-    const entry: { description?: string; deprecated?: string | boolean } = {};
-    if (typeof g.$description === 'string' && g.$description.length > 0) {
-      entry.description = g.$description;
-    }
-    if (g.$deprecated !== undefined && g.$deprecated !== false) {
-      entry.deprecated = g.$deprecated;
-    }
-    if (entry.description !== undefined || entry.deprecated !== undefined) {
-      groups[g.id] = entry;
-    }
-  }
-  return Object.keys(groups).length > 0 ? groups : undefined;
-}
-
 function computeMeta(
   options: TokenListingPluginOptions,
   modes: ModeOption[],
-  tokens: Record<string, TokenNormalized>,
+  groups: TokenListing['meta']['groups'],
 ): TokenListing['meta'] {
   const meta: TokenListing['meta'] = {
     version: 1,
@@ -210,7 +187,6 @@ function computeMeta(
   if (options.platforms && Object.keys(options.platforms).length > 0) {
     meta.platforms = mapValues(options.platforms, getPlatformDescription);
   }
-  const groups = buildGroupsMeta(tokens);
   if (groups) {
     meta.groups = groups;
   }
@@ -233,6 +209,7 @@ export default function BuildTokenListing(options: TokenListingPluginOptions): P
     getTransforms,
     outputFile,
     resolver: anyResolver,
+    sources,
     tokens,
   }) {
     const resolver = getUserResolver(anyResolver);
@@ -330,7 +307,8 @@ export default function BuildTokenListing(options: TokenListingPluginOptions): P
         $extensions: { [FORMAT_ID]: buildListingExtension(variant) },
       });
     }
-    const content: TokenListing = { meta: computeMeta(options, modes, tokens), data };
+    const groups = listGroups({ resolver, sources, tokens });
+    const content: TokenListing = { meta: computeMeta(options, modes, groups), data };
 
     // Accounting for typos.
     const filename = options.filename ?? (options as any)?.fileName ?? 'tokens.listing.json';

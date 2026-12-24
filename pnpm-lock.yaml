@@ -555,6 +555,9 @@ importers:
 
   packages/plugin-token-listing:
     dependencies:
+      '@humanwhocodes/momoa':
+        specifier: 'catalog:'
+        version: 3.3.13
       '@terrazzo/token-tools':
         specifier: workspace:^
         version: link:../token-tools
