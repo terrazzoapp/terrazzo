@@ -12,6 +12,7 @@ Token Listing Format reaches v1.0. Single jump from format alpha-3 conventions t
 - Per-token `source` rewritten against [Resolver Spec 1.0](https://www.designtokens.org/tr/2025.10/resolver/): `$ref` (RFC 6901 JSON Pointer to where the token's value lives), optional `via` (same-document pointer into the resolver, identifying which set or modifier context introduced the token; omitted when no `resolver.json` is provided), and optional `loc`. The `resource` field with `<root>` placeholder is gone.
 - New `meta.groups` map exposes group-level descriptions and deprecation, keyed by group ID.
 - `subtype` enum frozen at the original 9 values.
+- Per-platform `value` is the value as built, which can be a reference such as `var(--color-brand)`. `previewValue` always resolves references.
 - `previewValue` typed as string only; numeric returns from custom functions are coerced.
 
 **Plugin-level changes:**

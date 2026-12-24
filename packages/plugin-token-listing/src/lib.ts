@@ -20,7 +20,10 @@ export interface CustomFunctionParams {
 export interface ListedTokenPlatform {
   /** Identifier of the token on this platform (e.g. CSS variable name, Figma path). */
   name: string;
-  /** Built/serialised value of the token on this platform, when available. */
+  /**
+   * Value of the token as built on this platform, when available. Holds a reference such as
+   * `var(--color-brand)` when that is what the platform outputs.
+   */
   value?: string;
   /** Deprecation marker on this platform. May diverge from the token-level $deprecated. */
   deprecated?: string | boolean;

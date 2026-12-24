@@ -61,6 +61,19 @@ function pluginExists({
   );
 }
 
+/**
+ * Get the value a plugin wrote for a token, as is: it may be a reference such as
+ * `var(--color-brand)`. Tokens written as several values don't have one, except for wide gamut
+ * colors, whose default is their sRGB value.
+ */
+function getBuiltValue({ meta, value }: TokenTransformed): string | undefined {
+  if (typeof value !== 'string') {
+    return value.srgb;
+  }
+  // Plugins that don't transform values (e.g. plugin-js) register the name in place of the value.
+  return value === meta?.['token-listing']?.name ? undefined : value;
+}
+
 function getPluginField<T>({
   getTransforms,
   logger,
@@ -81,6 +94,9 @@ function getPluginField<T>({
   const transformed = lookupTransformed({ getTransforms, plugin, mode, tokenID: token.id });
   if (transformed) {
     const meta = transformed.meta?.['token-listing'] as Record<string, unknown> | undefined;
+    if (field === 'value' && meta?.value === undefined) {
+      return getBuiltValue(transformed) as T | undefined;
+    }
     return meta?.[field] as T | undefined;
   }
   if (!pluginExists({ getTransforms, plugin })) {

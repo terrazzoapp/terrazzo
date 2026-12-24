@@ -124,7 +124,7 @@ A multi-platform, multi-mode listing with aliases, group descriptions, modifier-
       "$extensions": {
         "listing": {
           "platforms": {
-            "css": { "name": "--color-semantic-fg", "value": "#a83232" },
+            "css": { "name": "--color-semantic-fg", "value": "var(--color-brand-500)" },
           },
           "mode": "light",
           "subtype": "fgColor",
@@ -152,7 +152,7 @@ A multi-platform, multi-mode listing with aliases, group descriptions, modifier-
       "$extensions": {
         "listing": {
           "platforms": {
-            "css": { "name": "--color-semantic-fg", "value": "#ffffff" },
+            "css": { "name": "--color-semantic-fg", "value": "var(--color-white)" },
           },
           "mode": "dark",
           "subtype": "fgColor",
@@ -208,6 +208,7 @@ Notes:
 
 - The semantic FG token appears twice — once per mode (`light` and `dark`). The `dark` entry overrides the global `sourceOfTruth: "figma"` to declare that the dark variant is dev-curated.
 - The CSS plugin contributed both `name` and `value` for tokens it built.
+- The CSS build preserves references, so the `value` of aliased tokens is a `var()`. Their `previewValue` is always resolved.
 - `aliasChain` is per-mode: the light entry aliases `color.brand.500`; the dark entry aliases `color.white`.
 - `meta.groups` describes color, color.brand, typography.body, and color.legacy. Tools can render group headers, mark whole sections deprecated, or surface descriptions in documentation UIs.
 - `via` distinguishes set membership (`#/sets/brand`) from modifier-context membership (`#/modifiers/theme/contexts/light`). Consumers can detect modifier tokens by checking for `/modifiers/` in the `via` path.

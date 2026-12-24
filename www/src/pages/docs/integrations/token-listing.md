@@ -123,7 +123,7 @@ Below is an example of v1.0 listing content:
         "listing": {
           "platforms": {
             "figma": { "name": "color/brand/500" },
-            "css": { "name": "--color-brand-500", "value": "#aabbcc" },
+            "css": { "name": "--color-brand-500", "value": "#a83232" },
           },
           "previewValue": "#a83232",
           "aliasChain": ["color.semantic.fg", "color.brand.500"],
@@ -151,12 +151,12 @@ Below is an example of v1.0 listing content:
 The primary purpose of Token Listings is to map design tokens across platforms. The plugin emits a per-token `platforms` map under `$extensions.listing`. Each entry contains:
 
 - `name`: the token's identifier on that platform (CSS variable name, Figma path, etc.). **Required when the platform entry exists.**
-- `value`: the built/serialised value on that platform (e.g. resolved CSS string, Figma hex). Optional.
+- `value`: the value as built on that platform (e.g. a CSS value, a Figma hex). It can be a reference, such as `var(--color-brand-500)`, when the platform preserves them. Optional.
 - `deprecated`: per-platform deprecation marker (boolean or string). May diverge from the token-level `$deprecated`. Optional.
 
 **Presence of an entry signals the token exists on that platform; absence means it does not.**
 
-You can map a specific platform to a compatible Terrazzo plugin (such as [plugin-css](./css) or [plugin-sass](./sass)). The plugin reads `name`, `value`, and `deprecated` from the format's transformed-token meta path. You can also supply custom functions for any field.
+You can map a specific platform to a compatible Terrazzo plugin (such as [plugin-css](./css) or [plugin-sass](./sass)). The plugin reads `name` and `deprecated` from the `token-listing` metadata that plugin sets on its transformed tokens. `value` is the transformed value, unless the metadata overrides it. It is omitted for tokens written as several values, such as typography. You can also supply custom functions for any field.
 
 :::note
 Terrazzo plugins transform tokens for a specific format. For example, `@terrazzo/plugin-css` registers transformed tokens in the `css` format. When a string is passed to `name`, `value`, or `deprecated`, it matches a format name, rather than a Terrazzo plugin name.

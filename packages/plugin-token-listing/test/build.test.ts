@@ -685,6 +685,96 @@ describe('token-listing plugin - Node.js API', () => {
     });
   });
 
+  describe('platform values from plugins', () => {
+    const inputSrc = {
+      color: {
+        $type: 'color',
+        brand: { $value: { colorSpace: 'srgb', components: [0, 0, 1] } },
+        text: { $value: '{color.brand}' },
+        vivid: { $value: { colorSpace: 'oklch', components: [0.7, 0.4, 145] } },
+      },
+      font: {
+        $type: 'typography',
+        body: {
+          $value: {
+            fontFamily: ['Inter'],
+            fontSize: { value: 16, unit: 'px' },
+            fontWeight: 400,
+            letterSpacing: { value: 0, unit: 'px' },
+            lineHeight: 1.5,
+          },
+        },
+      },
+    };
+
+    async function listValues(platform: 'css' | { name: 'css' }) {
+      const config = { filename: 'actual.listing.json', platforms: { css: platform } };
+      const output = await setupTest(
+        './fixtures/build-default/',
+        config,
+        [css({ filename: 'tokens.css' })],
+        inputSrc,
+      );
+      return Object.fromEntries(
+        output.data.map((d: any) => [d.$name, d.$extensions.listing] as const),
+      );
+    }
+
+    it.each(['css', { name: 'css' }] as const)(
+      'outputs the value written by the plugin, keeping references (%j)',
+      async (platform) => {
+        const listed = await listValues(platform);
+        expect(listed['color.brand'].platforms.css).toEqual({
+          name: '--color-brand',
+          value: 'rgb(0% 0% 100%)',
+        });
+        expect(listed['color.text'].platforms.css.value).toBe('var(--color-brand)');
+      },
+    );
+
+    it('always resolves references in previewValue', async () => {
+      const listed = await listValues('css');
+      expect(listed['color.text'].previewValue).toBe(listed['color.brand'].previewValue);
+      expect(listed['color.text'].previewValue).not.toContain('var(');
+    });
+
+    it('outputs the default, sRGB-safe value of wide gamut colors', async () => {
+      const listed = await listValues('css');
+      expect(listed['color.vivid'].platforms.css.value).toBe('oklch(70.9% 0.2413 142.5)');
+    });
+
+    it('omits the value of tokens written as several values', async () => {
+      const listed = await listValues('css');
+      expect(listed['font.body'].platforms.css).toEqual({ name: '--font-body' });
+    });
+
+    it('omits placeholder values that only repeat the name', async () => {
+      const placeholder: Plugin = {
+        name: 'placeholder',
+        // oxlint-disable-next-line require-await
+        async transform({ tokens, setTransform }) {
+          for (const id of Object.keys(tokens)) {
+            setTransform(id, {
+              format: 'placeholder',
+              value: `tokens.${id}`,
+              mode: '.',
+              meta: { 'token-listing': { name: `tokens.${id}` } },
+            });
+          }
+        },
+      };
+      const output = await setupTest(
+        './fixtures/build-default/',
+        { filename: 'actual.listing.json', platforms: { js: 'placeholder' } },
+        [placeholder],
+        inputSrc,
+      );
+      expect(output.data[0].$extensions.listing.platforms.js).toEqual({
+        name: 'tokens.color.brand',
+      });
+    });
+  });
+
   describe('meta.groups', () => {
     it('emits group descriptions cascaded from DTCG groups', async () => {
       const options = { filename: 'actual.listing.json' };
