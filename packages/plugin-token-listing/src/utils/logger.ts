@@ -14,7 +14,7 @@ export function error(
 export function warn(
   logger: Logger,
   message: string,
-  params?: Omit<Parameters<Logger['warn']>[0], 'group' | 'label'>,
+  params?: Partial<Omit<Parameters<Logger['warn']>[0], 'group' | 'message'>>,
 ): void {
   logger.warn({ group: LOG_GROUP, label: LOG_LABEL, message, ...params });
 }

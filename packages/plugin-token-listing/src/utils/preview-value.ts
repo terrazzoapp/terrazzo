@@ -30,6 +30,8 @@ export function computePreviewValue({
   mode?: string;
   logger: Logger;
 }): string {
+  const label = `@terrazzo/plugin-token-listing > build > ${token.id}`;
+
   // oxlint-disable-next-line func-style
   const recursiveNoAliasTransform = (rToken: TokenNormalized): string => {
     /* When a token aliases to another token, the aliased token often does not have values in
@@ -58,6 +60,7 @@ export function computePreviewValue({
           warn(
             logger,
             `Composite typography token '${token.id}' is missing a font-family or font-size, so a preview value cannot be computed`,
+            { label },
           );
           return '';
         }
@@ -86,6 +89,7 @@ export function computePreviewValue({
       warn(
         logger,
         `Preview value computation is not supported yet for: ${JSON.stringify(computed)}`,
+        { label },
       );
       return '';
     }

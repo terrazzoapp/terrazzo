@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { build, defineConfig, type Logger, parse, type Plugin } from '@terrazzo/parser';
 import css from '@terrazzo/plugin-css';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -494,6 +496,15 @@ describe('token-listing plugin - Node.js API', () => {
       expect(listed.$extensions.listing.source.$ref).toMatch(/tokens\.json#\/base\/color\/black$/);
     });
 
+    it('outputs $ref relative to the cwd when there is no resolver.json', async () => {
+      const options = { filename: 'actual.listing.json' };
+      const output = await setupTest('./fixtures/build-default/', options);
+      const listed = output.data.find((d: any) => d.$name === 'base.color.black');
+      const [file] = listed.$extensions.listing.source.$ref.split('#');
+      const tokensJSON = new URL('./fixtures/build-default/tokens.json', import.meta.url);
+      expect(path.resolve(process.cwd(), file)).toBe(fileURLToPath(tokensJSON));
+    });
+
     it('omits via for synthetic-resolver builds (no resolver.json)', async () => {
       const options = { filename: 'actual.listing.json' };
       const output = await setupTest('./fixtures/build-default/', options);
@@ -804,6 +815,12 @@ describe('token-listing plugin - Node.js API', () => {
           description: 'Color theme',
         },
       ]);
+    });
+
+    it('does not log errors when modes are only declared by the resolver', async () => {
+      const options = { filename: 'actual.listing.json' };
+      await setupTest('./fixtures/build-default/', options, [], resolverSrc);
+      expect(mockLogger.error).toHaveBeenCalledTimes(0);
     });
 
     it('lets options.modes enrich the description when name/values/default match the resolver', async () => {

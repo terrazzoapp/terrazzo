@@ -374,41 +374,81 @@ function buildGroupsMeta(
 }
 
 /**
- * When a resolver is present, errors out to encourage users to adopt a single source of truth
- * for modifiers.
- *
- * When no resolver is present, allows teams to define modes for consumption by token listing,
- * matching the resolver syntax. Returns the merged modes array, or undefined.
+ * The parser always provides a resolver: without a resolver.json, it synthesizes one whose only
+ * modifier is the reserved `tzMode`. Returns the resolver only when the user wrote it.
+ */
+function getUserResolver(resolver: Resolver): Resolver | undefined {
+  return resolver.source.modifiers && 'tzMode' in resolver.source.modifiers ? undefined : resolver;
+}
+
+/**
+ * Builds the modes catalog. Without a resolver, modes come from the plugin config. With one, they
+ * are derived from its modifiers, and the config may only override their descriptions: any other
+ * divergence is an error, as the resolver is the source of truth for mode identity.
  */
 function resolveModes({
-  configModes,
+  configModes = [],
   resolver,
   logger,
 }: {
   configModes: ModeOption[] | undefined;
   resolver: Resolver | undefined;
   logger: Logger;
-}): ModeOption[] | undefined {
+}): ModeOption[] {
   if (!resolver) {
-    return configModes?.length ? configModes : undefined;
+    return configModes;
   }
 
-  error(
-    logger,
-    `You are using resolver.json. Modes are derived from the resolver; do not define them in the token listing plugin config.`,
-  );
+  const modes = new Map<string, ModeOption>();
+  for (const item of resolver.source.resolutionOrder) {
+    if (item.type === 'modifier') {
+      modes.set(item.name, {
+        name: item.name,
+        values: Object.keys(item.contexts),
+        ...(item.description ? { description: item.description } : {}),
+        ...(item.default === undefined ? {} : { default: item.default }),
+      });
+    }
+  }
+
+  for (const { name, values, description, default: defaultValue } of configModes) {
+    const mode = modes.get(name);
+    if (!mode) {
+      error(logger, `Mode "${name}" does not match any modifier in the resolver.`);
+      continue;
+    }
+    const isSameValues =
+      values.length === mode.values.length && values.every((value) => mode.values.includes(value));
+    if (!isSameValues) {
+      error(
+        logger,
+        `Mode "${name}" has values [${values.join(', ')}], but the resolver declares [${mode.values.join(', ')}].`,
+      );
+    }
+    if (defaultValue !== undefined && defaultValue !== mode.default) {
+      error(
+        logger,
+        `Mode "${name}" has default "${defaultValue}", but the resolver declares ${mode.default === undefined ? 'no default' : `default "${mode.default}"`}.`,
+      );
+    }
+    if (description) {
+      mode.description = description;
+    }
+  }
+
+  return [...modes.values()];
 }
 
 function computeMeta(
   options: TokenListingPluginOptions,
-  resolvedModes: ModeOption[] | undefined,
+  resolvedModes: ModeOption[],
   tokens: Record<string, TokenNormalized>,
 ): TokenListing['meta'] {
   const meta: TokenListing['meta'] = {
     version: 1,
     authoringTool: 'Terrazzo',
   };
-  if (resolvedModes && resolvedModes.length > 0) {
+  if (resolvedModes.length > 0) {
     meta.modes = resolvedModes;
   }
   if (options.platforms && Object.keys(options.platforms).length > 0) {
@@ -535,8 +575,8 @@ export default function BuildTokenListing(options: TokenListingPluginOptions): P
       // token.jsonID already starts with '#/'.
       const $ref = filePath ? `${filePath}${token.jsonID}` : token.jsonID;
       const sourceField: TokenListingExtension['source'] = { $ref };
-      if (!resolver) {
-        const via = deriveVia({ resolver: resolver!, tokenID: token.id, mode });
+      if (resolver) {
+        const via = deriveVia({ resolver, tokenID: token.id, mode });
         if (via) {
           sourceField.via = via;
         }
@@ -561,20 +601,19 @@ export default function BuildTokenListing(options: TokenListingPluginOptions): P
     resolver,
     tokens,
   }) {
-    // Compute anchor: resolver dir if real resolver, cwd otherwise.
-    let resolverRootDir = process.cwd();
-    if (resolver) {
-      const resolverFile = resolver.source._source.filename;
-      if (resolverFile) {
-        try {
-          resolverRootDir = path.dirname(fileURLToPath(resolverFile));
-        } catch {
-          // Leave as cwd.
-        }
-      }
-    }
+    const userResolver = getUserResolver(resolver);
+    // Source paths are relative to the resolver document, or to the cwd without one.
+    const resolverFile = userResolver?.source._source.filename;
+    const resolverRootDir =
+      resolverFile?.protocol === 'file:'
+        ? path.dirname(fileURLToPath(resolverFile))
+        : process.cwd();
 
-    const resolvedModes = resolveModes({ configModes: options.modes, resolver, logger });
+    const resolvedModes = resolveModes({
+      configModes: options.modes,
+      resolver: userResolver,
+      logger,
+    });
 
     const content: TokenListing = {
       meta: computeMeta(options, resolvedModes, tokens),
@@ -582,7 +621,7 @@ export default function BuildTokenListing(options: TokenListingPluginOptions): P
         buildListingExtension,
         getTransforms,
         logger,
-        resolver,
+        resolver: userResolver,
         resolverRootDir,
         tokensSet: tokens,
       }),
