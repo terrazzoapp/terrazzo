@@ -11,8 +11,10 @@ import {
 } from '@terrazzo/json-schema-tools';
 import { type GroupNormalized, isAlias, type TokenNormalizedSet } from '@terrazzo/token-tools';
 import { alphaComparator } from '../lib/array.js';
+import { moveNode } from '../lib/momoa.js';
 import { filterResolverPaths } from '../lib/resolver-utils.js';
 import type Logger from '../logger.js';
+import type { Origin } from '../resolver/origins.js';
 import type { ConfigInit, RefMap } from '../types.js';
 import { assert, assertObjectNode, assertStringNode } from './assert.js';
 import { normalize } from './normalize.js';
@@ -31,6 +33,8 @@ export interface ProcessTokensOptions {
   logger: Logger;
   sourceByFilename: Record<string, InputSourceWithDocument>;
   sources: InputSourceWithDocument[];
+  /** Required if rootSource was merged in memory, as tokens can be anywhere in their files */
+  findOrigin?: (path: string[]) => Origin | undefined;
   resolveAliases?: boolean;
   isResolver?: boolean;
 }
@@ -41,6 +45,7 @@ export function processTokens(
     config,
     logger,
     sourceByFilename,
+    findOrigin,
     resolveAliases: shouldResolveAliases = true,
     isResolver,
   }: ProcessTokensOptions,
@@ -240,17 +245,21 @@ export function processTokens(
 
   // 3b. Resolve originalValue and original sources
   const secondPass = performance.now();
-  for (const source of Object.values(sourceByFilename)) {
+  for (const source of findOrigin ? [rootSource] : Object.values(sourceByFilename)) {
     traverse(source.document, {
       enter(node, _parent, path) {
         if (node.type !== 'Object') {
           return;
         }
 
-        const tokenRawValues = tokenRawValuesFromNode(node, {
-          filename: source.filename!.href,
-          path,
-        });
+        const origin = findOrigin?.(path);
+        const tokenRawValues = origin
+          ? tokenRawValuesFromNode(moveNode(node, origin.node), {
+              filename: origin.filename,
+              path,
+              pointer: encodeFragment(origin.path),
+            })
+          : tokenRawValuesFromNode(node, { filename: source.filename!.href, path });
         if (tokenRawValues && tokens[tokenRawValues?.jsonID]) {
           tokens[tokenRawValues.jsonID]!.originalValue = tokenRawValues.originalValue;
           tokens[tokenRawValues.jsonID]!.mode['.'].originalValue = tokenRawValues.originalValue;

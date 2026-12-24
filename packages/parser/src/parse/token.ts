@@ -162,7 +162,7 @@ export interface TokenRawValues {
 /** Generate originalValue and source from node */
 export function tokenRawValuesFromNode(
   node: momoa.AnyNode,
-  { filename, path }: { filename: string; path: string[] },
+  { filename, path, pointer }: { filename: string; path: string[]; pointer?: string },
 ): TokenRawValues | undefined {
   const isToken =
     node.type === 'Object' && getObjMember(node, '$value') && !path.includes('$extensions');
@@ -174,7 +174,7 @@ export function tokenRawValuesFromNode(
   const rawValues: TokenRawValues = {
     jsonID,
     originalValue: momoa.evaluate(node),
-    source: { loc: filename, filename, node: node as momoa.ObjectNode },
+    source: { loc: filename, filename, node: node as momoa.ObjectNode, pointer },
     mode: {},
   };
   rawValues.mode['.'] = {

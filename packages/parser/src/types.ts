@@ -484,6 +484,8 @@ export interface ResolverSourceNormalized {
   _source: {
     filename?: URL;
     document: momoa.DocumentNode;
+    /** The resolver file, followed by the files it references */
+    sources: InputSourceWithDocument[];
   };
 }
 
