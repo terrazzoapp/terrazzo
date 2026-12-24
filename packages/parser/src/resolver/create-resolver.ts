@@ -11,14 +11,22 @@ import type {
   TokenNormalizedSet,
 } from '../types.js';
 import { calculatePermutations } from './load.js';
+import { applyTokenOrigins, indexTokenOrigins, type Origin } from './origins.js';
 
 function resolveTokens({
   input,
   resolutionOrder,
+  origins = new WeakMap(),
   logger,
   options,
-}: ResolveTokensOptions): TokenNormalizedSet {
+}: ResolveTokensOptions): { tokensRaw: TokenNormalizedSet; tokenOrigins: Map<string, Origin> } {
   const tokensRaw: TokenNormalizedSet = {};
+  const tokenOrigins = new Map<string, Origin>();
+
+  function addSource(source: object) {
+    destructiveMerge(tokensRaw, source);
+    indexTokenOrigins(source, { origins, index: tokenOrigins });
+  }
 
   for (const item of resolutionOrder) {
     switch (item.type) {
@@ -27,7 +35,7 @@ function resolveTokens({
           continue;
         }
         for (const source of item.sources) {
-          destructiveMerge(tokensRaw, source);
+          addSource(source);
         }
         break;
       }
@@ -49,14 +57,14 @@ function resolveTokens({
           });
         }
         for (const source of resolverSources ?? []) {
-          destructiveMerge(tokensRaw, source);
+          addSource(source);
         }
         break;
       }
     }
   }
 
-  return tokensRaw;
+  return { tokensRaw, tokenOrigins };
 }
 
 function resolveAllPermutations(
@@ -158,14 +166,16 @@ export function createResolver(
         return {};
       }
 
-      const tokensRaw = resolveTokens({
+      const { tokensRaw, tokenOrigins } = resolveTokens({
         input,
         resolutionOrder: resolverSource.resolutionOrder,
+        origins: resolverSource._source.origins,
         logger,
         options,
       });
 
       const tokens = getProcessedTokens(tokensRaw, options) || {};
+      applyTokenOrigins(tokens, tokenOrigins);
 
       resolverCache[permutationID] = tokens;
 

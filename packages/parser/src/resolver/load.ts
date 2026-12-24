@@ -107,7 +107,10 @@ export async function loadResolver(
   return {
     resolver,
     tokens,
-    sources: [{ ...inputs[0]!, document: resolverDoc! }],
+    sources: [
+      { ...inputs[0]!, document: resolverDoc! },
+      ...(resolver?.source._source.sources?.slice(1) ?? []),
+    ],
   };
 }
 
