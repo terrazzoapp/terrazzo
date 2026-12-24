@@ -102,7 +102,7 @@
           "type": "object",
           "additionalProperties": { "$ref": "#/$defs/ListedTokenPlatform" }
         },
-        "mode": { "type": "string" },
+        "mode": { "$ref": "#/$defs/ListedMode" },
         "subtype": { "$ref": "#/$defs/Subtype" },
         "sourceOfTruth": { "type": "string" },
         "aliasChain": {
@@ -114,6 +114,12 @@
         "source": { "$ref": "#/$defs/Source" }
       },
       "additionalProperties": true
+    },
+
+    "ListedMode": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "minProperties": 1
     },
 
     "ListedTokenPlatform": {

@@ -10,6 +10,18 @@ import listing, {
   type TokenListingPluginOptions,
 } from '../src/index.js';
 
+function gray(value: number) {
+  return { colorSpace: 'srgb', components: [value, value, value] };
+}
+
+function alias(id: string) {
+  return { $type: 'color', $value: `{${id}}` };
+}
+
+function size(value: number) {
+  return { $type: 'dimension', $value: { value, unit: 'px' } };
+}
+
 describe('token-listing plugin - Node.js API', () => {
   const mockLogger: Logger = {
     warn: vi.fn(),
@@ -36,6 +48,7 @@ describe('token-listing plugin - Node.js API', () => {
     options: TokenListingPluginOptions,
     plugins: Plugin[] = [],
     inputSrc: object | undefined = undefined,
+    permutationLimit: number | undefined = undefined,
   ) {
     const cwd = new URL(cwdPath, import.meta.url);
     const config = defineConfig(
@@ -46,6 +59,7 @@ describe('token-listing plugin - Node.js API', () => {
           },
         },
         plugins: [...plugins, listing(options)],
+        permutationLimit,
       },
       { cwd },
     );
@@ -96,70 +110,119 @@ describe('token-listing plugin - Node.js API', () => {
   });
 
   describe('mode', () => {
-    it('outputs one listing entry for each mode of a token', async () => {
-      const options = {
-        filename: 'actual.listing.json',
-        modes: [
-          {
-            name: 'theme',
-            values: ['Light', 'Dark', 'Dark blue'],
-            description: 'Color mode',
-          },
-        ],
-      };
-      const output = await setupTest('./fixtures/build-default/', options);
+    const inputSrc = {
+      color: {
+        $type: 'color',
+        white: { $value: gray(1) },
+        bg: {
+          $value: '{color.white}',
+          $extensions: { mode: { light: '{color.white}', dark: gray(0) } },
+        },
+      },
+      space: {
+        $type: 'dimension',
+        gap: {
+          $value: { value: 8, unit: 'px' },
+          $extensions: { mode: { compact: { value: 4, unit: 'px' } } },
+        },
+      },
+    };
+    const theme = { name: 'theme', values: ['light', 'dark'], default: 'light' };
+    const density = { name: 'density', values: ['compact'] };
 
+    async function listModes(options: TokenListingPluginOptions = {}) {
+      const output = await setupTest(
+        './fixtures/build-default/',
+        { filename: 'actual.listing.json', ...options },
+        [css({ filename: 'tokens.css' })],
+        inputSrc,
+      );
+      function entries(name: string) {
+        return output.data.filter((d: any) => d.$name === name);
+      }
+      return { output, entries };
+    }
+
+    it('outputs one listing entry for the default value and for each mode of a token', async () => {
+      const output = await setupTest('./fixtures/build-default/', {
+        filename: 'actual.listing.json',
+      });
       const listed = output.data.filter((d: any) => d.$name === 'base.color.black');
       expect(listed.length).toBe(9);
-      expect(listed[0].$extensions.listing.mode).toBeUndefined();
-      expect(listed[0].$value).toMatchObject({
-        alpha: 1,
-        colorSpace: 'srgb',
-        components: [0.12156862745098039, 0.13725490196078433, 0.1568627450980392],
-      });
-
-      expect(listed[1].$extensions.listing.mode).toBe('light');
-      expect(listed[1].$value).toMatchObject({
-        alpha: 1,
-        colorSpace: 'srgb',
-        components: [0.12156862745098039, 0.13725490196078433, 0.1568627450980392],
-      });
-
-      expect(listed[2].$extensions.listing.mode).toBe('light-colorblind');
-      expect(listed[2].$value).toMatchObject({
-        alpha: 1,
-        colorSpace: 'srgb',
-        components: [0.10588235294117647, 0.12156862745098039, 0.1411764705882353],
-      });
-
-      expect(listed[3].$extensions.listing.mode).toBe('light-high-contrast');
-      expect(listed[3].$value).toMatchObject({
-        alpha: 1,
-        colorSpace: 'srgb',
-        components: [0.00392156862745098, 0.01568627450980392, 0.03529411764705882],
-      });
+      expect(listed[0].$extensions.listing).not.toHaveProperty('mode');
+      expect(listed[0].$value.components).toEqual([
+        0.12156862745098039, 0.13725490196078433, 0.1568627450980392,
+      ]);
+      expect(listed[2].$extensions.listing.mode).toEqual({ tzMode: 'light-colorblind' });
+      expect(listed[2].$value.components).toEqual([
+        0.10588235294117647, 0.12156862745098039, 0.1411764705882353,
+      ]);
     });
 
-    it('outputs mode meta', async () => {
-      const options = {
-        filename: 'actual.listing.json',
-        modes: [
-          {
-            name: 'theme',
-            values: ['Light', 'Dark', 'Dark blue'],
-            description: 'Color mode',
-          },
-        ],
-      };
-      const output = await setupTest('./fixtures/build-default/', options);
-
-      expect(output.meta.modes).toEqual([
-        {
-          name: 'theme',
-          values: ['Light', 'Dark', 'Dark blue'],
-          description: 'Color mode',
-        },
+    it('names modes after the entry of the modes option that declares their value', async () => {
+      const { output, entries } = await listModes({ modes: [theme, density] });
+      expect(output.meta.modes).toEqual([theme, density]);
+      expect(entries('color.bg').map((d: any) => d.$extensions.listing.mode)).toEqual([
+        undefined,
+        { theme: 'light' },
+        { theme: 'dark' },
       ]);
+      expect(entries('space.gap').map((d: any) => d.$extensions.listing.mode)).toEqual([
+        undefined,
+        { density: 'compact' },
+      ]);
+      expect(mockLogger.error).toHaveBeenCalledTimes(0);
+    });
+
+    it('catalogs modes that the modes option does not declare as tzMode', async () => {
+      const { output, entries } = await listModes({ modes: [theme] });
+      expect(output.meta.modes).toEqual([
+        theme,
+        { name: 'tzMode', values: ['compact'], description: 'Built from $extensions.mode' },
+      ]);
+      expect(entries('space.gap')[1].$extensions.listing.mode).toEqual({ tzMode: 'compact' });
+    });
+
+    it('errors when several modes declare the value of a token', async () => {
+      await listModes({ modes: [theme, { name: 'contrast', values: ['dark'] }] });
+      const messages = (mockLogger.error as any).mock.calls.map((c: any) => c[0].message);
+      expect(messages).toContainEqual(expect.stringContaining('"dark" is declared by several'));
+    });
+
+    it('omits modes from meta when no token has any', async () => {
+      const output = await setupTest(
+        './fixtures/build-default/',
+        { filename: 'actual.listing.json' },
+        [],
+        { color: { $type: 'color', white: { $value: gray(1) } } },
+      );
+      expect(output.meta).not.toHaveProperty('modes');
+    });
+
+    it('describes each entry with the value, aliases and names of its mode', async () => {
+      const { entries } = await listModes({ platforms: { css: 'css' } });
+      const [base, light, dark] = entries('color.bg');
+      expect(base.$extensions.listing).toMatchObject({
+        aliasChain: ['color.white'],
+        previewValue: '#fff',
+        platforms: { css: { name: '--color-bg', value: 'var(--color-white)' } },
+      });
+      expect(light.$extensions.listing.aliasChain).toEqual(['color.white']);
+      expect(dark.$extensions.listing).toMatchObject({
+        previewValue: '#000',
+        platforms: { css: { name: '--color-bg', value: 'rgb(0% 0% 0%)' } },
+      });
+      expect(dark.$extensions.listing).not.toHaveProperty('aliasChain');
+    });
+
+    it('passes the mode and the token in that mode to custom functions', async () => {
+      const name = vi.fn(({ token, mode }: CustomFunctionParams) => token.id + mode.theme);
+      await listModes({ modes: [theme, density], platforms: { custom: { name } } });
+      const calls = name.mock.calls
+        .map(([params]) => params)
+        .filter(({ token }) => token.id === 'color.bg');
+      expect(calls.map(({ mode }) => mode)).toEqual([{}, { theme: 'light' }, { theme: 'dark' }]);
+      expect((calls[2]!.token.$value as any).components).toEqual([0, 0, 0]);
     });
   });
 
@@ -560,11 +623,11 @@ describe('token-listing plugin - Node.js API', () => {
       });
 
       const lightListed = output.data.find(
-        (d: any) => d.$name === 'color.semantic' && d.$extensions.listing.mode === 'light',
+        (d: any) => d.$name === 'color.semantic' && d.$extensions.listing.mode?.tzMode === 'light',
       );
       expect(lightListed.$extensions.listing.aliasChain).toEqual(['color.white']);
       const darkListed = output.data.find(
-        (d: any) => d.$name === 'color.semantic' && d.$extensions.listing.mode === 'dark',
+        (d: any) => d.$name === 'color.semantic' && d.$extensions.listing.mode?.tzMode === 'dark',
       );
       expect(darkListed.$extensions.listing.aliasChain).toEqual(['color.black']);
     });
@@ -963,6 +1026,30 @@ describe('token-listing plugin - Node.js API', () => {
       expect(calls.some((c: any) => c[0].message.includes('default'))).toBe(true);
     });
 
+    it('lists every context of the tokens that a modifier changes', async () => {
+      const options = { filename: 'actual.listing.json' };
+      const output = await setupTest('./fixtures/build-default/', options, [], resolverSrc);
+      const bg = output.data.filter((d: any) => d.$name === 'color.bg');
+      expect(
+        bg.map((d: any) => [
+          d.$extensions.listing.mode,
+          d.$value.components,
+          d.$extensions.listing.source.via,
+        ]),
+      ).toEqual([
+        [{ theme: 'light' }, [1, 1, 1], '#/modifiers/theme/contexts/light'],
+        [{ theme: 'dark' }, [0, 0, 0], '#/modifiers/theme/contexts/dark'],
+      ]);
+    });
+
+    it('lists tokens that no modifier changes once, without a mode', async () => {
+      const options = { filename: 'actual.listing.json' };
+      const output = await setupTest('./fixtures/build-default/', options, [], resolverSrc);
+      const brand = output.data.filter((d: any) => d.$name === 'color.brand');
+      expect(brand).toHaveLength(1);
+      expect(brand[0].$extensions.listing).not.toHaveProperty('mode');
+    });
+
     it('emits source.via for set tokens when a real resolver is provided', async () => {
       const options = { filename: 'actual.listing.json' };
       const output = await setupTest('./fixtures/build-default/', options, [], resolverSrc);
@@ -975,6 +1062,161 @@ describe('token-listing plugin - Node.js API', () => {
       const output = await setupTest('./fixtures/build-default/', options, [], resolverSrc);
       const bg = output.data.find((d: any) => d.$name === 'color.bg');
       expect(bg.$extensions.listing.source.via).toBe('#/modifiers/theme/contexts/light');
+    });
+  });
+
+  describe('resolver with several modifiers', () => {
+    const resolverSrc = {
+      version: '2025.10',
+      sets: {
+        base: {
+          sources: [
+            {
+              white: { $type: 'color', $value: gray(1) },
+              black: { $type: 'color', $value: gray(0) },
+              // Varies through what it references, not where it is declared
+              button: alias('bg'),
+              // Varies with both modifiers
+              card: alias('surface'),
+            },
+          ],
+        },
+      },
+      modifiers: {
+        // Both modifiers have a context named "default"
+        theme: {
+          contexts: {
+            default: [{ bg: alias('white'), surface: alias('white') }],
+            dark: [
+              {
+                bg: alias('black'),
+                surface: alias('tint'),
+                glow: { $type: 'color', $value: gray(0.5) },
+              },
+            ],
+          },
+          default: 'default',
+        },
+        density: {
+          contexts: {
+            default: [{ gap: size(8), tint: { $type: 'color', $value: gray(0.2) } }],
+            compact: [{ gap: size(4), tint: { $type: 'color', $value: gray(0.3) } }],
+          },
+          default: 'default',
+        },
+      },
+      resolutionOrder: [
+        { $ref: '#/sets/base' },
+        { $ref: '#/modifiers/theme' },
+        { $ref: '#/modifiers/density' },
+      ],
+    };
+
+    async function listContexts(
+      options: TokenListingPluginOptions = {},
+      permutationLimit?: number,
+    ) {
+      const output = await setupTest(
+        './fixtures/build-default/',
+        { filename: 'actual.listing.json', ...options },
+        [],
+        resolverSrc,
+        permutationLimit,
+      );
+      return function getEntries(name: string) {
+        const entries = output.data.filter((d: any) => d.$name === name);
+        // oxlint-disable-next-line oxc/no-map-spread
+        return entries.map((d: any) => ({ $value: d.$value, ...d.$extensions.listing }));
+      };
+    }
+
+    it('only names the modifiers that change a token, even when contexts share a name', async () => {
+      const entries = await listContexts();
+      function modes(name: string) {
+        return entries(name).map((e: any) => e.mode);
+      }
+      expect(modes('white')).toEqual([undefined]);
+      expect(modes('bg')).toEqual([{ theme: 'default' }, { theme: 'dark' }]);
+      expect(modes('gap')).toEqual([{ density: 'default' }, { density: 'compact' }]);
+    });
+
+    it('lists the contexts of tokens that vary through their references', async () => {
+      const button = (await listContexts())('button');
+      expect(button.map((e: any) => [e.mode, e.aliasChain, e.previewValue])).toEqual([
+        [{ theme: 'default' }, ['bg', 'white'], '#fff'],
+        [{ theme: 'dark' }, ['bg', 'black'], '#000'],
+      ]);
+    });
+
+    it('lists each combination of contexts for tokens that several modifiers change', async () => {
+      const card = (await listContexts())('card');
+      expect(card.map((e: any) => [e.mode, e.$value.components[0]])).toEqual([
+        [{ theme: 'default', density: 'default' }, 1],
+        [{ theme: 'dark', density: 'default' }, 0.2],
+        [{ theme: 'default', density: 'compact' }, 1],
+        [{ theme: 'dark', density: 'compact' }, 0.3],
+      ]);
+    });
+
+    it('lists tokens that only exist in some contexts for these contexts', async () => {
+      const glow = (await listContexts())('glow');
+      expect(glow.map((e: any) => e.mode)).toEqual([{ theme: 'dark' }]);
+    });
+
+    it('lists the values that plugins build for each context', async () => {
+      const { glow: _, ...dark } = resolverSrc.modifiers.theme.contexts.dark[0]!;
+      const src = structuredClone(resolverSrc);
+      src.modifiers.theme.contexts.dark = [dark as any];
+      const output = await setupTest(
+        './fixtures/build-default/',
+        { filename: 'actual.listing.json', platforms: { css: 'css' } },
+        [
+          css({
+            filename: 'tokens.css',
+            permutations: [
+              { input: { theme: 'default' }, prepare: (c) => `:root { ${c} }` },
+              { input: { theme: 'dark' }, prepare: (c) => `.dark { ${c} }` },
+            ],
+          }),
+        ],
+        src,
+      );
+      function values(name: string) {
+        return output.data
+          .filter((d: any) => d.$name === name)
+          .map((d: any) => [d.$extensions.listing.mode, d.$extensions.listing.platforms.css]);
+      }
+      expect(values('bg')).toEqual([
+        [{ theme: 'default' }, { name: '--bg', value: 'var(--white)' }],
+        [{ theme: 'dark' }, { name: '--bg', value: 'var(--black)' }],
+      ]);
+      // No permutation builds the compact density: the name is known, the value is not
+      expect(values('gap')).toEqual([
+        [{ density: 'default' }, { name: '--gap', value: '8px' }],
+        [{ density: 'compact' }, { name: '--gap' }],
+      ]);
+    });
+
+    it('passes the modes and the token in these modes to custom functions', async () => {
+      const name = vi.fn(({ token, mode, tokensSet }: CustomFunctionParams) =>
+        JSON.stringify([mode, (token.$value as any).components?.[0], tokensSet.bg!.aliasOf]),
+      );
+      const entries = await listContexts({ platforms: { custom: { name } } });
+      expect(entries('bg').map((e: any) => JSON.parse(e.platforms.custom.name))).toEqual([
+        [{ theme: 'default' }, 1, 'white'],
+        [{ theme: 'dark' }, 0, 'black'],
+      ]);
+      expect(JSON.parse(entries('white')[0].platforms.custom.name)[0]).toEqual({});
+    });
+
+    it('lists contexts one modifier at a time, with a warning, past the permutation limit', async () => {
+      const entries = await listContexts({}, 1);
+      expect(entries('bg').map((e: any) => e.mode)).toEqual([
+        { theme: 'default' },
+        { theme: 'dark' },
+      ]);
+      expect(mockLogger.warn).toHaveBeenCalledTimes(1);
+      expect((mockLogger.warn as any).mock.calls[0][0].message).toContain('permutationLimit');
     });
   });
 });

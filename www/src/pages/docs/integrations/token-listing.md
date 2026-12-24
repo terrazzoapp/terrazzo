@@ -181,7 +181,7 @@ export default defineConfig({
         sass: {
           description: "Design tokens as SASS variables (modes are not supported)",
           name: "sass",
-          filter: ({ mode }) => mode === ".",
+          filter: ({ mode }) => Object.keys(mode).length === 0,
         },
         figma: {
           description: "Figma Variables curated by the design system team",
@@ -244,7 +244,15 @@ The format keeps track of which modes are available in your token system. **When
 
 The plugin's `modes` config can only enrich the resolver-derived modes with descriptions. Any mismatched name, values, or default fails the build with an error — the resolver is the single source of truth for mode identity.
 
-When no resolver is provided, modes come entirely from the plugin's `modes` config.
+Tokens get one entry per context of the modifiers that change them, directly or through their aliases. Each entry names its contexts in `mode`, e.g. `{ "theme": "dark" }`, or `{ "theme": "dark", "density": "compact" }` for a token that depends on both modifiers. Tokens that no modifier changes have a single entry, without `mode`.
+
+A platform's `value` is only listed for the contexts that its plugin builds. For the CSS plugin, that means the contexts covered by its [`permutations`](./css).
+
+:::note
+Contexts are found by comparing all the permutations of the resolver. Past [`permutationLimit`](/docs/reference/js-api), modifiers are listed one at a time instead, and the plugin logs a warning.
+:::
+
+When no resolver is provided, modes come from `$extensions.mode` in your tokens. As it only holds values, such as `dark`, declare the modes they belong to in the plugin's `modes` config. Each value must belong to a single mode. Values that you don't declare are listed under a mode named `tzMode`. The default value of the token has an entry without `mode`.
 
 :::code-group
 
@@ -377,7 +385,7 @@ export default defineConfig({
           // A plugin format name can be passed to reuse the naming logic of the plugin
           name: "sass",
           // Token filtering can be based on modes, or on reasoning about the whole token set
-          filter: ({ mode }) => mode === ".",
+          filter: ({ mode }) => Object.keys(mode).length === 0,
         },
         // A plugin format name can be passed to the whole platform as a shorthand
         css: "css",
@@ -413,7 +421,7 @@ export default defineConfig({
 | Name            | Type                                                              | Description                                                           |
 | :-------------- | :---------------------------------------------------------------- | :-------------------------------------------------------------------- |
 | `filename`      | `string`                                                          | Filename to generate (default: `"tokens.listing.json"`).              |
-| `modes`         | `ModeOption[]`                                                    | Modes to include in this token listing.                               |
+| `modes`         | `ModeOption[]`                                                    | Names, values and descriptions of the modes in this token listing.    |
 | `platforms`     | `Record<string, PlatformOption>`                                  | Platforms for which token info is included.                           |
 | `sourceOfTruth` | `SourceOfTruthOption`                                             | Source of truth for the design tokens.                                |
 | `previewValue`  | `(params: CustomFunctionParams) => string \| number \| undefined` | Custom function to compute preview values.                            |
@@ -426,9 +434,9 @@ All properties in config are optional.
 All custom functions receive the same `CustomFunctionParams` object with the following keys:
 
 - `logger`: the Terrazzo logger instance
-- `mode`: the mode for the current token (`.` means no mode is applied)
-- `token`: the current token
-- `tokensSet`: the dictionary containing all resolved tokens
+- `mode`: the modes of the current entry, e.g. `{ theme: "dark" }` (empty when the entry isn't specific to any mode)
+- `token`: the current token, with the value it has in these modes
+- `tokensSet`: the dictionary containing all resolved tokens, with the values they have in these modes
 
 ### ModeOption
 

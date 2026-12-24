@@ -1,16 +1,10 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type {
-  Logger,
-  Plugin,
-  Resolver,
-  TokenNormalized,
-  TokenTransformed,
-  TransformParams,
-} from '@terrazzo/parser';
+import type { Plugin, Resolver, TokenNormalized } from '@terrazzo/parser';
 import {
-  type BuildListingExtensionOptions,
+  type CustomFunctionParams,
   FORMAT_ID,
+  type ListedToken,
   type ListedTokenPlatform,
   type ModeOption,
   type PlatformOption,
@@ -19,249 +13,82 @@ import {
   type TokenListingPluginOptions,
 } from './lib.js';
 import { error } from './utils/logger.js';
+import {
+  getUserResolver,
+  listVariants,
+  resolveModes,
+  type ResolverInput,
+  type TokenVariant,
+} from './utils/modes.js';
 import { computePreviewValue } from './utils/preview-value.js';
+import { createTransformLookup, getBuiltValue, type TransformLookup } from './utils/transforms.js';
 
 export * from './lib.js';
 
 /* oxlint-disable require-await */
 
-function lookupTransformed({
-  getTransforms,
-  plugin,
-  mode,
-  tokenID,
-}: {
-  getTransforms: (params: TransformParams) => TokenTransformed[];
-  plugin: string;
-  mode: string | undefined;
-  tokenID: string;
-}): TokenTransformed | undefined {
-  const direct = getTransforms({ format: plugin, id: tokenID, mode });
-  if (direct[0]) {
-    return direct[0];
-  }
-  const fallback = getTransforms({
-    format: plugin.replace('@terrazzo/plugin-', ''),
-    id: tokenID,
-    mode,
-  });
-  return fallback[0];
-}
-
-function pluginExists({
-  getTransforms,
-  plugin,
-}: {
-  getTransforms: (params: TransformParams) => TokenTransformed[];
-  plugin: string;
-}): boolean {
-  return (
-    getTransforms({ format: plugin, id: '*' }).length > 0 ||
-    getTransforms({ format: plugin.replace('@terrazzo/plugin-', ''), id: '*' }).length > 0
-  );
-}
-
-/**
- * Get the value a plugin wrote for a token, as is: it may be a reference such as
- * `var(--color-brand)`. Tokens written as several values don't have one, except for wide gamut
- * colors, whose default is their sRGB value.
- */
-function getBuiltValue({ meta, value }: TokenTransformed): string | undefined {
-  if (typeof value !== 'string') {
-    return value.srgb;
-  }
-  // Plugins that don't transform values (e.g. plugin-js) register the name in place of the value.
-  return value === meta?.['token-listing']?.name ? undefined : value;
-}
-
-function getPluginField<T>({
-  getTransforms,
-  logger,
-  mode,
+function buildPlatformEntry({
+  params,
   pid,
-  plugin,
-  field,
-  token,
+  platform,
+  lookup,
+  variant,
 }: {
-  getTransforms: (params: TransformParams) => TokenTransformed[];
-  logger: Logger;
-  mode: string | undefined;
+  params: CustomFunctionParams;
   pid: string;
-  plugin: string;
-  field: 'name' | 'value' | 'deprecated';
-  token: TokenNormalized;
-}): T | undefined {
-  const transformed = lookupTransformed({ getTransforms, plugin, mode, tokenID: token.id });
-  if (transformed) {
-    const meta = transformed.meta?.['token-listing'] as Record<string, unknown> | undefined;
+  platform: PlatformOption;
+  lookup: TransformLookup;
+  variant: TokenVariant;
+}): ListedTokenPlatform | undefined {
+  function readPlugin<T>(plugin: string, field: 'name' | 'value' | 'deprecated'): T | undefined {
+    const found = lookup.get(plugin, variant);
+    if (!found) {
+      if (!lookup.hasFormat(plugin, variant.inputs)) {
+        error(
+          params.logger,
+          `Could not find format "${plugin}" to compute token "${field}" for platform "${pid}", please check your configuration matches the format documented in the plugin you're attempting to use.`,
+        );
+      }
+      return undefined;
+    }
+    const meta = found.transformed.meta?.['token-listing'] as Record<string, unknown> | undefined;
     if (field === 'value' && meta?.value === undefined) {
-      return getBuiltValue(transformed) as T | undefined;
+      return (found.isExact ? getBuiltValue(found.transformed) : undefined) as T | undefined;
     }
     return meta?.[field] as T | undefined;
   }
-  if (!pluginExists({ getTransforms, plugin })) {
-    error(
-      logger,
-      `Could not find format "${plugin}" to compute token "${field}" for platform "${pid}", please check your configuration matches the format documented in the plugin you're attempting to use.`,
-    );
-  }
-  return undefined;
-}
 
-function buildPlatformEntry({
-  getTransforms,
-  logger,
-  mode,
-  pid,
-  platform,
-  token,
-  tokensSet,
-}: {
-  getTransforms: (params: TransformParams) => TokenTransformed[];
-  logger: Logger;
-  mode: string;
-  pid: string;
-  platform: PlatformOption;
-  token: TokenNormalized;
-  tokensSet: Record<string, TokenNormalized>;
-}): ListedTokenPlatform | undefined {
-  // Whole platform shorthand — plugin name string.
-  if (typeof platform === 'string') {
-    const name = getPluginField<string>({
-      getTransforms,
-      logger,
-      mode,
-      pid,
-      plugin: platform,
-      field: 'name',
-      token,
-    });
-    if (!name) {
-      return undefined;
+  /** A field is either computed by a function, or read from a plugin. */
+  function resolve<T>(
+    source: string | ((params: CustomFunctionParams) => T | undefined) | undefined,
+    field: 'name' | 'value' | 'deprecated',
+  ): T | undefined {
+    if (typeof source === 'function') {
+      return source(params);
     }
-    const entry: ListedTokenPlatform = { name };
-    const value = getPluginField<string>({
-      getTransforms,
-      logger,
-      mode,
-      pid,
-      plugin: platform,
-      field: 'value',
-      token,
-    });
-    if (value !== undefined && value !== '') {
-      entry.value = value;
-    }
-    const deprecated = getPluginField<string | boolean>({
-      getTransforms,
-      logger,
-      mode,
-      pid,
-      plugin: platform,
-      field: 'deprecated',
-      token,
-    });
-    if (deprecated !== undefined) {
-      entry.deprecated = deprecated;
-    }
-    return entry;
+    return source === undefined ? undefined : readPlugin<T>(source, field);
   }
 
-  // Object form. Resolve filter first.
-  let included = true;
-  if (typeof platform.filter === 'string') {
-    included = !!getPluginField<string>({
-      getTransforms,
-      logger,
-      mode,
-      pid,
-      plugin: platform.filter,
-      field: 'name',
-      token,
-    });
-  } else if (typeof platform.filter === 'function') {
-    included = platform.filter({ logger, mode, tokensSet, token });
-  }
-  if (!included) {
+  const option = typeof platform === 'string' ? { name: platform } : platform;
+
+  const { filter } = option;
+  if (typeof filter === 'function' ? !filter(params) : filter && !readPlugin(filter, 'name')) {
     return undefined;
   }
 
-  // Resolve name.
-  let name: string | undefined;
-  if (typeof platform.name === 'string') {
-    name = getPluginField<string>({
-      getTransforms,
-      logger,
-      mode,
-      pid,
-      plugin: platform.name,
-      field: 'name',
-      token,
-    });
-  } else if (typeof platform.name === 'function') {
-    name = platform.name({ logger, mode, tokensSet, token });
-  }
+  const name = resolve<string>(option.name, 'name');
   if (!name) {
     return undefined;
   }
   const entry: ListedTokenPlatform = { name };
 
-  // Resolve value.
-  let value: string | undefined;
-  if (typeof platform.value === 'string') {
-    value = getPluginField<string>({
-      getTransforms,
-      logger,
-      mode,
-      pid,
-      plugin: platform.value,
-      field: 'value',
-      token,
-    });
-  } else if (typeof platform.value === 'function') {
-    value = platform.value({ logger, mode, tokensSet, token });
-  } else if (typeof platform.name === 'string') {
-    // Implicit: when name is sourced from a plugin, also try to source value from it.
-    value = getPluginField<string>({
-      getTransforms,
-      logger,
-      mode,
-      pid,
-      plugin: platform.name,
-      field: 'value',
-      token,
-    });
-  }
+  // When the name is sourced from a plugin, the value and deprecation are too by default.
+  const namePlugin = typeof option.name === 'string' ? option.name : undefined;
+  const value = resolve<string>(option.value ?? namePlugin, 'value');
   if (value !== undefined && value !== '') {
     entry.value = value;
   }
-
-  // Resolve deprecated.
-  let deprecated: string | boolean | undefined;
-  if (typeof platform.deprecated === 'string') {
-    deprecated = getPluginField<string | boolean>({
-      getTransforms,
-      logger,
-      mode,
-      pid,
-      plugin: platform.deprecated,
-      field: 'deprecated',
-      token,
-    });
-  } else if (typeof platform.deprecated === 'function') {
-    deprecated = platform.deprecated({ logger, mode, tokensSet, token });
-  } else if (typeof platform.name === 'string') {
-    // Implicit: when name is sourced from a plugin, also try to source deprecated from it.
-    deprecated = getPluginField<string | boolean>({
-      getTransforms,
-      logger,
-      mode,
-      pid,
-      plugin: platform.name,
-      field: 'deprecated',
-      token,
-    });
-  }
+  const deprecated = resolve<string | boolean>(option.deprecated ?? namePlugin, 'deprecated');
   if (deprecated !== undefined) {
     entry.deprecated = deprecated;
   }
@@ -288,18 +115,10 @@ function mapValues<T, U>(
 }
 
 /**
- * Find which resolver entry (set or modifier context) contains the given token id at the given mode.
+ * Find which resolver entry (set or modifier context) a token comes from, for the given input.
  * Returns an RFC 6901 same-document JSON Pointer string, or undefined if not found.
  */
-function deriveVia({
-  resolver,
-  tokenID,
-  mode,
-}: {
-  resolver: Resolver;
-  tokenID: string;
-  mode: string;
-}): string | undefined {
+function deriveVia(resolver: Resolver, tokenID: string, input: ResolverInput): string | undefined {
   const segments = tokenID.split('.');
   function containsToken(group: unknown): boolean {
     let node: unknown = group;
@@ -315,31 +134,20 @@ function deriveVia({
     return '$value' in (node as Record<string, unknown>);
   }
 
-  // Walk resolutionOrder backwards so the latest source wins.
-  const items = resolver.source.resolutionOrder ?? [];
-  for (let i = items.length - 1; i >= 0; i--) {
-    const item = items[i]!;
+  // The latest source wins.
+  for (const item of resolver.source.resolutionOrder.toReversed()) {
+    const name = encodePointerSegment(item.name);
     if (item.type === 'set') {
-      for (const source of item.sources) {
-        if (containsToken(source)) {
-          return `#/sets/${encodePointerSegment(item.name)}`;
-        }
+      if (item.sources.some((source) => containsToken(source))) {
+        return `#/sets/${name}`;
       }
-    } else if (item.type === 'modifier') {
-      // Try the listing's mode first if it matches one of this modifier's contexts.
-      const ctxNames = Object.keys(item.contexts);
-      const candidates: string[] = [];
-      if (mode && ctxNames.includes(mode)) {
-        candidates.push(mode);
-      } else if (item.default && ctxNames.includes(item.default)) {
-        candidates.push(item.default);
-      }
-      for (const ctxName of candidates) {
-        for (const source of item.contexts[ctxName] ?? []) {
-          if (containsToken(source)) {
-            return `#/modifiers/${encodePointerSegment(item.name)}/contexts/${encodePointerSegment(ctxName)}`;
-          }
-        }
+    } else {
+      const context = input[item.name];
+      if (
+        context !== undefined &&
+        item.contexts[context]?.some((source) => containsToken(source))
+      ) {
+        return `#/modifiers/${name}/contexts/${encodePointerSegment(context)}`;
       }
     }
   }
@@ -389,83 +197,17 @@ function buildGroupsMeta(
   return Object.keys(groups).length > 0 ? groups : undefined;
 }
 
-/**
- * The parser always provides a resolver: without a resolver.json, it synthesizes one whose only
- * modifier is the reserved `tzMode`. Returns the resolver only when the user wrote it.
- */
-function getUserResolver(resolver: Resolver): Resolver | undefined {
-  return resolver.source.modifiers && 'tzMode' in resolver.source.modifiers ? undefined : resolver;
-}
-
-/**
- * Builds the modes catalog. Without a resolver, modes come from the plugin config. With one, they
- * are derived from its modifiers, and the config may only override their descriptions: any other
- * divergence is an error, as the resolver is the source of truth for mode identity.
- */
-function resolveModes({
-  configModes = [],
-  resolver,
-  logger,
-}: {
-  configModes: ModeOption[] | undefined;
-  resolver: Resolver | undefined;
-  logger: Logger;
-}): ModeOption[] {
-  if (!resolver) {
-    return configModes;
-  }
-
-  const modes = new Map<string, ModeOption>();
-  for (const item of resolver.source.resolutionOrder) {
-    if (item.type === 'modifier') {
-      modes.set(item.name, {
-        name: item.name,
-        values: Object.keys(item.contexts),
-        ...(item.description ? { description: item.description } : {}),
-        ...(item.default === undefined ? {} : { default: item.default }),
-      });
-    }
-  }
-
-  for (const { name, values, description, default: defaultValue } of configModes) {
-    const mode = modes.get(name);
-    if (!mode) {
-      error(logger, `Mode "${name}" does not match any modifier in the resolver.`);
-      continue;
-    }
-    const isSameValues =
-      values.length === mode.values.length && values.every((value) => mode.values.includes(value));
-    if (!isSameValues) {
-      error(
-        logger,
-        `Mode "${name}" has values [${values.join(', ')}], but the resolver declares [${mode.values.join(', ')}].`,
-      );
-    }
-    if (defaultValue !== undefined && defaultValue !== mode.default) {
-      error(
-        logger,
-        `Mode "${name}" has default "${defaultValue}", but the resolver declares ${mode.default === undefined ? 'no default' : `default "${mode.default}"`}.`,
-      );
-    }
-    if (description) {
-      mode.description = description;
-    }
-  }
-
-  return [...modes.values()];
-}
-
 function computeMeta(
   options: TokenListingPluginOptions,
-  resolvedModes: ModeOption[],
+  modes: ModeOption[],
   tokens: Record<string, TokenNormalized>,
 ): TokenListing['meta'] {
   const meta: TokenListing['meta'] = {
     version: 1,
     authoringTool: 'Terrazzo',
   };
-  if (resolvedModes.length > 0) {
-    meta.modes = resolvedModes;
+  if (modes.length > 0) {
+    meta.modes = modes;
   }
   if (options.platforms && Object.keys(options.platforms).length > 0) {
     meta.platforms = mapValues(options.platforms, getPlatformDescription);
@@ -485,163 +227,112 @@ function computeMeta(
   return meta;
 }
 
-function computeData({
-  buildListingExtension,
-  tokensSet,
-  ...context
-}: Omit<BuildListingExtensionOptions, 'mode' | 'token'> & {
-  buildListingExtension: (options: BuildListingExtensionOptions) => TokenListingExtension;
-}): TokenListing['data'] {
-  const data: TokenListing['data'] = [];
-  for (const token of Object.values(tokensSet)) {
-    for (const [mode, tokenInMode] of Object.entries(token.mode)) {
-      data.push({
-        $name: token.id,
-        $type: token.$type,
-        ...(token.$description ? { $description: token.$description } : {}),
-        $value: tokenInMode ? tokenInMode.$value : token.$value,
-        ...(token.$deprecated === undefined ? {} : { $deprecated: token.$deprecated }),
-        $extensions: {
-          [FORMAT_ID]: buildListingExtension({ ...context, mode, token, tokensSet }),
-        },
-      });
-    }
-  }
-  return data;
-}
-
 export default function BuildTokenListing(options: TokenListingPluginOptions): Plugin['build'] {
   const { platforms = {} } = options;
-
-  // oxlint-disable-next-line func-style
-  const buildListingExtension = ({
-    getTransforms,
-    logger,
-    mode,
-    resolver,
-    resolverRootDir,
-    token,
-    tokensSet,
-  }: BuildListingExtensionOptions): TokenListingExtension => {
-    const computedPlatforms: Record<string, ListedTokenPlatform> = {};
-    for (const [pid, platform] of Object.entries(platforms)) {
-      const entry = buildPlatformEntry({
-        getTransforms,
-        logger,
-        mode,
-        pid,
-        platform,
-        token,
-        tokensSet,
-      });
-      if (entry) {
-        computedPlatforms[pid] = entry;
-      }
-    }
-
-    const output: TokenListingExtension = {
-      platforms: computedPlatforms,
-    };
-
-    // aliasChain
-    const modeValue = token.mode[mode];
-    const aliasChain = modeValue?.aliasChain ?? token.aliasChain;
-    if (aliasChain && aliasChain.length > 0) {
-      output.aliasChain = [...aliasChain];
-    }
-
-    // previewValue
-    const previewRaw = options.previewValue?.({ logger, mode, tokensSet, token });
-    let previewValue: string | undefined;
-    if (typeof previewRaw === 'number') {
-      previewValue = String(previewRaw);
-    } else if (typeof previewRaw === 'string') {
-      previewValue = previewRaw;
-    } else {
-      previewValue = computePreviewValue({ logger, mode, tokensSet, token });
-    }
-    if (previewValue && previewValue !== '') {
-      output.previewValue = previewValue;
-    }
-
-    // subtype
-    const subtype = options.subtype?.({ logger, mode, tokensSet, token });
-    if (subtype) {
-      output.subtype = subtype;
-    }
-
-    // mode
-    if (mode !== '.') {
-      output.mode = mode;
-    }
-
-    // sourceOfTruth (per-token)
-    const sourceOfTruth =
-      typeof options.sourceOfTruth === 'object'
-        ? options.sourceOfTruth?.custom?.({ logger, mode, tokensSet, token })
-        : undefined;
-    if (sourceOfTruth) {
-      output.sourceOfTruth = sourceOfTruth;
-    }
-
-    // source
-    const sourceFilename = token.source?.filename;
-    if (sourceFilename) {
-      const filePath = relativeSourcePath(sourceFilename, resolverRootDir);
-      // token.jsonID already starts with '#/'.
-      const $ref = filePath ? `${filePath}${token.jsonID}` : token.jsonID;
-      const sourceField: TokenListingExtension['source'] = { $ref };
-      if (resolver) {
-        const via = deriveVia({ resolver, tokenID: token.id, mode });
-        if (via) {
-          sourceField.via = via;
-        }
-      }
-      const loc = token.source.node?.loc;
-      if (loc) {
-        sourceField.loc = {
-          start: { line: loc.start.line, column: loc.start.column, offset: loc.start.offset },
-          end: { line: loc.end.line, column: loc.end.column, offset: loc.end.offset },
-        };
-      }
-      output.source = sourceField;
-    }
-
-    return output;
-  };
 
   return async function build({
     context: { logger },
     getTransforms,
     outputFile,
-    resolver,
+    resolver: anyResolver,
     tokens,
   }) {
-    const userResolver = getUserResolver(resolver);
+    const resolver = getUserResolver(anyResolver);
     // Source paths are relative to the resolver document, or to the cwd without one.
-    const resolverFile = userResolver?.source._source.filename;
-    const resolverRootDir =
+    const resolverFile = resolver?.source._source.filename;
+    const rootDir =
       resolverFile?.protocol === 'file:'
         ? path.dirname(fileURLToPath(resolverFile))
         : process.cwd();
+    const lookup = createTransformLookup(getTransforms);
 
-    const resolvedModes = resolveModes({
+    function buildListingExtension(variant: TokenVariant): TokenListingExtension {
+      const { mode, token, tokensSet, legacyMode, inputs } = variant;
+      const params: CustomFunctionParams = { logger, mode, token, tokensSet };
+
+      const output: TokenListingExtension = { platforms: {} };
+      for (const [pid, platform] of Object.entries(platforms)) {
+        const entry = buildPlatformEntry({ params, pid, platform, lookup, variant });
+        if (entry) {
+          output.platforms[pid] = entry;
+        }
+      }
+
+      if (token.aliasChain && token.aliasChain.length > 0) {
+        output.aliasChain = [...token.aliasChain];
+      }
+
+      const previewValue =
+        options.previewValue?.(params) ??
+        computePreviewValue({ logger, mode: legacyMode, tokensSet, token });
+      if (previewValue !== '') {
+        output.previewValue = String(previewValue);
+      }
+
+      const subtype = options.subtype?.(params);
+      if (subtype) {
+        output.subtype = subtype;
+      }
+
+      if (Object.keys(mode).length > 0) {
+        output.mode = mode;
+      }
+
+      const sourceOfTruth =
+        typeof options.sourceOfTruth === 'object'
+          ? options.sourceOfTruth.custom?.(params)
+          : undefined;
+      if (sourceOfTruth) {
+        output.sourceOfTruth = sourceOfTruth;
+      }
+
+      const sourceFilename = token.source?.filename;
+      if (sourceFilename) {
+        // token.jsonID already starts with '#/'.
+        output.source = { $ref: `${relativeSourcePath(sourceFilename, rootDir)}${token.jsonID}` };
+        const via = resolver && deriveVia(resolver, token.id, inputs[0]!);
+        if (via) {
+          output.source.via = via;
+        }
+        const loc = token.source.node?.loc;
+        if (loc) {
+          output.source.loc = {
+            start: { line: loc.start.line, column: loc.start.column, offset: loc.start.offset },
+            end: { line: loc.end.line, column: loc.end.column, offset: loc.end.offset },
+          };
+        }
+      }
+
+      return output;
+    }
+
+    const { modes, nameLegacyMode } = resolveModes({
       configModes: options.modes,
-      resolver: userResolver,
+      resolver,
+      tokens,
       logger,
     });
+    const variants = listVariants({
+      tokens,
+      resolver,
+      logger,
+      nameLegacyMode,
+      getVia: (tokenID, input) => resolver && deriveVia(resolver, tokenID, input),
+    });
 
-    const content: TokenListing = {
-      meta: computeMeta(options, resolvedModes, tokens),
-      data: computeData({
-        buildListingExtension,
-        getTransforms,
-        logger,
-        resolver: userResolver,
-        resolverRootDir,
-        tokensSet: tokens,
-      }),
-    };
+    const data: ListedToken[] = [];
+    for (const variant of variants) {
+      const { id, $type, $value, $description, $deprecated } = variant.token;
+      data.push({
+        $name: id,
+        $type,
+        ...($description ? { $description } : {}),
+        $value,
+        ...($deprecated === undefined ? {} : { $deprecated }),
+        $extensions: { [FORMAT_ID]: buildListingExtension(variant) },
+      });
+    }
+    const content: TokenListing = { meta: computeMeta(options, modes, tokens), data };
 
     // Accounting for typos.
     const filename = options.filename ?? (options as any)?.fileName ?? 'tokens.listing.json';

@@ -1,18 +1,21 @@
-import type {
-  Logger,
-  Resolver,
-  TokenNormalized,
-  TokenTransformed,
-  TransformParams,
-} from '@terrazzo/parser';
+import type { Logger, TokenNormalized } from '@terrazzo/parser';
 
 /** ID of this plugin's per-token extension key, and of the format produced by this plugin. */
 export const FORMAT_ID = 'listing';
 
+/**
+ * Value of each mode that a listing entry is specific to, by mode name, e.g.
+ * `{ theme: 'dark', density: 'compact' }`.
+ */
+export type ListedMode = Record<string, string>;
+
 export interface CustomFunctionParams {
   logger: Logger;
-  mode: string;
+  /** Modes of the listing entry. Empty when the entry is not specific to any mode. */
+  mode: ListedMode;
+  /** The token, as it is in these modes. */
   token: TokenNormalized;
+  /** All tokens, as they are in these modes. */
   tokensSet: Record<string, TokenNormalized>;
 }
 
@@ -37,8 +40,11 @@ export interface TokenListingExtension {
    */
   platforms: Record<string, ListedTokenPlatform>;
 
-  /** Name of the mode used to compute this token. Omitted when the mode is the default `.`. */
-  mode?: string;
+  /**
+   * Value of each mode that this entry is specific to, by mode name. Omitted when the entry is not
+   * specific to any mode.
+   */
+  mode?: ListedMode;
 
   /** Hint for tools to specialise how this token is visually presented. */
   subtype?: Subtype;
@@ -77,7 +83,7 @@ export interface ListedToken {
   $name: string;
   $type: string;
   $description?: string;
-  $value: string | number | boolean | Record<string, unknown>;
+  $value: TokenNormalized['$value'];
   $deprecated?: string | boolean;
   $extensions: {
     [FORMAT_ID]: TokenListingExtension;
@@ -188,16 +194,4 @@ export interface TokenListingPluginOptions {
    * @returns The computed subtype, or `undefined` to use the DTCG $type for token presentation.
    */
   subtype?: (params: CustomFunctionParams) => Subtype | undefined;
-}
-
-export interface BuildListingExtensionOptions {
-  /** Tz utility to retrieve transformed values from other Tz plugins. */
-  getTransforms: (params: TransformParams) => TokenTransformed[];
-  /** Tz logger instance. */
-  logger: Logger;
-  mode: string;
-  resolver: Resolver | undefined;
-  resolverRootDir: string;
-  token: TokenNormalized;
-  tokensSet: Record<string, TokenNormalized>;
 }

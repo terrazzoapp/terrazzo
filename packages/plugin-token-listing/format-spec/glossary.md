@@ -30,7 +30,7 @@ A target environment a design token is built for: CSS, Sass, Tailwind, Figma, An
 
 A variant axis along which token values vary: light vs. dark, mobile vs. desktop. Modes are described in `meta.modes` and surfaced per-token via `$extensions.listing.mode`.
 
-A token with multiple modes produces multiple entries in `data` — one per mode. The default mode (`.`) is omitted from the per-token `mode` field.
+A token that varies by mode produces multiple entries in `data`, one per value of that mode, or per combination of values when several modes change it. Each entry's `mode` field holds the values it is specific to, by mode name: `{ "theme": "dark" }`. Tokens that don't vary have a single entry without `mode`.
 
 When a `resolver.json` is provided to a producer, modes correspond directly to resolver modifiers. Without a resolver, modes come from the producer's configuration.
 

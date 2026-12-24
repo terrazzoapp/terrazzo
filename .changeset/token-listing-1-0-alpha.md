@@ -13,12 +13,16 @@ Token Listing Format reaches v1.0. Single jump from format alpha-3 conventions t
 - New `meta.groups` map exposes group-level descriptions and deprecation, keyed by group ID.
 - `subtype` enum frozen at the original 9 values.
 - Per-platform `value` is the value as built, which can be a reference such as `var(--color-brand)`. `previewValue` always resolves references.
+- Per-token `mode` is an object of mode names and values, e.g. `{ "theme": "dark" }`, so that modes can share value names and a token can vary by several modes.
 - `previewValue` typed as string only; numeric returns from custom functions are coerced.
 
 **Plugin-level changes:**
 
 - `resourceRoot` config option removed. Source paths are now relative to the resolver document if a `resolver.json` is provided, else relative to the build cwd.
 - `modes` config now derives entries from `resolver.json` modifiers when a real resolver is provided; the config can only enrich descriptions. Mismatched names, values, or defaults fail the build.
+- With a `resolver.json`, tokens are listed for every context of the modifiers that change them.
+- Without one, `$extensions.mode` values are named after the entry of the `modes` config that declares them, or `tzMode`.
+- Custom functions receive `mode` as an object, and the `token` as it is in that mode.
 - `PlatformOption` accepts `value` and `deprecated` callback or plugin-name shorthands.
 - `FORMAT_ID` exported constant value is now `'listing'`.
 

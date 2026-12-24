@@ -27,6 +27,7 @@ Several things settled since we last touched this thread. Most are simplificatio
 
 **Plugin-level changes (Terrazzo reference impl):**
 
+- **`mode` is an object** of mode names and values, e.g. `{ "theme": "dark" }`. Modes can share value names, and a token that varies by several modes has one entry per combination.
 - **Modes auto-inferred from `resolver.json`**. When a real resolver is provided, mode entries (name, values, default) come from the resolver's modifiers. The plugin's `modes:` config can only enrich descriptions; mismatched names, values, or defaults fail the build.
 - **`resourceRoot` config dropped**. Path anchoring is now implicit: relative to the resolver document if a resolver is present, else relative to the build cwd. The `<root>` placeholder is gone from output.
 
