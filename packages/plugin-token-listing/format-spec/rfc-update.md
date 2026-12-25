@@ -20,14 +20,14 @@ Several things settled since we last touched this thread. Most are simplificatio
 - **`source` aligned with [Resolver Spec 1.0](https://www.designtokens.org/tr/2025.10/resolver/)**. The old `resource` field with `<root>` placeholder is replaced with two RFC 6901 JSON Pointer strings:
   - `$ref`: where the token's value lives (file + JSON path, relative to resolver dir or cwd).
   - `via`: same-document pointer into the resolver document, identifying which set or modifier context introduced the token (e.g. `#/sets/color`, `#/modifiers/theme/contexts/dark`). Omitted when no `resolver.json` is provided.
-- **New `meta.groups`** — flat map keyed by group ID, with optional `description` and `deprecated`. Tools rendering documentation can pull group-level metadata directly without walking the token tree.
+- **New `meta.groups`** — flat list of the groups that have a `$description` or are `$deprecated`. Entries work like the ones of tokens, including for modes. Tools rendering documentation can pull group-level metadata directly without walking the token tree.
 - **`subtype` enum frozen** at the original 9 values (`bgColor`, `fgColor`, `borderColor`, `padding`, `margin`, `gap`, `size`, `borderWidth`, `borderRadius`). New values require a format version bump. This was deliberate — open-string subtypes risk fragmentation that hurts adoption.
 - **`previewValue` typed as string only**. The format spec already required valid CSS, so allowing numbers in the type was a contradiction. Producers coerce numeric internal values to strings.
 - **`meta.version`** stays a numeric integer (`1`). Bumps on multi-year cycles for breaking changes.
 
 **Plugin-level changes (Terrazzo reference impl):**
 
-- **`mode` is an object** of mode names and values, e.g. `{ "theme": "dark" }`. Modes can share value names, and a token that varies by several modes has one entry per combination.
+- **`mode` is an object** of mode names and values, e.g. `{ "theme": "dark" }`. Modes can share value names, and a token that varies by several modes has one entry per combination. Producers resolve all conflicts between modes, so consumers never need to know their order.
 - **Modes auto-inferred from `resolver.json`**. When a real resolver is provided, mode entries (name, values, default) come from the resolver's modifiers. The plugin's `modes:` config can only enrich descriptions; mismatched names, values, or defaults fail the build.
 - **`resourceRoot` config dropped**. Path anchoring is now implicit: relative to the resolver document if a resolver is present, else relative to the build cwd. The `<root>` placeholder is gone from output.
 

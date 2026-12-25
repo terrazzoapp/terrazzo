@@ -90,11 +90,15 @@ export interface ListedToken {
   };
 }
 
-/** What a group declares. Nothing is inherited from its parents. */
+/** A group that has a description or a deprecation. Entries work like the ones of tokens. */
 export interface ListedGroup {
-  description?: string;
-  /** `false` is only listed for groups that override a deprecated parent. */
-  deprecated?: string | boolean;
+  $name: string;
+  $description?: string;
+  /** Deprecation of the group, or else of its closest parent that has one. */
+  $deprecated?: string | boolean;
+  $extensions: {
+    [FORMAT_ID]: Pick<TokenListingExtension, 'mode'>;
+  };
 }
 
 export interface TokenListing {
@@ -103,8 +107,8 @@ export interface TokenListing {
     authoringTool: string;
     modes?: ModeOption[];
     platforms?: Record<string, { description?: string }>;
-    /** What each group declares, keyed by group ID. */
-    groups?: Record<string, ListedGroup>;
+    /** Groups that have a description or a deprecation. */
+    groups?: ListedGroup[];
     /** Identity of the platform acting as a source of truth for this listing's tokens. */
     sourceOfTruth?: string;
   };
@@ -160,7 +164,8 @@ export interface TokenListingPluginOptions {
    * in this list may only enrich the resolver-derived modes with descriptions; entries that
    * introduce new mode names, mismatched values, or mismatched defaults cause a build error.
    *
-   * When no resolver is provided, modes come from this list verbatim.
+   * When no resolver is provided, modes come from this list verbatim. When a token has values for
+   * several modes in `$extensions.mode`, the one of the last mode of this list wins.
    */
   modes?: ModeOption[];
 

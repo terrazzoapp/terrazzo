@@ -107,10 +107,18 @@ Below is an example of v1.0 listing content:
         "description": "Tokens built as CSS variables for the developers",
       },
     },
-    "groups": {
-      "color": { "description": "All color tokens" },
-      "color.brand": { "description": "Brand-defined palette" },
-    },
+    "groups": [
+      {
+        "$name": "color",
+        "$description": "All color tokens",
+        "$extensions": { "listing": {} },
+      },
+      {
+        "$name": "color.brand",
+        "$description": "Brand-defined palette",
+        "$extensions": { "listing": {} },
+      },
+    ],
     "sourceOfTruth": "figma",
   },
   "data": [
@@ -179,9 +187,10 @@ export default defineConfig({
       platforms: {
         css: "css",
         sass: {
-          description: "Design tokens as SASS variables (modes are not supported)",
+          description: "Design tokens as SASS variables (only the light theme)",
           name: "sass",
-          filter: ({ mode }) => Object.keys(mode).length === 0,
+          // Only the default theme is built
+          filter: ({ mode }) => (mode.theme ?? "light") === "light",
         },
         figma: {
           description: "Figma Variables curated by the design system team",
@@ -246,15 +255,17 @@ The format keeps track of which modes are available in your token system. **When
 
 The plugin's `modes` config can only enrich the resolver-derived modes with descriptions. Any mismatched name, values, or default fails the build with an error — the resolver is the single source of truth for mode identity.
 
-Tokens get one entry per context of the modifiers that change them, directly or through their aliases. Each entry names its contexts in `mode`, e.g. `{ "theme": "dark" }`, or `{ "theme": "dark", "density": "compact" }` for a token that depends on both modifiers. Tokens that no modifier changes have a single entry, without `mode`.
+Tokens get one entry per context of the modifiers that change them, directly or through their aliases. Each entry names its contexts in `mode`, e.g. `{ "theme": "dark" }`. Tokens that depend on several modifiers have one entry per combination of contexts, e.g. `{ "theme": "dark", "density": "compact" }`, with the value that they get from the resolution order. Tokens that no modifier changes have a single entry, without `mode`.
 
 A platform's `value` is only listed for the contexts that its plugin builds. For the CSS plugin, that means the contexts covered by its [`permutations`](./css).
 
 :::note
-Contexts are found by comparing all the permutations of the resolver. Past [`permutationLimit`](/docs/reference/js-api), modifiers are listed one at a time instead, and the plugin logs a warning.
+All the combinations of modes are resolved to find these contexts. The build fails past the [`permutationLimit`](/docs/reference/js-api) of your config, as values would otherwise be wrong for tokens that depend on several modes.
 :::
 
-When no resolver is provided, modes come from `$extensions.mode` in your tokens. As it only holds values, such as `dark`, declare the modes they belong to in the plugin's `modes` config. Each value must belong to a single mode. Values that you don't declare are listed under a mode named `tzMode`. The default value of the token has an entry without `mode`.
+When no resolver is provided, modes come from `$extensions.mode` in your tokens. As it only holds values, such as `dark`, declare the modes they belong to in the plugin's `modes` config. Each value must belong to a single mode. Also declare the value for which tokens use their default value, such as `light`, and make it the `default` of the mode. Values that you don't declare are listed under a mode named `tzMode`, whose default value is `.`.
+
+Tokens also have one entry per combination of the modes that change them. When a token has values for several modes, such as `dark` and `compact`, the last mode in the `modes` config wins. Use the same order as the selectors of your CSS.
 
 :::code-group
 
@@ -279,9 +290,9 @@ export default defineConfig({
 
 ### Group descriptions
 
-When source DTCG token files attach `$description` or `$deprecated` to groups, this plugin emits them under `meta.groups`, keyed by group ID. Tools can render group headers, mark deprecated sections, or surface explanatory descriptions in documentation UIs without having to walk the original token tree.
+When source DTCG token files attach `$description` or `$deprecated` to groups, this plugin lists these groups under `meta.groups`. Tools can render group headers, mark deprecated sections, or surface explanatory descriptions in documentation UIs without having to walk the original token tree.
 
-Each group only has what it declares itself. A deprecated group also deprecates the groups and tokens inside it, unless they set `$deprecated` to `false`. Tokens in the listing already include the deprecation of their groups.
+Groups are listed like tokens. When a resolver has different descriptions or deprecations for a group in several contexts, such as a group that is only deprecated for one brand, it has one entry per combination of the modes that change it. A deprecated group also deprecates the groups and tokens inside it, unless they set `$deprecated` to `false`: this is already applied to all entries.
 
 ### Design token subtyping
 
@@ -385,11 +396,11 @@ export default defineConfig({
           filter: ({ token }) => !token.id.startsWith("devOnly"),
         },
         sass: {
-          description: "Design tokens as SASS variables (modes are not supported)",
+          description: "Design tokens as SASS variables (only the light theme)",
           // A plugin format name can be passed to reuse the naming logic of the plugin
           name: "sass",
           // Token filtering can be based on modes, or on reasoning about the whole token set
-          filter: ({ mode }) => Object.keys(mode).length === 0,
+          filter: ({ mode }) => (mode.theme ?? "light") === "light",
         },
         // A plugin format name can be passed to the whole platform as a shorthand
         css: "css",
@@ -425,7 +436,7 @@ export default defineConfig({
 | Name            | Type                                                              | Description                                                           |
 | :-------------- | :---------------------------------------------------------------- | :-------------------------------------------------------------------- |
 | `filename`      | `string`                                                          | Filename to generate (default: `"tokens.listing.json"`).              |
-| `modes`         | `ModeOption[]`                                                    | Names, values and descriptions of the modes in this token listing.    |
+| `modes`         | `ModeOption[]`                                                    | Modes in this token listing. Without a resolver, the last ones win.   |
 | `platforms`     | `Record<string, PlatformOption>`                                  | Platforms for which token info is included.                           |
 | `sourceOfTruth` | `SourceOfTruthOption`                                             | Source of truth for the design tokens.                                |
 | `previewValue`  | `(params: CustomFunctionParams) => string \| number \| undefined` | Custom function to compute preview values.                            |

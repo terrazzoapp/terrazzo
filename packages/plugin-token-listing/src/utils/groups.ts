@@ -1,100 +1,115 @@
 import * as momoa from '@humanwhocodes/momoa';
-import type { BuildHookOptions, Resolver, TokenNormalizedSet } from '@terrazzo/parser';
-import type { ListedGroup } from '../lib.js';
-import { getDefaultInput } from './modes.js';
+import type { Resolver } from '@terrazzo/parser';
+import { FORMAT_ID, type ListedGroup } from '../lib.js';
+import {
+  type Combination,
+  getTokenFiles,
+  isRecord,
+  type ListCombinationsOptions,
+  splitByMode,
+} from './combinations.js';
+
+type GroupInfo = Pick<ListedGroup, '$description' | '$deprecated'>;
 
 /**
- * Lists what each group declares for `meta.groups`. This can't come from `token.group`, which only
- * has the direct parents of tokens, along with everything that they inherit.
+ * Lists the groups that have a description or a deprecation, once per combination of the modes
+ * that change them. This can't come from `token.group`, which only has the direct parents of
+ * tokens, and repeats the descriptions of groups on the ones that they contain.
  */
-export function listGroups({
-  resolver,
-  sources,
-  tokens,
-}: {
-  /** The resolver written by the user, if any */
-  resolver: Resolver | undefined;
-  sources: BuildHookOptions['sources'];
-  tokens: TokenNormalizedSet;
-}): Record<string, ListedGroup> | undefined {
-  const groups = resolver
-    ? readResolverGroups(resolver)
-    : readGroups(getFileTrees(sources, tokens));
+export function listGroups(
+  combinations: Combination[],
+  {
+    resolver,
+    ...files
+  }: Pick<ListCombinationsOptions, 'resolver' | 'sources' | 'tokens' | 'config'>,
+): ListedGroup[] {
+  // Values of $extensions.mode only affect tokens, so there is a single version without a resolver
+  const authored = resolver ? undefined : readGroups(getTokenFiles(files).map(evaluate));
+  const groupsOf = new Map(
+    combinations.map((c) => [c, authored ?? readGroups(listTrees(resolver!, c))]),
+  );
 
-  /** What a group inherits from the closest parent that says whether it is deprecated */
-  function isParentDeprecated(id: string): boolean {
-    const parentID = id.slice(0, Math.max(id.lastIndexOf('.'), 0));
-    const { deprecated } = groups.get(parentID) ?? {};
-    return parentID !== '' && Boolean(deprecated ?? isParentDeprecated(parentID));
+  const listed: ListedGroup[] = [];
+  for (const id of new Set(combinations.flatMap((c) => [...groupsOf.get(c)!.keys()]))) {
+    const items = splitByMode(combinations, (c) => {
+      const info = groupsOf.get(c)!.get(id);
+      return info && JSON.stringify([info.$description, info.$deprecated]);
+    });
+    for (const { mode, matches } of items) {
+      listed.push({
+        $name: id,
+        ...groupsOf.get(matches[0]!)!.get(id),
+        $extensions: { [FORMAT_ID]: Object.keys(mode).length > 0 ? { mode } : {} },
+      });
+    }
   }
-
-  const listed = [...groups].flatMap(([id, { description, deprecated }]) => {
-    const group: ListedGroup = {
-      ...(description && { description }),
-      ...((deprecated || (deprecated === false && isParentDeprecated(id))) && { deprecated }),
-    };
-    return Object.keys(group).length > 0 ? [[id, group] as const] : [];
-  });
-  return listed.length > 0 ? Object.fromEntries(listed) : undefined;
+  return listed;
 }
 
-/** Reads the groups of trees that are merged together, by ID */
-function readGroups(trees: unknown[]): Map<string, ListedGroup> {
-  const groups = new Map<string, ListedGroup>();
-
-  function visit(node: unknown, path: string[]) {
-    if (!isRecord(node) || '$value' in node) {
-      return;
-    }
-    if (path.length > 0) {
-      const { $description, $deprecated } = node;
-      const group = groups.get(path.join('.')) ?? {};
-      if (typeof $description === 'string') {
-        group.description = $description;
-      }
-      if (typeof $deprecated === 'string' || typeof $deprecated === 'boolean') {
-        group.deprecated = $deprecated;
-      }
-      groups.set(path.join('.'), group);
-    }
-    for (const [key, child] of Object.entries(node)) {
-      if (!key.startsWith('$')) {
-        visit(child, [...path, key]);
-      }
-    }
-  }
+/** Reads the groups of token trees that are merged together, by ID. */
+function readGroups(trees: unknown[]): Map<string, GroupInfo> {
+  const root: Record<string, unknown> = {};
   for (const tree of trees) {
-    visit(tree, []);
+    merge(root, tree);
   }
+  const groups = new Map<string, GroupInfo>();
+
+  /** Applies $extends, whose validity was checked by the parser */
+  function extend(group: Record<string, unknown>): Record<string, unknown> {
+    const { $extends, ...own } = group;
+    if (typeof $extends !== 'string') {
+      return group;
+    }
+    let target: unknown = root;
+    for (const key of $extends.replaceAll(/[{}]/g, '').split('.')) {
+      target = isRecord(target) ? target[key] : undefined;
+    }
+    return isRecord(target) ? merge(merge({}, extend(target)), own) : own;
+  }
+
+  function visit(group: Record<string, unknown>, path: string[], inherited?: string | boolean) {
+    const { $description, $deprecated = inherited, ...children } = extend(group);
+    // Deprecations are inherited in DTCG, descriptions are not
+    const info = {
+      ...(typeof $description === 'string' && $description && { $description }),
+      ...(isDeprecation($deprecated) && { $deprecated }),
+    };
+    if (path.length > 0 && (info.$description || info.$deprecated)) {
+      groups.set(path.join('.'), info);
+    }
+    for (const [key, child] of Object.entries(children)) {
+      if (isRecord(child)) {
+        visit(child, [...path, key], isDeprecation($deprecated) ? $deprecated : undefined);
+      }
+    }
+  }
+  visit(root, []);
 
   return groups;
 }
 
-/** Reads groups as they are by default, and adds the ones that only exist in other contexts */
-function readResolverGroups(resolver: Resolver): Map<string, ListedGroup> {
-  const input = getDefaultInput(resolver);
-  const trees: unknown[] = [];
-  const otherTrees: unknown[] = [];
-  for (const item of resolver.source.resolutionOrder) {
-    if (item.type === 'set') {
-      trees.push(...item.sources);
-    } else {
-      for (const [context, sources] of Object.entries(item.contexts)) {
-        (context === input[item.name] ? trees : otherTrees).push(...sources);
-      }
+/** Merges a tree into another, without its tokens */
+function merge(target: Record<string, unknown>, tree: unknown): Record<string, unknown> {
+  for (const [key, value] of Object.entries(isRecord(tree) ? tree : {})) {
+    if (!isRecord(value)) {
+      target[key] = value;
+    } else if (!key.startsWith('$') && !('$value' in value)) {
+      target[key] = merge(isRecord(target[key]) ? target[key] : {}, value);
     }
   }
-  return new Map([...readGroups(otherTrees), ...readGroups(trees)]);
+  return target;
 }
 
-/** Token trees of files, except of those that are only the target of a $ref in another file. */
-function getFileTrees(sources: BuildHookOptions['sources'], tokens: TokenNormalizedSet): unknown[] {
-  const filenames = new Set(Object.values(tokens).map(({ source }) => source.filename));
-  return sources
-    .filter(({ filename }) => filenames.has(filename.href))
-    .map(({ document }) => momoa.evaluate(document));
+function listTrees(resolver: Resolver, { input }: Combination): unknown[] {
+  return resolver.source.resolutionOrder.flatMap((item) =>
+    item.type === 'set' ? item.sources : item.contexts[input![item.name]!]!,
+  );
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === 'object' && !Array.isArray(value);
+function evaluate({ document }: ListCombinationsOptions['sources'][number]): unknown {
+  return momoa.evaluate(document);
+}
+
+function isDeprecation(value: unknown): value is string | boolean {
+  return typeof value === 'string' || typeof value === 'boolean';
 }

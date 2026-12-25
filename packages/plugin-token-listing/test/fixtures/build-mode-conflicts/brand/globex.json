@@ -1,0 +1,13 @@
+{
+  "space": {
+    "$description": "Space between elements, at Globex",
+    "control": { "$value": "{space.inset}" },
+    "gap": { "$value": { "value": 12, "unit": "px" } }
+  },
+  "legacy": { "$deprecated": "Use space instead" },
+  "promo": {
+    "$type": "dimension",
+    "$description": "Only for promotions at Globex",
+    "banner": { "$value": { "value": 64, "unit": "px" } }
+  }
+}

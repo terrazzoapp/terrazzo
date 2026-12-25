@@ -22,6 +22,18 @@ function size(value: number) {
   return { $type: 'dimension', $value: { value, unit: 'px' } };
 }
 
+function group(name: string, content: object, mode?: object) {
+  return { $name: name, ...content, $extensions: { listing: mode ? { mode } : {} } };
+}
+
+/** Lists tokens along with their modes and values, for listings that vary by brand and density */
+function summarize(data: ListedToken[]) {
+  return data.map(({ $name, $value, $extensions }) => {
+    const { brand = '*', density = '*' } = $extensions.listing.mode ?? {};
+    return `${$name} ${brand} ${density}: ${($value as any).value}`;
+  });
+}
+
 describe('token-listing plugin - Node.js API', () => {
   const mockLogger: Logger = {
     warn: vi.fn(),
@@ -128,7 +140,7 @@ describe('token-listing plugin - Node.js API', () => {
       },
     };
     const theme = { name: 'theme', values: ['light', 'dark'], default: 'light' };
-    const density = { name: 'density', values: ['compact'] };
+    const density = { name: 'density', values: ['default', 'compact'], default: 'default' };
 
     async function listModes(options: TokenListingPluginOptions = {}) {
       const output = await setupTest(
@@ -143,13 +155,13 @@ describe('token-listing plugin - Node.js API', () => {
       return { output, entries };
     }
 
-    it('outputs one listing entry for the default value and for each mode of a token', async () => {
+    it('outputs one listing entry for each mode of a token, including the default one', async () => {
       const output = await setupTest('./fixtures/build-default/', {
         filename: 'actual.listing.json',
       });
       const listed = output.data.filter((d: any) => d.$name === 'base.color.black');
       expect(listed.length).toBe(9);
-      expect(listed[0].$extensions.listing).not.toHaveProperty('mode');
+      expect(listed[0].$extensions.listing.mode).toEqual({ tzMode: '.' });
       expect(listed[0].$value.components).toEqual([
         0.12156862745098039, 0.13725490196078433, 0.1568627450980392,
       ]);
@@ -163,14 +175,14 @@ describe('token-listing plugin - Node.js API', () => {
       const { output, entries } = await listModes({ modes: [theme, density] });
       expect(output.meta.modes).toEqual([theme, density]);
       expect(entries('color.bg').map((d: any) => d.$extensions.listing.mode)).toEqual([
-        undefined,
         { theme: 'light' },
         { theme: 'dark' },
       ]);
       expect(entries('space.gap').map((d: any) => d.$extensions.listing.mode)).toEqual([
-        undefined,
+        { density: 'default' },
         { density: 'compact' },
       ]);
+      expect(entries('color.white')[0].$extensions.listing).not.toHaveProperty('mode');
       expect(mockLogger.error).toHaveBeenCalledTimes(0);
     });
 
@@ -178,15 +190,51 @@ describe('token-listing plugin - Node.js API', () => {
       const { output, entries } = await listModes({ modes: [theme] });
       expect(output.meta.modes).toEqual([
         theme,
-        { name: 'tzMode', values: ['compact'], description: 'Built from $extensions.mode' },
+        {
+          name: 'tzMode',
+          values: ['.', 'compact'],
+          default: '.',
+          description: 'Built from $extensions.mode',
+        },
       ]);
-      expect(entries('space.gap')[1].$extensions.listing.mode).toEqual({ tzMode: 'compact' });
+      expect(entries('space.gap').map((d: any) => d.$extensions.listing.mode)).toEqual([
+        { tzMode: '.' },
+        { tzMode: 'compact' },
+      ]);
     });
 
     it('errors when several modes declare the value of a token', async () => {
       await listModes({ modes: [theme, { name: 'contrast', values: ['dark'] }] });
       const messages = (mockLogger.error as any).mock.calls.map((c: any) => c[0].message);
       expect(messages).toContainEqual(expect.stringContaining('"dark" is declared by several'));
+    });
+
+    it('errors when no value of a mode uses the default value of a token', async () => {
+      await listModes({ modes: [theme, { name: 'density', values: ['compact'] }] });
+      expect(mockLogger.error).toHaveBeenCalledTimes(1);
+      const [{ message }] = (mockLogger.error as any).mock.calls[0];
+      expect(message).toContain(
+        'Mode "density" has no value (compact) for which token "space.gap"',
+      );
+    });
+
+    it('resolves composite tokens in each mode', async () => {
+      const width = { ...size(1), $extensions: { mode: { compact: size(2).$value } } };
+      const style = { width: '{width}', style: 'solid', color: gray(0) };
+      const { data } = await setupTest(
+        './fixtures/build-default/',
+        { filename: 'actual.listing.json' },
+        [],
+        { width, frame: { $type: 'border', $value: style } },
+      );
+      expect(
+        data
+          .filter((d: ListedToken) => d.$name === 'frame')
+          .map((d: any) => [d.$extensions.listing.mode, d.$value.width.value]),
+      ).toEqual([
+        [{ tzMode: '.' }, 1],
+        [{ tzMode: 'compact' }, 2],
+      ]);
     });
 
     it('omits modes from meta when no token has any', async () => {
@@ -221,8 +269,8 @@ describe('token-listing plugin - Node.js API', () => {
       const calls = name.mock.calls
         .map(([params]) => params)
         .filter(({ token }) => token.id === 'color.bg');
-      expect(calls.map(({ mode }) => mode)).toEqual([{}, { theme: 'light' }, { theme: 'dark' }]);
-      expect((calls[2]!.token.$value as any).components).toEqual([0, 0, 0]);
+      expect(calls.map(({ mode }) => mode)).toEqual([{ theme: 'light' }, { theme: 'dark' }]);
+      expect((calls[1]!.token.$value as any).components).toEqual([0, 0, 0]);
     });
   });
 
@@ -271,7 +319,7 @@ describe('token-listing plugin - Node.js API', () => {
 
       const listed = output.data.find((d: any) => d.$name === 'base.color.black');
       expect(listed.$extensions.listing.platforms?.css?.name).toEqual('--custom-base-color-black');
-      expect(mockNameFn).toHaveBeenCalledTimes(1294);
+      expect(mockNameFn).toHaveBeenCalledTimes(1375);
     });
 
     it('outputs names after plugin logic when a plugin name is passed', async () => {
@@ -323,7 +371,7 @@ describe('token-listing plugin - Node.js API', () => {
         },
       };
       const output = await setupTest('./fixtures/build-default/', options);
-      expect(mockLogger.error).toHaveBeenCalledTimes(1294);
+      expect(mockLogger.error).toHaveBeenCalledTimes(1375);
 
       const listed = output.data.find((d: any) => d.$name === 'base.color.black');
       expect(listed.$extensions.listing.platforms?.css?.name).toBeUndefined();
@@ -343,13 +391,13 @@ describe('token-listing plugin - Node.js API', () => {
       };
       const output = await setupTest('./fixtures/build-default/', options);
 
-      expect(output.data.length).toBe(1294);
+      expect(output.data.length).toBe(1375);
       expect(
         output.data
           .map((token: ListedToken) => token.$extensions.listing.platforms?.css?.name)
           .filter((n: string | undefined) => n !== undefined).length,
       ).toBe(0);
-      expect(filter).toHaveBeenCalledTimes(1294);
+      expect(filter).toHaveBeenCalledTimes(1375);
     });
 
     it('filters names based on plugin logic when a plugin name is passed', async () => {
@@ -366,13 +414,13 @@ describe('token-listing plugin - Node.js API', () => {
       };
       const output = await setupTest('./fixtures/build-default/', options);
 
-      expect(output.data.length).toBe(1294);
+      expect(output.data.length).toBe(1375);
       expect(
         output.data
           .map((token: ListedToken) => token.$extensions.listing.platforms?.css?.name)
           .filter((n: string | undefined) => n !== undefined).length,
       ).toBe(0);
-      expect(filter).toHaveBeenCalledTimes(1294);
+      expect(filter).toHaveBeenCalledTimes(1375);
     });
 
     it('never outputs names that cannot be computed even if filter returns true', async () => {
@@ -390,14 +438,14 @@ describe('token-listing plugin - Node.js API', () => {
       };
       const output = await setupTest('./fixtures/build-default/', options);
 
-      expect(output.data.length).toBe(1294);
+      expect(output.data.length).toBe(1375);
       expect(
         output.data
           .map((token: ListedToken) => token.$extensions.listing.platforms?.css?.name)
           .filter((n: string | undefined) => n !== undefined).length,
       ).toBe(0);
-      expect(name).toHaveBeenCalledTimes(1294);
-      expect(filter).toHaveBeenCalledTimes(1294);
+      expect(name).toHaveBeenCalledTimes(1375);
+      expect(filter).toHaveBeenCalledTimes(1375);
     });
   });
 
@@ -492,7 +540,7 @@ describe('token-listing plugin - Node.js API', () => {
       const output = await setupTest('./fixtures/build-default/', options);
       const listed = output.data.find((d: any) => d.$name === 'base.color.black');
       expect(listed.$extensions.listing.previewValue).toBe('custom');
-      expect(previewValue).toHaveBeenCalledTimes(1294);
+      expect(previewValue).toHaveBeenCalledTimes(1375);
     });
   });
 
@@ -511,7 +559,7 @@ describe('token-listing plugin - Node.js API', () => {
       const output = await setupTest('./fixtures/build-default/', options);
       const listed = output.data.find((d: any) => d.$name === 'base.color.black');
       expect(listed.$extensions.listing.subtype).toBe('bgColor');
-      expect(subtype).toHaveBeenCalledTimes(1294);
+      expect(subtype).toHaveBeenCalledTimes(1375);
     });
   });
 
@@ -840,70 +888,64 @@ describe('token-listing plugin - Node.js API', () => {
 
   describe('meta.groups', () => {
     const options = { filename: 'actual.listing.json' };
+    const token = { $type: 'color', $value: gray(0) };
 
-    it('lists what each group declares, without what it inherits', async () => {
+    it('lists groups with a description or a deprecation, including inherited ones', async () => {
       const { meta, data } = await setupTest('./fixtures/build-default/', options, [], {
         color: {
           $description: 'All color tokens.',
-          brand: {
-            $description: 'Brand palette.',
-            deep: { 500: { $type: 'color', $value: gray(0.5) } },
-          },
-          text: { primary: { $type: 'color', $value: gray(0) } },
+          brand: { $description: 'Brand palette.', deep: { 500: token } },
+          text: { primary: token },
         },
-        old: { $deprecated: 'use new', a: { b: { $type: 'color', $value: gray(1) } } },
+        old: { $deprecated: 'use new', a: { b: token }, kept: { $deprecated: false, c: token } },
       });
-      expect(meta.groups).toEqual({
-        color: { description: 'All color tokens.' },
-        'color.brand': { description: 'Brand palette.' },
-        old: { deprecated: 'use new' },
-      });
+      expect(meta.groups).toEqual([
+        group('color', { $description: 'All color tokens.' }),
+        group('color.brand', { $description: 'Brand palette.' }),
+        group('old', { $deprecated: 'use new' }),
+        group('old.a', { $deprecated: 'use new' }),
+      ]);
       const deprecated = data.filter((d: ListedToken) => '$deprecated' in d);
-      expect(deprecated).toMatchObject([{ $name: 'old.a.b', $deprecated: 'use new' }]);
+      expect(deprecated.map((d: ListedToken) => [d.$name, d.$deprecated])).toEqual([
+        ['old.a.b', 'use new'],
+        ['old.kept.c', false],
+      ]);
     });
 
-    it('lists groups that override a deprecated parent', async () => {
-      const token = { a: { $type: 'color', $value: gray(0) } };
-      const { meta, data } = await setupTest('./fixtures/build-default/', options, [], {
-        legacy: { $deprecated: true, old: token, kept: { x: { $deprecated: false, ...token } } },
-        current: { $deprecated: false, ...token, nested: { $deprecated: false, ...token } },
-      });
-      expect(meta.groups).toEqual({
-        legacy: { deprecated: true },
-        'legacy.kept.x': { deprecated: false },
-      });
-      expect(
-        Object.fromEntries(data.map((d: ListedToken) => [d.$name, d.$deprecated])),
-      ).toMatchObject({ 'legacy.old.a': true, 'legacy.kept.x.a': false });
-    });
-
-    it('lists the groups of all files and contexts of a resolver', async () => {
-      const token = { $type: 'color', $value: gray(0) };
+    it('lists what groups get from the ones that they extend', async () => {
+      const files = {
+        base: { color: { $description: 'Colors', $deprecated: true, in: { a: token } } },
+        copy: { copy: { $extends: '{color}', $description: 'Copy' } },
+      };
       const { meta } = await setupTest('./fixtures/build-default/', options, [], {
         version: '2025.10',
-        sets: {
-          base: { sources: [{ color: { $description: 'Colors', bg: { base: token } } }] },
-          unused: { sources: [{ unused: { $description: 'Unused', token } }] },
-        },
-        modifiers: {
-          theme: {
-            contexts: {
-              light: [{ color: { bg: { $description: 'Backgrounds', base: token } } }],
-              dark: [
-                { color: { $description: 'Dark', bg: { $deprecated: 'dark' }, glow: { token } } },
-                { glow: { $description: 'Glows', token } },
-              ],
-            },
-            default: 'light',
-          },
-        },
-        resolutionOrder: [{ $ref: '#/sets/base' }, { $ref: '#/modifiers/theme' }],
+        sets: { all: { sources: [files.base, files.copy] } },
+        resolutionOrder: [{ $ref: '#/sets/all' }],
       });
-      expect(meta.groups).toEqual({
-        color: { description: 'Colors' },
-        'color.bg': { description: 'Backgrounds' },
-        glow: { description: 'Glows' },
-      });
+      expect(meta.groups).toEqual([
+        group('color', { $description: 'Colors', $deprecated: true }),
+        group('color.in', { $deprecated: true }),
+        group('copy', { $description: 'Copy', $deprecated: true }),
+        group('copy.in', { $deprecated: true }),
+      ]);
+    });
+
+    it('lists groups once per combination of the modes that change them', async () => {
+      const { meta } = await setupTest('./fixtures/build-mode-conflicts/', options);
+      const [acme, globex] = [{ brand: 'acme' }, { brand: 'globex' }];
+      const [comfortable, compact] = [{ density: 'comfortable' }, { density: 'compact' }];
+      const space = 'Space between elements';
+      expect(meta.groups).toEqual([
+        group('space', { $description: space }, { ...acme, ...comfortable }),
+        group('space', { $description: `${space}, at Globex` }, { ...globex, ...comfortable }),
+        group('space', { $description: `${space}, in dense layouts` }, { ...acme, ...compact }),
+        group('space', { $description: `${space}, in dense layouts` }, { ...globex, ...compact }),
+        group('target', { $description: 'Sizes for touch devices' }, comfortable),
+        group('target', { $description: 'Sizes for mouse devices' }, compact),
+        group('legacy', { $deprecated: 'Use space instead' }, globex),
+        group('legacy.card', { $deprecated: 'Use space instead' }, globex),
+        group('promo', { $description: 'Only for promotions at Globex' }, globex),
+      ]);
     });
 
     it('omits meta.groups entirely when no group has description or deprecated', async () => {
@@ -1130,6 +1172,84 @@ describe('token-listing plugin - Node.js API', () => {
     });
   });
 
+  describe('conflicts between modes', () => {
+    const cwd = './fixtures/build-mode-conflicts/';
+    const options = { filename: 'actual.listing.json' };
+
+    const space = [
+      // Density comes after brand, so it wins for space.gap. At Globex, space.control is an alias
+      // of space.inset, which varies by density.
+      'space.control acme comfortable: 10',
+      'space.control globex comfortable: 16',
+      'space.control acme compact: 10',
+      'space.control globex compact: 6',
+      'space.gap acme comfortable: 8',
+      'space.gap globex comfortable: 12',
+      'space.gap acme compact: 4',
+      'space.gap globex compact: 4',
+      'space.inset * comfortable: 16',
+      'space.inset * compact: 6',
+    ];
+
+    it('resolves them in the order of the resolver', async () => {
+      const { data } = await setupTest(cwd, options);
+      expect(summarize(data)).toEqual([
+        'legacy.card.padding acme *: 20',
+        'legacy.card.padding globex *: 20',
+        'legacy.kept.padding * *: 24',
+        'radius.sm * *: 2',
+        ...space,
+        'target.min * comfortable: 44',
+        'target.min * compact: 24',
+        'promo.banner globex *: 64',
+      ]);
+      const [atAcme, atGlobex, kept] = data;
+      expect(atAcme).not.toHaveProperty('$deprecated');
+      expect(atGlobex.$deprecated).toBe('Use space instead');
+      expect(kept.$deprecated).toBe(false);
+    });
+
+    it('resolves them in the order of the modes option without a resolver', async () => {
+      const source = {
+        space: {
+          control: { ...size(10), $extensions: { mode: { globex: '{space.inset}' } } },
+          gap: {
+            ...size(8),
+            $extensions: { mode: { compact: size(4).$value, globex: size(12).$value } },
+          },
+          inset: { ...size(16), $extensions: { mode: { compact: size(6).$value } } },
+        },
+      };
+      const modes = [
+        { name: 'brand', values: ['acme', 'globex'], default: 'acme' },
+        { name: 'density', values: ['comfortable', 'compact'], default: 'comfortable' },
+      ];
+      const { data } = await setupTest(cwd, { ...options, modes }, [], source);
+      expect(summarize(data)).toEqual(space);
+    });
+
+    it('lists one entry at most for each combination of modes', async () => {
+      const config = defineConfig(
+        { lint: { rules: {} } },
+        { cwd: new URL(cwd, import.meta.url), logger: mockLogger },
+      );
+      const filename = new URL('./tokens.json', new URL(cwd, import.meta.url));
+      const { resolver } = await parse([{ filename, src: fs.readFileSync(filename, 'utf8') }], {
+        config,
+      });
+      const { data } = await setupTest(cwd, options);
+      for (const input of resolver.listPermutations!()) {
+        const matches = data.filter(({ $extensions }: ListedToken) =>
+          Object.entries($extensions.listing.mode ?? {}).every(([k, v]) => input[k] === v),
+        );
+        const tokens = Object.values(resolver.apply(input)).map(({ id, $value }) => [id, $value]);
+        expect(matches.map((d: ListedToken) => [d.$name, d.$value]).toSorted()).toEqual(
+          tokens.toSorted(),
+        );
+      }
+    });
+  });
+
   describe('resolver with several modifiers', () => {
     const resolverSrc = {
       version: '2025.10',
@@ -1274,14 +1394,12 @@ describe('token-listing plugin - Node.js API', () => {
       expect(JSON.parse(entries('white')[0].platforms.custom.name)[0]).toEqual({});
     });
 
-    it('lists contexts one modifier at a time, with a warning, past the permutation limit', async () => {
-      const entries = await listContexts({}, 1);
-      expect(entries('bg').map((e: any) => e.mode)).toEqual([
-        { theme: 'default' },
-        { theme: 'dark' },
-      ]);
-      expect(mockLogger.warn).toHaveBeenCalledTimes(1);
-      expect((mockLogger.warn as any).mock.calls[0][0].message).toContain('permutationLimit');
+    it('errors past the permutation limit, rather than listing wrong values', async () => {
+      const entries = await listContexts({}, 3);
+      expect(entries('card')).toEqual([]);
+      expect(mockLogger.error).toHaveBeenCalledTimes(1);
+      const [{ message }] = (mockLogger.error as any).mock.calls[0];
+      expect(message).toContain('Modes have 4 combinations, but `permutationLimit` is 3');
     });
   });
 });

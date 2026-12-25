@@ -37,7 +37,8 @@ export function computePreviewValue({
     /* When a token aliases to another token, the aliased token often does not have values in
      * the same mode, so we revert to the default mode in that case, which will often, but not
      * always, yield the correct value. This algorithm prints wrong values when an aliased token
-     * is affected by a different set of modes. */
+     * is affected by a different set of modes. The build doesn't pass a mode for this reason, but
+     * tokens that already have the values of a combination of modes. */
     const modeToTransformWith = mode && rToken.mode && mode in rToken.mode ? mode : '.';
     const computed = transformCSSValue(
       {

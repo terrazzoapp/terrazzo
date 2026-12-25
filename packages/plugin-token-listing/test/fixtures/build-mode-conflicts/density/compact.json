@@ -1,0 +1,14 @@
+{
+  "space": {
+    "$description": "Space between elements, in dense layouts",
+    "gap": { "$value": { "value": 4, "unit": "px" } },
+    "inset": { "$value": { "value": 6, "unit": "px" } }
+  },
+  "target": {
+    "$description": "Sizes for mouse devices",
+    "min": {
+      "$description": "Minimum size of what people click",
+      "$value": { "value": 24, "unit": "px" }
+    }
+  }
+}

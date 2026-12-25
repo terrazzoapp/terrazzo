@@ -1,5 +1,6 @@
 import type { TokenTransformed, TransformParams } from '@terrazzo/parser';
-import type { ResolverInput, TokenVariant } from './modes.js';
+import type { ResolverInput } from './modes.js';
+import type { TokenVariant } from './variants.js';
 
 export interface TransformLookup {
   /**

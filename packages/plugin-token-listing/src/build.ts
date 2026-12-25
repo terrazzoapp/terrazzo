@@ -1,9 +1,10 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Plugin, Resolver } from '@terrazzo/parser';
+import type { ConfigInit, Plugin, Resolver } from '@terrazzo/parser';
 import {
   type CustomFunctionParams,
   FORMAT_ID,
+  type ListedGroup,
   type ListedToken,
   type ListedTokenPlatform,
   type ModeOption,
@@ -12,21 +13,15 @@ import {
   type TokenListingExtension,
   type TokenListingPluginOptions,
 } from './lib.js';
+import { listCombinations } from './utils/combinations.js';
 import { listGroups } from './utils/groups.js';
 import { error } from './utils/logger.js';
-import {
-  getUserResolver,
-  listVariants,
-  resolveModes,
-  type ResolverInput,
-  type TokenVariant,
-} from './utils/modes.js';
+import { getUserResolver, resolveModes, type ResolverInput } from './utils/modes.js';
 import { computePreviewValue } from './utils/preview-value.js';
 import { createTransformLookup, getBuiltValue, type TransformLookup } from './utils/transforms.js';
+import { listVariants, type TokenVariant } from './utils/variants.js';
 
 export * from './lib.js';
-
-/* oxlint-disable require-await */
 
 function buildPlatformEntry({
   params,
@@ -175,7 +170,7 @@ function relativeSourcePath(filename: string, anchor: string): string {
 function computeMeta(
   options: TokenListingPluginOptions,
   modes: ModeOption[],
-  groups: TokenListing['meta']['groups'],
+  groups: ListedGroup[],
 ): TokenListing['meta'] {
   const meta: TokenListing['meta'] = {
     version: 1,
@@ -187,7 +182,7 @@ function computeMeta(
   if (options.platforms && Object.keys(options.platforms).length > 0) {
     meta.platforms = mapValues(options.platforms, getPlatformDescription);
   }
-  if (groups) {
+  if (groups.length > 0) {
     meta.groups = groups;
   }
   const sourceOfTruthMeta =
@@ -201,7 +196,10 @@ function computeMeta(
   return meta;
 }
 
-export default function BuildTokenListing(options: TokenListingPluginOptions): Plugin['build'] {
+export default function BuildTokenListing(
+  options: TokenListingPluginOptions,
+  getConfig: () => ConfigInit,
+): Plugin['build'] {
   const { platforms = {} } = options;
 
   return async function build({
@@ -222,7 +220,7 @@ export default function BuildTokenListing(options: TokenListingPluginOptions): P
     const lookup = createTransformLookup(getTransforms);
 
     function buildListingExtension(variant: TokenVariant): TokenListingExtension {
-      const { mode, token, tokensSet, legacyMode, inputs } = variant;
+      const { mode, token, tokensSet, inputs } = variant;
       const params: CustomFunctionParams = { logger, mode, token, tokensSet };
 
       const output: TokenListingExtension = { platforms: {} };
@@ -238,8 +236,7 @@ export default function BuildTokenListing(options: TokenListingPluginOptions): P
       }
 
       const previewValue =
-        options.previewValue?.(params) ??
-        computePreviewValue({ logger, mode: legacyMode, tokensSet, token });
+        options.previewValue?.(params) ?? computePreviewValue({ logger, tokensSet, token });
       if (previewValue !== '') {
         output.previewValue = String(previewValue);
       }
@@ -281,19 +278,18 @@ export default function BuildTokenListing(options: TokenListingPluginOptions): P
       return output;
     }
 
-    const { modes, nameLegacyMode } = resolveModes({
+    const { modes, legacyModes } = resolveModes({
       configModes: options.modes,
       resolver,
       tokens,
       logger,
     });
-    const variants = listVariants({
-      tokens,
-      resolver,
-      logger,
-      nameLegacyMode,
-      getVia: (tokenID, input) => resolver && deriveVia(resolver, tokenID, input),
-    });
+    const project = { tokens, resolver, sources, config: getConfig(), legacyModes, logger };
+    const combinations = await listCombinations(project);
+    const variants = listVariants(
+      combinations,
+      (tokenID, input) => input && deriveVia(resolver!, tokenID, input),
+    );
 
     const data: ListedToken[] = [];
     for (const variant of variants) {
@@ -307,7 +303,7 @@ export default function BuildTokenListing(options: TokenListingPluginOptions): P
         $extensions: { [FORMAT_ID]: buildListingExtension(variant) },
       });
     }
-    const groups = listGroups({ resolver, sources, tokens });
+    const groups = listGroups(combinations, project);
     const content: TokenListing = { meta: computeMeta(options, modes, groups), data };
 
     // Accounting for typos.

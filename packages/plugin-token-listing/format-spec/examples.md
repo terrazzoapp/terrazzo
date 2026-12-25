@@ -77,12 +77,28 @@ A multi-platform, multi-mode listing with aliases, group descriptions, modifier-
       "css": { "description": "Tokens built as CSS variables for the developers" },
       "figma": { "description": "Figma variables curated by the design system team" },
     },
-    "groups": {
-      "color": { "description": "All color tokens" },
-      "color.brand": { "description": "Brand-defined palette" },
-      "typography.body": { "description": "Body text styles" },
-      "color.legacy": { "deprecated": "use color.modern instead" },
-    },
+    "groups": [
+      {
+        "$name": "color",
+        "$description": "All color tokens",
+        "$extensions": { "listing": {} },
+      },
+      {
+        "$name": "color.brand",
+        "$description": "Brand-defined palette",
+        "$extensions": { "listing": {} },
+      },
+      {
+        "$name": "typography.body",
+        "$description": "Body text styles",
+        "$extensions": { "listing": {} },
+      },
+      {
+        "$name": "color.legacy",
+        "$deprecated": "use color.modern instead",
+        "$extensions": { "listing": {} },
+      },
+    ],
     "sourceOfTruth": "figma",
   },
   "data": [

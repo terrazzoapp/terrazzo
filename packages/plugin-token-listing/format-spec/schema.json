@@ -36,8 +36,8 @@
           }
         },
         "groups": {
-          "type": "object",
-          "additionalProperties": { "$ref": "#/$defs/GroupMeta" }
+          "type": "array",
+          "items": { "$ref": "#/$defs/ListedGroup" }
         },
         "sourceOfTruth": { "type": "string" }
       },
@@ -60,15 +60,31 @@
       "additionalProperties": false
     },
 
-    "GroupMeta": {
+    "ListedGroup": {
       "type": "object",
+      "required": ["$name", "$extensions"],
       "properties": {
-        "description": { "type": "string" },
-        "deprecated": {
+        "$name": { "type": "string" },
+        "$description": { "type": "string" },
+        "$deprecated": {
           "anyOf": [{ "type": "string" }, { "type": "boolean" }]
+        },
+        "$extensions": {
+          "type": "object",
+          "required": ["listing"],
+          "properties": {
+            "listing": {
+              "type": "object",
+              "properties": {
+                "mode": { "$ref": "#/$defs/ListedMode" }
+              },
+              "additionalProperties": true
+            }
+          },
+          "additionalProperties": true
         }
       },
-      "additionalProperties": false
+      "additionalProperties": true
     },
 
     "ListedToken": {
