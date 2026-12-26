@@ -1,0 +1,30 @@
+{
+  "name": "Partial contexts",
+  "version": "2025.10",
+  "sets": {
+    "base": {
+      "sources": [{ "$ref": "./base.tokens.json" }]
+    }
+  },
+  "modifiers": {
+    "brand": {
+      "contexts": {
+        "a": [{ "$ref": "./brand-a.tokens.json" }],
+        "b": [{ "$ref": "./brand-b.tokens.json" }]
+      },
+      "default": "a"
+    },
+    "scheme": {
+      "contexts": {
+        "light": [{ "$ref": "./scheme-light.tokens.json" }],
+        "dark": [{ "$ref": "./scheme-dark.tokens.json" }]
+      },
+      "default": "light"
+    }
+  },
+  "resolutionOrder": [
+    { "$ref": "#/sets/base" },
+    { "$ref": "#/modifiers/brand" },
+    { "$ref": "#/modifiers/scheme" }
+  ]
+}

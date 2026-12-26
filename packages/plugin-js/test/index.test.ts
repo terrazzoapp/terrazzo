@@ -14,6 +14,7 @@ describe('@terrazzo/plugin-js', () => {
       'github-primer',
       'ibm-carbon',
       'microsoft-fluent',
+      'partial-contexts',
       'shopify-polaris',
     ])(
       '%s',
@@ -122,6 +123,23 @@ color.$value.components satisfies (number | null)[];
   });
 
   describe('runtime', () => {
+    it('uses modifier defaults for modifiers omitted from contexts', async () => {
+      const { resolver } = await import('./fixtures/partial-contexts/want.js');
+      const apply = resolver.apply as unknown as (
+        input: Record<string, string>,
+      ) => Record<string, { $value: { hex?: string } }>;
+
+      expect(apply({})?.['color.brand']?.$value.hex).toBe('#ff0000');
+      expect(apply({ brand: 'a' })?.['color.brand']?.$value.hex).toBe('#ff0000');
+      expect(apply({ brand: 'b' })?.['color.brand']?.$value.hex).toBe('#0000ff');
+      expect(apply({ brand: 'b' })?.['color.bg']?.$value.hex).toBe('#ff0000');
+      expect(apply({ brand: 'b', scheme: 'light' })?.['color.brand']?.$value.hex).toBe('#0000ff');
+      expect(resolver.listPermutations()).toEqual([
+        { scheme: 'light', brand: 'a' },
+        { scheme: 'light', brand: 'b' },
+      ]);
+    });
+
     it.each([
       { theme: 'light', size: 'default' },
       { theme: 'light-hc', size: 'default' },
