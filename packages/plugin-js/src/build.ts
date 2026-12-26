@@ -30,19 +30,31 @@ export function buildJS({
   let output = FILE_HEADER;
   output += '\n';
 
+  // Input defaults. These fill in any modifiers left out by `contexts`.
+  const inputDefaults = Object.fromEntries(
+    resolver.source.resolutionOrder
+      .filter((i) => i.type === 'modifier' && 'default' in i)
+      .map((m) => [m.name, (m as ResolverModifierNormalized).default!]),
+  );
+
   // 1. Permutations
   // todo: replace internal usage of listPermutations
   const permutations = (
     contexts
       ? calculatePermutations(Object.entries(contexts))
       : (resolver.listPermutations?.() ?? [])
-  ).map((value) => ({
-    value,
-    // Note: id MUST have modifiers sorted alphabetically, so we can index them shallowly
-    id: JSON.stringify(
-      Object.fromEntries(Object.entries(value).toSorted((a, b) => localeCompare(a[0], b[0]))),
-    ),
-  }));
+  ).map((value) => {
+    const permutation = { ...inputDefaults, ...value };
+    return {
+      value: permutation,
+      // Note: id MUST have modifiers sorted alphabetically, so we can index them shallowly
+      id: JSON.stringify(
+        Object.fromEntries(
+          Object.entries(permutation).toSorted((a, b) => localeCompare(a[0], b[0])),
+        ),
+      ),
+    };
+  });
   output += 'export const PERMUTATIONS = {\n';
   let permutationI = 1;
   for (const { value, id: permutationID } of permutations) {
@@ -71,11 +83,6 @@ export function buildJS({
   output += '};\n';
 
   // 2. Input defaults
-  const inputDefaults = Object.fromEntries(
-    resolver.source.resolutionOrder
-      .filter((i) => i.type === 'modifier' && 'default' in i)
-      .map((m) => [m.name, (m as ResolverModifierNormalized).default!]),
-  );
   output += `const INPUT_DEFAULTS = ${JSON.stringify(inputDefaults)};\n`;
 
   // 3. Resolver

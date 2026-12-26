@@ -1,0 +1,5 @@
+{
+  "color": {
+    "bg": { "$type": "color", "$value": "{color.blue}" }
+  }
+}
