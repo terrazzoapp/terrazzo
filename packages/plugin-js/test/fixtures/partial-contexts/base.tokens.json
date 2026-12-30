@@ -1,0 +1,7 @@
+{
+  "color": {
+    "$type": "color",
+    "red": { "$value": { "colorSpace": "srgb", "components": [1, 0, 0], "hex": "#ff0000" } },
+    "blue": { "$value": { "colorSpace": "srgb", "components": [0, 0, 1], "hex": "#0000ff" } }
+  }
+}

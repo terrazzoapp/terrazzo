@@ -1,0 +1,5 @@
+{
+  "color": {
+    "brand": { "$type": "color", "$value": "{color.red}" }
+  }
+}
