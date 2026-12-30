@@ -1,0 +1,13 @@
+{
+  "$type": "color",
+  "light": {
+    "color": {
+      "blue": { "$value": { "colorSpace": "srgb", "components": [0, 0.4, 1] } }
+    }
+  },
+  "dark": {
+    "color": {
+      "blue": { "$value": { "colorSpace": "srgb", "components": [0.4, 0.7, 1] } }
+    }
+  }
+}
