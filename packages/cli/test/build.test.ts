@@ -25,6 +25,21 @@ describe('tz build', () => {
     });
   });
 
+  describe('--config', () => {
+    // A relative --config path must resolve from the cwd, not from the CLI's own
+    // files (#918). The fixture has its own package.json with no "type", which
+    // is where loading the wrong path used to end in "Could not locate tokens.json".
+    it.each(['my.config.js', './my.config.js'])('relative path: %s', async (configPath) => {
+      const cwd = new URL('./fixtures/config-relative/', import.meta.url);
+      fs.rmSync(new URL('./actual.json', cwd), { force: true });
+      const { stderr } = await execaNode({ cwd })`${cmd} build --config ${configPath}`;
+      expect(stderr).not.toContain('Node 22.0 and older');
+      expect(JSON.parse(fs.readFileSync(new URL('./actual.json', cwd), 'utf8'))).toEqual([
+        'color.blue',
+      ]);
+    });
+  });
+
   describe('errors', () => {
     // note: Parsing out the execa error is more hassle than just using inline
     // snapshots.  Ignoring that line, the error message below is what users
