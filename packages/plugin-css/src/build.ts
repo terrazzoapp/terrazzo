@@ -295,7 +295,10 @@ export default function buildCSS({
         // redeclare aliases so they have the correct scope
         for (const alias of aliasTokens) {
           if (alias.localID && typeof alias.value === 'string') {
-            addDeclUnique(root, decl(alias.localID, alias.value, getDescription(token)));
+            addDeclUnique(
+              root,
+              decl(alias.localID, alias.value, getDescription(alias) ?? getDescription(token)),
+            );
           }
         }
       }
@@ -532,7 +535,10 @@ export default function buildCSS({
       // redeclare aliases so they have the correct scope
       for (const alias of aliasTokens) {
         if (alias.localID && typeof alias.value === 'string') {
-          addDeclUnique(modeRule.children, decl(alias.localID, alias.value, getDescription(token)));
+          addDeclUnique(
+            modeRule.children,
+            decl(alias.localID, alias.value, getDescription(alias) ?? getDescription(token)),
+          );
         }
       }
     }

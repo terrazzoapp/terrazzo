@@ -44,7 +44,7 @@ export default function PluginSwift({ catalogName = 'Tokens' }: SwiftPluginOptio
               const {
                 coords: [red, green, blue],
                 alpha,
-              } = convert(parsed, parsed.spaceId, { inGamut: { space: 'p3' } });
+              } = convert(parsed, 'p3', { inGamut: true });
               setTransform(id, {
                 format: FORMAT,
                 mode,
@@ -99,7 +99,14 @@ export default function PluginSwift({ catalogName = 'Tokens' }: SwiftPluginOptio
   };
 }
 
-/** Ensure all integers are represented as floats */
+/**
+ * Round to 6 decimal places so output doesn't differ between platforms in the last digit,
+ * and ensure all integers are represented as floats
+ */
 function toFloat(v: unknown): string {
-  return typeof v === 'number' && v % 1 === 0 ? v.toFixed(1) : String(v);
+  if (typeof v !== 'number') {
+    return String(v);
+  }
+  const n = Number(v.toFixed(6));
+  return n % 1 === 0 ? n.toFixed(1) : String(n);
 }

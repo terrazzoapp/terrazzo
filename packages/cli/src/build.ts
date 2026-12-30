@@ -11,6 +11,7 @@ import {
 import chokidar from 'chokidar';
 import pc from 'picocolors';
 import yamlToMomoa from 'yaml-to-momoa';
+import { createRunQueue } from './queue.js';
 import {
   cwd,
   DEFAULT_TOKENS_PATH,
@@ -66,8 +67,10 @@ export async function buildCmd({ config, configPath, flags, logger }: BuildOptio
         minute: '2-digit',
       });
 
+      // Run builds one at a time. Updates that arrive mid-build collapse into
+      // one follow-up build, so plugins never run out of order.
       // oxlint-disable-next-line no-inner-declarations
-      async function rebuild({
+      async function runRebuild({
         messageBefore,
         messageAfter,
       }: { messageBefore?: string; messageAfter?: string } = {}) {
@@ -97,13 +100,15 @@ export async function buildCmd({ config, configPath, flags, logger }: BuildOptio
         }
       }
 
+      const rebuild = createRunQueue(runRebuild);
+
       const tokenWatcher = chokidar.watch(config.tokens.map((filename) => fileURLToPath(filename)));
       tokenWatcher.on('change', async (filename) => {
         await rebuild({
           messageBefore: `${pc.dim(dt.format(new Date()))} ${pc.green('tz')}} ${pc.yellow(filename)} updated ${GREEN_CHECK}`,
         });
       });
-      const configWatcher = chokidar.watch(resolveConfig(configPath)!);
+      const configWatcher = chokidar.watch(fileURLToPath(resolveConfig(configPath)!));
       configWatcher.on('change', async () => {
         await rebuild({
           messageBefore: `${pc.dim(dt.format(new Date()))} ${pc.green('tz')} ${pc.yellow('Config updated. Reloading…')}`,
