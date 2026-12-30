@@ -1,0 +1,73 @@
+{
+  "version": "2025.10",
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/base"
+    },
+    {
+      "$ref": "#/modifiers/shade"
+    }
+  ],
+  "sets": {
+    "base": {
+      "sources": [
+        {
+          "color": {
+            "surface": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "modifiers": {
+    "shade": {
+      "default": "dark",
+      "contexts": {
+        "dark": [
+          {
+            "color": {
+              "text": {
+                "$type": "color",
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "light": [
+          {
+            "color": {
+              "text": {
+                "$type": "color",
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.4666666667,
+                    0.4666666667,
+                    0.4666666667
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
