@@ -2,8 +2,6 @@
 
 Pick colors using CSS Color Module 4, wide color gamut (WCG), and all supported web colorspaces using React and WebGL for monitor-accurate colors. Powered by 🌈 [Color.js](https://colorjs.io/).
 
-`15 kB`, enforced by [size-limit](https://www.npmjs.com/package/size-limit)
-
 [Try the interactive example](https://terrazzo.app/docs/components/color-picker/)
 
 ## Setup
@@ -28,8 +26,8 @@ export default function Example() {
 To use the default styles, import both `@terrazzo/tiles` and `@terrazzo/react-color-picker` CSS:
 
 ```diff
-+ import "@terrazzo/tiles/all-components.css";
-+ import "@terrazzo/react-color-picker/styles.css";
++ import "@terrazzo/tiles/index.css";
++ import "@terrazzo/react-color-picker/index.css";
 ```
 
 Or, you can copy both of those files manually into your own styling, and customize/delete what you don’t use.
