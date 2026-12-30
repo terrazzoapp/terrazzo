@@ -4,6 +4,7 @@ import type yamlToMomoa from 'yaml-to-momoa';
 import type Logger from '../logger.js';
 import type { Group, ReferenceObject, ResolverSourceNormalized } from '../types.js';
 import { isRecord, isReferenceObject } from '../utils.js';
+import { copyOrigin, trackOrigins } from './origins.js';
 
 export interface NormalizeResolverOptions {
   logger: Logger;
@@ -35,6 +36,11 @@ export async function normalizeResolver(
   const resolverSource = momoa.evaluate(
     resolverBundle.document,
   ) as unknown as ResolverSourceNormalized;
+  const sources = Object.values(resolverBundle.sources);
+  for (const source of sources) {
+    source.document.tokens = undefined; // unused, and takes a lot of memory
+  }
+  trackOrigins(resolverBundle.document, resolverSource, sources);
   // Resolve $refs, but in a very different way than everywhere else These are
   // all _evaluated_, meaning initialized in JS memory. Unlike in the AST, when
   // we resolve these they’ll share memory points (which isn’t possible in the
@@ -63,6 +69,7 @@ export async function normalizeResolver(
     _source: {
       filename,
       document,
+      sources,
     },
   };
 }
@@ -95,6 +102,7 @@ function resolvePartials(
           found.name = subpath[1];
         }
         Object.assign(source, found);
+        copyOrigin(found, source);
         Reflect.deleteProperty(source, '$ref');
       } else {
         logger.error({ ...entry, message: `Could not find ${JSON.stringify($ref)}` });

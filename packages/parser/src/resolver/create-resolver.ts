@@ -3,6 +3,7 @@ import { destructiveMerge, getPermutationID } from '../lib/resolver-utils.js';
 import { processTokens } from '../parse/process.js';
 import type {
   CreateResolverOptions,
+  Group,
   Resolver,
   ResolverApplicationOptions,
   ResolverInput,
@@ -11,14 +12,11 @@ import type {
   TokenNormalizedSet,
 } from '../types.js';
 import { calculatePermutations } from './load.js';
+import { findOrigin } from './origins.js';
 
-function resolveTokens({
-  input,
-  resolutionOrder,
-  logger,
-  options,
-}: ResolveTokensOptions): TokenNormalizedSet {
-  const tokensRaw: TokenNormalizedSet = {};
+/** List the groups that apply to an input. Later ones override the tokens of earlier ones. */
+function listGroups({ input, resolutionOrder, logger, options }: ResolveTokensOptions): Group[] {
+  const groups: Group[] = [];
 
   for (const item of resolutionOrder) {
     switch (item.type) {
@@ -26,9 +24,7 @@ function resolveTokens({
         if (Array.isArray(options?.sets) && !options.sets.includes(item.name)) {
           continue;
         }
-        for (const source of item.sources) {
-          destructiveMerge(tokensRaw, source);
-        }
+        groups.push(...item.sources);
         break;
       }
       case 'modifier': {
@@ -48,15 +44,13 @@ function resolveTokens({
             message: `Modifier ${item.name} has no context ${JSON.stringify(context)}.`,
           });
         }
-        for (const source of resolverSources ?? []) {
-          destructiveMerge(tokensRaw, source);
-        }
+        groups.push(...(resolverSources ?? []));
         break;
       }
     }
   }
 
-  return tokensRaw;
+  return groups;
 }
 
 function resolveAllPermutations(
@@ -103,14 +97,19 @@ export function createResolver(
     1,
   );
 
-  function getProcessedTokens(tokensRaw: TokenNormalizedSet, options?: ResolverApplicationOptions) {
+  function getProcessedTokens(groups: Group[], options?: ResolverApplicationOptions) {
     if (!resolverSource._source.filename) {
       return;
     }
 
+    const tokensRaw: Group = {};
+    for (const group of groups) {
+      destructiveMerge(tokensRaw, group);
+    }
     const src = JSON.stringify(tokensRaw, null, 2);
     const rootSource = {
-      filename: resolverSource._source.filename,
+      // Not the filename of the resolver, as positions in this text aren’t positions in that file
+      filename: new URL('#merged', resolverSource._source.filename),
       document: toMomoa(src),
       src,
     };
@@ -118,7 +117,10 @@ export function createResolver(
     const tokens = processTokens(rootSource, {
       config,
       logger,
-      sourceByFilename: { [resolverSource._source.filename.href]: rootSource },
+      sourceByFilename: Object.fromEntries(
+        [rootSource, ...resolverSource._source.sources].map((s) => [s.filename.href, s]),
+      ),
+      findOrigin: (path) => findOrigin(groups, path),
       isResolver: true,
       resolveAliases: options?.resolveAliases ?? true,
       sources,
@@ -158,14 +160,14 @@ export function createResolver(
         return {};
       }
 
-      const tokensRaw = resolveTokens({
+      const groups = listGroups({
         input,
         resolutionOrder: resolverSource.resolutionOrder,
         logger,
         options,
       });
 
-      const tokens = getProcessedTokens(tokensRaw, options) || {};
+      const tokens = getProcessedTokens(groups, options) || {};
 
       resolverCache[permutationID] = tokens;
 
