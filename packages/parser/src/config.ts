@@ -34,7 +34,7 @@ export default function defineConfig(
 
   // 2. Start build by calling config()
   for (const plugin of config.plugins) {
-    plugin.config?.({ ...config }, { logger });
+    plugin.config?.({ ...config }, { logger, cwd });
   }
 
   // 3. finish

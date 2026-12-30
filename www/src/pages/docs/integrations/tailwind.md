@@ -76,7 +76,7 @@ And you’ll see a `tokens/tailwind-theme.css` file generated in your project.
 
 | Name           | Type                                                            | Description                                                                                                                                                                                      |
 | :------------- | :-------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `template`     | `string`                                                        | The [template](#template) to use.                                                                                                                                                                |
+| `template`     | `string`                                                        | The [template](#template) to use, resolved relative to the project root.                                                                                                                         |
 | `filename`     | `string`                                                        | Filename to generate (default: `"tailwind-theme.css"`).                                                                                                                                          |
 | `theme`        | `Record<string, any>`                                           | Tailwind theme ([docs](#theme))                                                                                                                                                                  |
 | `variableName` | `(defaultName: string, context: VariableNameContext) => string` | Function that receives the default CSS variable name and returns a new one. Use this if you want to preserve underscores, double-dashes, or rename variables in any way ([docs](#variablename)). |
@@ -250,6 +250,8 @@ Which makes `class="text-tiny"` apply the complete type style—font size, line 
 Any other sub-values (e.g. `fontFamily`, `textTransform`) are emitted the same way (`--text-tiny--font-family`). Tailwind’s `text-*` utilities only consume line-height, letter-spacing, and font-weight, but the extra variables are still available to reference in custom CSS.
 
 ## Template
+
+The `template` path is resolved relative to your project root (the same base as `tokens` and `outDir`), not `outDir`.
 
 Tailwind adds features all the time, and it‘s important that Terrazzo doesn’t block you from any functionality. Since Tailwind v4 relies on [CSS config](https://tailwindcss.com/docs/functions-and-directives), Terrazzo gives you full control over your Tailwind setup, and only fills in token values.
 

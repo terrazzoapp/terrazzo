@@ -21,6 +21,8 @@ export type {
 
 export interface PluginHookContext {
   logger: Logger;
+  /** Project root / working directory passed to defineConfig(). Provided to config() hooks. */
+  cwd?: URL;
 }
 
 export interface BuildHookOptions {
