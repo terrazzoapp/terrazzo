@@ -1,5 +1,18 @@
 # @terrazzo/cli
 
+## 2.11.1
+
+### Patch Changes
+
+- [#924](https://github.com/terrazzoapp/terrazzo/pull/924) [`e823447`](https://github.com/terrazzoapp/terrazzo/commit/e8234474d4dab4c06624173b3efc68a64e80ff82) Thanks [@costasmicha](https://github.com/costasmicha)! - Figma import reports Figma’s response when a variables request is refused (a missing `file_variables:read` scope, an invalid token, no access to the file) instead of the source of `Response.text`.
+
+- [#912](https://github.com/terrazzoapp/terrazzo/pull/912) [`de241d5`](https://github.com/terrazzoapp/terrazzo/commit/de241d5dbf789bf60eed575daaf4a7f97d5daf27) Thanks [@dirtyvanity](https://github.com/dirtyvanity)! - Fix `tz build --watch` starting a new build while the previous one is still running. Rebuilds now run one at a time, and updates that arrive mid-build collapse into a single follow-up build.
+
+- [#919](https://github.com/terrazzoapp/terrazzo/pull/919) [`c635975`](https://github.com/terrazzoapp/terrazzo/commit/c635975660827e2b622fa0e877413329343fe2b1) Thanks [@arobison](https://github.com/arobison)! - Resolve a relative `--config` path from the working directory again. Since 2.11 it was imported relative to the CLI's own files, which ignored the config in packages without `"type": "module"` and printed a misleading Node 22 warning everywhere. `tz build --watch` now also reloads when the config file changes.
+- Updated dependencies [[`cdc7fce`](https://github.com/terrazzoapp/terrazzo/commit/cdc7fce815bdc06f5f7ac18da6f163c759dadbed), [`2306ac3`](https://github.com/terrazzoapp/terrazzo/commit/2306ac33982abc97a51619665e217942143b2910)]:
+  - @terrazzo/parser@2.11.1
+  - @terrazzo/token-tools@2.11.1
+
 ## 2.11.0
 
 ### Minor Changes

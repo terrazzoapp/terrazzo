@@ -1,5 +1,11 @@
 # @terrazzo/react-color-picker
 
+## 0.3.2
+
+### Patch Changes
+
+- [#932](https://github.com/terrazzoapp/terrazzo/pull/932) [`4900fa9`](https://github.com/terrazzoapp/terrazzo/commit/4900fa9ba254cf6d0698e5b3c51205b8ee7771c9) Thanks [@jeremyjpj0916](https://github.com/jeremyjpj0916)! - Share the Color.js registry with `useColor` so the built picker can resolve color spaces. Correct the React setup example to use `useColor` and link to an interactive color picker.
+
 ## 0.3.1
 
 ### Patch Changes

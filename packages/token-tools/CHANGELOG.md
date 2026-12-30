@@ -1,5 +1,12 @@
 # @terrazzo/token-tools
 
+## 2.11.1
+
+### Patch Changes
+
+- Updated dependencies [[`2306ac3`](https://github.com/terrazzoapp/terrazzo/commit/2306ac33982abc97a51619665e217942143b2910)]:
+  - @terrazzo/token-types@2.11.1
+
 ## 2.11.0
 
 ### Minor Changes
