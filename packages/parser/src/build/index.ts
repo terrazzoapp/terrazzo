@@ -108,7 +108,7 @@ export default async function build(
         if ((singleTokenID && token.id !== singleTokenID) || (idMatcher && !idMatcher(token.id))) {
           return false;
         }
-        if (params.$type && !$type?.some((value) => token.token.$type === value)) {
+        if (params.$type && !$type?.includes(token.token.$type)) {
           return false;
         }
         if ((mode === '.' && token.mode !== '.') || (modeMatcher && !modeMatcher(token.mode))) {

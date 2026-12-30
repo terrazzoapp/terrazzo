@@ -51,7 +51,7 @@
     "dtcg-examples": "catalog:"
   },
   "devDependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
@@ -59,7 +59,7 @@
     "monaco-editor": "^0.57.0",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "vite": "catalog:",
     "vite-tsconfig-paths": "^6.1.1"
