@@ -120,6 +120,81 @@ describe('Plugin API', () => {
       );
     });
 
+    it('returns token metadata for explicit resolver inputs', async () => {
+      const light = { colorSpace: 'srgb', components: [0, 0.1, 0.34] };
+      const dark = { colorSpace: 'srgb', components: [0.93, 0.93, 0.93] };
+      const config = defineConfig(
+        {
+          plugins: [
+            {
+              name: 'my-plugin',
+              transform({ setTransform }) {
+                for (const theme of ['light', 'dark']) {
+                  setTransform('theme.fgBrand', { format: 'css', input: { theme }, value: theme });
+                }
+              },
+              build({ getTransforms }) {
+                for (const [theme, aliasOf, color] of [
+                  ['light', 'color.brandBlue', light],
+                  ['dark', 'color.lightGray', dark],
+                ] as const) {
+                  expect(
+                    getTransforms({ format: 'css', id: 'theme.fgBrand', input: { theme } })[0],
+                  ).toMatchObject({
+                    value: theme,
+                    token: {
+                      aliasOf,
+                      aliasChain: [aliasOf],
+                      originalValue: { $value: `{${aliasOf}}` },
+                      $value: { ...color, alpha: 1 },
+                    },
+                  });
+                }
+              },
+            },
+          ],
+        },
+        { cwd: new URL('file:///') },
+      );
+      const { sources, tokens, resolver } = await parse(
+        [
+          {
+            filename: new URL('file:///resolver.json'),
+            src: JSON.stringify({
+              version: '2025.10',
+              sets: {
+                base: {
+                  sources: [
+                    {
+                      color: {
+                        $type: 'color',
+                        brandBlue: { $value: light },
+                        lightGray: { $value: dark },
+                      },
+                    },
+                  ],
+                },
+              },
+              modifiers: {
+                theme: {
+                  default: 'light',
+                  contexts: {
+                    light: [
+                      { theme: { fgBrand: { $type: 'color', $value: '{color.brandBlue}' } } },
+                    ],
+                    dark: [{ theme: { fgBrand: { $type: 'color', $value: '{color.lightGray}' } } }],
+                  },
+                },
+              },
+              resolutionOrder: [{ $ref: '#/sets/base' }, { $ref: '#/modifiers/theme' }],
+            }),
+          },
+        ],
+        { config },
+      );
+      await build(tokens, { config, resolver, sources });
+    });
+
     it('default mode transform', async () => {
       const config = defineConfig(
         {

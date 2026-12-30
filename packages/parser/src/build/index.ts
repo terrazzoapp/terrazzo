@@ -68,6 +68,7 @@ export default async function build(
   { resolver, sources, logger = new Logger(), config }: BuildRunnerOptions,
 ): Promise<BuildRunnerResult> {
   const formats: Record<string, Record<string, TokenTransformed[]>> = {};
+  const tokensByPermutation = new Map<string, Record<string, TokenNormalized>>();
   const result: BuildRunnerResult = { outputFiles: [] };
 
   function createGetTransforms(plugin: string) {
@@ -140,10 +141,6 @@ export default async function build(
             });
             return;
           }
-          const token = tokens[id]!;
-          if (!token) {
-            logger.error({ group: 'plugin', label: plugin.name, message: `No token "${id}"` });
-          }
           const isLegacyModes =
             params.input && Object.keys(params.input).length === 1 && 'tzMode' in params.input;
           const permutationID =
@@ -151,6 +148,22 @@ export default async function build(
               ? resolver.getPermutationID(params.input)
               : FALLBACK_PERMUTATION_ID;
           const mode = params.mode || (isLegacyModes && params.input.tzMode) || undefined;
+          // Explicit resolver inputs have their own token metadata. Keep the
+          // original tokens for legacy modes and the empty/default input.
+          let tokenSet = tokens;
+          if (params.input && !isLegacyModes && Object.keys(params.input).length > 0) {
+            const cached = tokensByPermutation.get(permutationID);
+            if (cached) {
+              tokenSet = cached;
+            } else {
+              tokenSet = resolver.apply(params.input);
+              tokensByPermutation.set(permutationID, tokenSet);
+            }
+          }
+          const token = tokenSet[id]!;
+          if (!token) {
+            logger.error({ group: 'plugin', label: plugin.name, message: `No token "${id}"` });
+          }
           const cleanValue: TokenTransformed['value'] =
             typeof params.value === 'string'
               ? params.value
