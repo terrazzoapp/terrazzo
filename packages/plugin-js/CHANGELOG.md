@@ -1,5 +1,15 @@
 # @terrazzo/plugin-js
 
+## 2.11.1
+
+### Patch Changes
+
+- [#930](https://github.com/terrazzoapp/terrazzo/pull/930) [`91f2dae`](https://github.com/terrazzoapp/terrazzo/commit/91f2dae4f3207bb477dab02e0cfad14eae85ddb2) Thanks [@BalderSKY](https://github.com/BalderSKY)! - Fill modifier defaults into generated permutations when `contexts` omits modifiers
+- Updated dependencies [[`e823447`](https://github.com/terrazzoapp/terrazzo/commit/e8234474d4dab4c06624173b3efc68a64e80ff82), [`cdc7fce`](https://github.com/terrazzoapp/terrazzo/commit/cdc7fce815bdc06f5f7ac18da6f163c759dadbed), [`de241d5`](https://github.com/terrazzoapp/terrazzo/commit/de241d5dbf789bf60eed575daaf4a7f97d5daf27), [`c635975`](https://github.com/terrazzoapp/terrazzo/commit/c635975660827e2b622fa0e877413329343fe2b1), [`2306ac3`](https://github.com/terrazzoapp/terrazzo/commit/2306ac33982abc97a51619665e217942143b2910)]:
+  - @terrazzo/cli@2.11.1
+  - @terrazzo/parser@2.11.1
+  - @terrazzo/token-types@2.11.1
+
 ## 2.11.0
 
 ### Patch Changes

@@ -1,5 +1,17 @@
 # @terrazzo/plugin-css
 
+## 2.11.1
+
+### Patch Changes
+
+- [#911](https://github.com/terrazzoapp/terrazzo/pull/911) [`c75b56b`](https://github.com/terrazzoapp/terrazzo/commit/c75b56b485aea944df27e0fa737d3b5542eb7cfd) Thanks [@dirtyvanity](https://github.com/dirtyvanity)! - Keep each alias token’s own `$description` when aliases are redeclared under `permutations` and `modeSelectors`, falling back to the target token’s description only when the alias has none.
+
+- [#926](https://github.com/terrazzoapp/terrazzo/pull/926) [`02b7d2c`](https://github.com/terrazzoapp/terrazzo/commit/02b7d2c7d607ae20d7c7cee32bb2370bc1a0cf70) Thanks [@WilliamsOpeyemiRaymond](https://github.com/WilliamsOpeyemiRaymond)! - Respect include and exclude filters when redeclaring aliases in wide-gamut media queries and legacy mode selectors.
+- Updated dependencies [[`e823447`](https://github.com/terrazzoapp/terrazzo/commit/e8234474d4dab4c06624173b3efc68a64e80ff82), [`cdc7fce`](https://github.com/terrazzoapp/terrazzo/commit/cdc7fce815bdc06f5f7ac18da6f163c759dadbed), [`de241d5`](https://github.com/terrazzoapp/terrazzo/commit/de241d5dbf789bf60eed575daaf4a7f97d5daf27), [`c635975`](https://github.com/terrazzoapp/terrazzo/commit/c635975660827e2b622fa0e877413329343fe2b1), [`2306ac3`](https://github.com/terrazzoapp/terrazzo/commit/2306ac33982abc97a51619665e217942143b2910)]:
+  - @terrazzo/cli@2.11.1
+  - @terrazzo/parser@2.11.1
+  - @terrazzo/token-tools@2.11.1
+
 ## 2.11.0
 
 ### Patch Changes

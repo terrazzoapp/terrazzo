@@ -1,5 +1,11 @@
 # @terrazzo/token-types
 
+## 2.11.1
+
+### Patch Changes
+
+- [#927](https://github.com/terrazzoapp/terrazzo/pull/927) [`2306ac3`](https://github.com/terrazzoapp/terrazzo/commit/2306ac33982abc97a51619665e217942143b2910) Thanks [@Sidnioulz](https://github.com/Sidnioulz)! - Fix the position of tokens when using a resolver. Lint and parser errors showed unrelated code or wrong line numbers, because `token.source` had positions in the merged tokens along with the filename of the resolver. It now has the file and positions where the value of the token was set. The new `token.source.pointer` is the JSON pointer to the token within that file, and `sources` includes all files of the resolver.
+
 ## 2.11.0
 
 No changes in this release.

@@ -1,5 +1,15 @@
 # @terrazzo/plugin-swift
 
+## 0.3.5
+
+### Patch Changes
+
+- [#904](https://github.com/terrazzoapp/terrazzo/pull/904) [`5d00b16`](https://github.com/terrazzoapp/terrazzo/commit/5d00b16b5b9ef63a2f10c0df5c117427d264c8bc) Thanks [@hipuku](https://github.com/hipuku)! - Convert colors to Display P3 before writing them to the asset catalog. Colors were labelled `display-p3` but kept the coordinates of their own color space, so sRGB tokens appeared more saturated on P3 displays. Components are now rounded to 6 decimal places, like plugin-android.
+- Updated dependencies [[`e823447`](https://github.com/terrazzoapp/terrazzo/commit/e8234474d4dab4c06624173b3efc68a64e80ff82), [`cdc7fce`](https://github.com/terrazzoapp/terrazzo/commit/cdc7fce815bdc06f5f7ac18da6f163c759dadbed), [`de241d5`](https://github.com/terrazzoapp/terrazzo/commit/de241d5dbf789bf60eed575daaf4a7f97d5daf27), [`c635975`](https://github.com/terrazzoapp/terrazzo/commit/c635975660827e2b622fa0e877413329343fe2b1), [`2306ac3`](https://github.com/terrazzoapp/terrazzo/commit/2306ac33982abc97a51619665e217942143b2910)]:
+  - @terrazzo/cli@2.11.1
+  - @terrazzo/parser@2.11.1
+  - @terrazzo/token-tools@2.11.1
+
 ## 0.3.4
 
 ### Patch Changes
