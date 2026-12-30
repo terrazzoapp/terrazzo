@@ -32,6 +32,10 @@ export const DOCS_NAV = [
     ],
   },
   {
+    title: 'Components',
+    items: [{ url: '/docs/components/color-picker/', title: 'React Color Picker' }],
+  },
+  {
     title: 'Reference',
     items: [
       { url: '/docs/reference/tokens/', title: 'Token Types' },

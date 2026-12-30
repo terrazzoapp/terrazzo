@@ -34,10 +34,11 @@
     "dev": "pnpm run build && chokidar \"./src/**/*\" -c \"vite build\"",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "lint": "oxlint --quiet && oxfmt --check && tsc --noEmit"
+    "lint": "oxlint --quiet && oxfmt --check && tsc --noEmit",
+    "test": "vitest run"
   },
   "peerDependencies": {
-    "colorjs.io": "^0.6.0",
+    "colorjs.io": "^0.6.0 || ^0.7.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

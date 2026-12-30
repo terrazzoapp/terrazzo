@@ -17,6 +17,7 @@ export default defineConfig({
     rolldownOptions: {
       external: [
         'react/jsx-runtime',
+        'colorjs.io/fn',
         ...Object.keys(PKG_JSON.dependencies),
         ...Object.keys(PKG_JSON.devDependencies),
       ],

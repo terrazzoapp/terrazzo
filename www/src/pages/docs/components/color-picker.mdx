@@ -1,0 +1,45 @@
+---
+title: React Color Picker
+description: Choose a color in React and use its CSS value in your application.
+layout: ../../../layouts/docs.astro
+---
+
+import ColorPickerExample from '../../../components/ColorPickerExample';
+
+# React Color Picker
+
+Try moving a slider or entering a CSS color. Switch from sRGB to OkLCh to adjust lightness, chroma, and hue. The CSS value below the picker updates with each change.
+
+<ColorPickerExample client:only="react" />
+
+## Installation
+
+Install the component, the hook that manages its color, and the shared UI styles.
+
+```sh
+pnpm add @terrazzo/react-color-picker @terrazzo/use-color @terrazzo/tiles colorjs.io@^0.7.1
+```
+
+## Using the picker
+
+Pass a CSS color string to `useColor`. The hook returns a color object and a setter. Pass both to `ColorPicker`, then use `color.css` anywhere you need a CSS color.
+
+```tsx
+import ColorPicker from '@terrazzo/react-color-picker';
+import useColor from '@terrazzo/use-color';
+import '@terrazzo/tiles/all-components.css';
+import '@terrazzo/react-color-picker/styles.css';
+
+export default function AccentPicker() {
+  const [color, setColor] = useColor('#4856cf');
+
+  return (
+    <>
+      <ColorPicker color={color} setColor={setColor} colorSpaces={['srgb', 'oklch', 'oklab']} />
+      <p style={{ color: color.css }}>Preview your accent color</p>
+    </>
+  );
+}
+```
+
+The optional `colorSpaces` prop limits the choices in the menu. Omit it to offer all supported spaces.

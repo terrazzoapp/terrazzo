@@ -4,19 +4,23 @@ Pick colors using CSS Color Module 4, wide color gamut (WCG), and all supported 
 
 `15 kB`, enforced by [size-limit](https://www.npmjs.com/package/size-limit)
 
+[Try the interactive example](https://terrazzo.app/docs/components/color-picker/)
+
 ## Setup
 
 ```sh
-pnpm i @terrazzo/react-color-picker @terrazzo/tiles
+pnpm add @terrazzo/react-color-picker @terrazzo/use-color @terrazzo/tiles colorjs.io@^0.7.1
 ```
 
 ```tsx
 import ColorPicker from "@terrazzo/react-color-picker";
-import { useState } from "react";
+import useColor from "@terrazzo/use-color";
 
-const [color, setColor] = useState("color(display-p3 0 0.3 1)");
+export default function Example() {
+  const [color, setColor] = useColor("color(display-p3 0 0.3 1)");
 
-<ColorPicker color={color} setColor={setColor} colorSpaces={["srgb", "oklch", "oklab"]} />;
+  return <ColorPicker color={color} setColor={setColor} colorSpaces={["srgb", "oklch", "oklab"]} />;
+}
 ```
 
 ### Styling
