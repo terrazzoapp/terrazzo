@@ -101,7 +101,7 @@ function generatePropertyDefinition(
 }
 
 function generatePropertyDefinitions(
-  getTransforms: BuildHookOptions['getTransforms'],
+  tokens: TokenTransformed[],
   options: {
     include: (id: string) => boolean;
     exclude: (id: string) => boolean;
@@ -112,7 +112,6 @@ function generatePropertyDefinitions(
     ) => string;
   },
 ): CSSRule[] {
-  const tokens = getTransforms({ format: FORMAT_ID });
   const properties: CSSRule[] = [];
   const seen = new Set<string>();
 
@@ -191,7 +190,12 @@ export default function buildCSS({
   }
   let propertyDefsNodes: CSSRule[] = [];
   if (propertyDefinitions) {
-    propertyDefsNodes = generatePropertyDefinitions(getTransforms, {
+    const defaultPermutation =
+      permutations?.find((p) => Object.keys(p.input ?? {}).length === 0) ?? permutations?.[0];
+    const tokens = defaultPermutation
+      ? getTransforms({ format: FORMAT_ID, input: defaultPermutation.input ?? {} })
+      : getTransforms({ format: FORMAT_ID });
+    propertyDefsNodes = generatePropertyDefinitions(tokens, {
       include,
       exclude,
       formatSubValueId,

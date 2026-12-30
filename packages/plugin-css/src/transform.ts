@@ -25,6 +25,7 @@ export default function transformCSS({
   transform: {
     context: { logger },
     resolver,
+    getTransforms,
     setTransform,
     tokens: baseTokens,
   },
@@ -90,9 +91,16 @@ export default function transformCSS({
     let defaultPermutationI = permutations.findIndex(
       (p) => Object.keys(p.input ?? {}).length === 0,
     );
-    if (defaultPermutationI === -1) {
+    const hasExplicitDefault = defaultPermutationI !== -1;
+    if (!hasExplicitDefault) {
       defaultPermutationI = 0;
     }
+    // A later non-default output may fill missing fallback values, but not replace an existing default.
+    const existingDefaults = new Set(
+      getTransforms({ format: FORMAT_ID, mode: '.' }).map((token) =>
+        JSON.stringify([token.id, token.localID]),
+      ),
+    );
 
     for (let i = 0; i < permutations.length; i++) {
       const p = permutations[i]!;
@@ -157,7 +165,10 @@ export default function transformCSS({
 
             // If this is the default permutation, also duplicate to the default mode.
             // Be sure to only do this for ONE permutation! Otherwise output would break.
-            if (defaultPermutationI === i) {
+            if (
+              defaultPermutationI === i &&
+              (hasExplicitDefault || !existingDefaults.has(JSON.stringify([token.id, localID])))
+            ) {
               setTransform(token.id, {
                 format: FORMAT_ID,
                 value,
