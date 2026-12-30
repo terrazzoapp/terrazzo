@@ -108,7 +108,7 @@ export async function getFileLocalVariables(fileKey: string, { logger }: { logge
     headers: getFigmaAuthHeaders(logger),
   });
   if (!res.ok) {
-    logger.error({ group: 'import', message: `${res.status} ${await res.text}` });
+    logger.error({ group: 'import', message: `${res.status} ${await res.text()}` });
   }
   return (await res.json()) as GetLocalVariablesResponse;
 }
@@ -120,7 +120,7 @@ export async function getFilePublishedVariables(fileKey: string, { logger }: { l
     headers: getFigmaAuthHeaders(logger),
   });
   if (!res.ok) {
-    logger.error({ group: 'import', message: `${res.status} ${await res.text}` });
+    logger.error({ group: 'import', message: `${res.status} ${await res.text()}` });
   }
   return (await res.json()) as GetPublishedVariablesResponse;
 }
