@@ -1,7 +1,6 @@
 {
   "name": "@terrazzo/tiles",
   "version": "0.2.0",
-  "description": "Terrazzo’s component library",
   "license": "MIT",
   "type": "module",
   "author": {
@@ -20,7 +19,7 @@
     "./*": "./dist/*"
   },
   "scripts": {
-    "build": "vite build && size-limit",
+    "build": "vite build && attw --profile esm-only --exclude-entrypoints ./all-components.css --pack .",
     "dev": "pnpm run build && chokidar \"src/**/*\" -c \"vite build\"",
     "fmt": "oxfmt && pnpm --filter @terrazzo/tiles run fmt:css",
     "fmt:check": "oxfmt --check",
@@ -34,8 +33,8 @@
     "react-dom": "^19.0.0"
   },
   "dependencies": {
-    "@radix-ui/react-select": "^2.4.1",
-    "@radix-ui/react-tooltip": "^1.4.1",
+    "@radix-ui/react-select": "^2.5.3",
+    "@radix-ui/react-tooltip": "^1.5.3",
     "@terrazzo/fonts": "workspace:^",
     "@terrazzo/icons": "workspace:^",
     "@terrazzo/tokens": "workspace:^",
@@ -46,7 +45,6 @@
     "shiki": "^3.23.0"
   },
   "devDependencies": {
-    "@size-limit/preset-small-lib": "^12.1.0",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@typescript/typescript6": "catalog:",
@@ -54,7 +52,6 @@
     "chokidar-cli": "^3.0.0",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "size-limit": "^12.1.0",
     "vite-plugin-dts": "catalog:",
     "vitest-axe": "^0.1.0"
   }

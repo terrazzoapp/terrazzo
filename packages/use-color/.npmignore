@@ -1,5 +1,4 @@
 *.test.*
-.size-limit.js
 .turbo
 biome.*
 rolldown.*

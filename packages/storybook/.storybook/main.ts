@@ -1,7 +1,7 @@
 import { defineMain } from '@storybook/react-vite/node';
 
 export default defineMain({
-  stories: ['../src/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
+  stories: ['../src/**/*.stories.*'],
   addons: ['@storybook/addon-docs'],
   framework: '@storybook/react-vite',
   core: {
@@ -9,10 +9,5 @@ export default defineMain({
   },
   typescript: {
     reactDocgen: 'react-docgen-typescript',
-  },
-  tags: {
-    overview: {
-      defaultFilterSelection: 'include',
-    },
   },
 });

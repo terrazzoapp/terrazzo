@@ -30,7 +30,7 @@
     "directory": "./packages/react-color-picker/"
   },
   "scripts": {
-    "build": "vite build && size-limit",
+    "build": "vite build && attw --profile esm-only --exclude-entrypoints ./styles.css --pack .",
     "dev": "pnpm run build && chokidar \"./src/**/*\" -c \"vite build\"",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
@@ -50,7 +50,6 @@
     "clsx": "^2.1.1"
   },
   "devDependencies": {
-    "@size-limit/preset-small-lib": "^12.1.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/react": "catalog:",
@@ -65,7 +64,6 @@
     "jsdom": "^28.1.0",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "size-limit": "^12.1.0",
     "vite-plugin-dts": "catalog:",
     "vitest-axe": "^0.1.0"
   }
