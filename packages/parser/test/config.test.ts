@@ -100,6 +100,27 @@ describe('config', () => {
       expect(config.outDir.href).toMatch(/^file:\/\/\/.*\/parser\/test\/custom-output\/$/);
     });
 
+    it.each([
+      ['backslashes', 'E:\\work\\my tokens #1\\'],
+      ['forward slashes', 'E:/work/my tokens #1/'],
+      ['no trailing slash', String.raw`E:\work\my tokens #1`],
+    ])('outDir: absolute Windows path (%s)', (_, outDir) => {
+      const config = defineConfig({ outDir }, { cwd: new URL('file:///C:/project/') });
+      expect(config.outDir.href).toBe('file:///E:/work/my%20tokens%20%231/');
+    });
+
+    it('tokens: absolute Windows path', () => {
+      const config = defineConfig(
+        { tokens: [String.raw`E:\work\a.json`, 'E:/work/b.json', './c.json'] },
+        { cwd: new URL('file:///C:/project/') },
+      );
+      expect(config.tokens.map((url) => url.href)).toEqual([
+        'file:///E:/work/a.json',
+        'file:///E:/work/b.json',
+        'file:///C:/project/c.json',
+      ]);
+    });
+
     it('ignore', async () => {
       const config = defineConfig(
         {
