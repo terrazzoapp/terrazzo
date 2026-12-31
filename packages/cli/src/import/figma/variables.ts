@@ -114,14 +114,13 @@ export async function getVariables(
       (matchers.number?.test(variable.name) && 'number') ||
       undefined;
 
-    for (const [modeID, value] of Object.entries(variable.valuesByMode)) {
-      // Figma keeps a variable’s values for a mode after the mode is deleted from its
-      // collection. Such a value belongs to no mode: emitting it would add a context named
-      // “undefined”, or overwrite the live value in a single-mode collection.
-      if (!collection.modes.some((mode) => mode.modeId === modeID)) {
+    for (const [valueModeID, value] of Object.entries(variable.valuesByMode)) {
+      // skip mode values that are no longer a part of an existing collection
+      const isOrphanedValue = !collection.modes.some((mode) => mode.modeId === valueModeID);
+      if (isOrphanedValue) {
         continue;
       }
-      const modeName = modeIDToName[modeID]!;
+      const modeName = modeIDToName[valueModeID]!;
       let node = result.code;
       if (hasMultipleModes) {
         if (!(modeName in result.code.modifiers[collectionName].contexts)) {
@@ -152,7 +151,7 @@ export async function getVariables(
       // If this token is an alias of another, keep this as a value override
       const isAliasOfID = getAliasID(value);
       if (variable.resolvedType === 'COLOR' && isComposedColor(value)) {
-        const color = resolveComposedColor(value, modeID, {
+        const color = resolveComposedColor(value, valueModeID, {
           sourceCollectionID: variable.variableCollectionId,
           variables: allVariables,
           collections: variableCollections,
