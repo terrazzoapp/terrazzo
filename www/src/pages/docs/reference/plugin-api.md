@@ -206,6 +206,8 @@ export default function myPlugin() {
 
 The `config()` hook fires after all plugins have been registered and the final config is resolved. This is handy when you need to grab a value from `terrazzo.config.ts` (but note you can’t modify anything!).
 
+It also receives a context object with `logger` and `cwd`, where `cwd` is the project root `URL` passed to `defineConfig()`. Use `cwd` to resolve user-provided paths instead of relying on `process.cwd()`.
+
 :::code-group
 
 ```js [my-plugin.js]
@@ -214,7 +216,7 @@ export default function myPlugin() {
 
   return {
     name: "my-plugin",
-    config(userConfig) {
+    config(userConfig, { logger, cwd }) {
       outDir = userConfig.outDir;
     },
   };

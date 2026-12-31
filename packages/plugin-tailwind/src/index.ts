@@ -33,7 +33,7 @@ export default function pluginTailwind(options: TailwindPluginOptions): Plugin {
   return {
     name: PLUGIN_NAME,
     enforce: 'post', // ensure this comes after @terrazzo/plugin-css
-    config(config, { logger }) {
+    config(config, { logger, cwd: contextCwd }) {
       if (!config.plugins.some((p) => p.name === '@terrazzo/plugin-css')) {
         logger.error({
           ...msg,
@@ -53,8 +53,9 @@ export default function pluginTailwind(options: TailwindPluginOptions): Plugin {
         });
       }
 
-      // store cwd for template resolution (parent of outDir)
-      cwd = new URL('./', config.outDir);
+      // Resolve template relative to project root (cwd), matching how parser resolves
+      // tokens/outDir. Fall back to outDir for compatibility with older parser versions.
+      cwd = new URL('./', contextCwd ?? config.outDir);
       if (!fsSync.existsSync(new URL(options.template, cwd))) {
         logger.error({
           ...msg,

@@ -13,7 +13,7 @@ export interface VariableNameContext {
 
 export interface TailwindPluginOptions {
   /**
-   * Path to a template file.
+   * Path to a template file, resolved relative to the project root.
    *
    * @example "tailwind.template.css";
    *
