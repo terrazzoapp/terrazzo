@@ -4,6 +4,17 @@ import Logger from './logger.js';
 import type { Config, ConfigInit, ConfigOptions, LintRuleSeverity } from './types.js';
 
 const TRAILING_SLASH_RE = /\/*$/;
+const WINDOWS_DRIVE_RE = /^[a-z]:[\\/]/i;
+
+/** Resolve a path to a URL. A Windows drive letter would otherwise be read as the URL scheme. */
+function resolvePath(path: string, cwd: URL): URL {
+  if (WINDOWS_DRIVE_RE.test(path)) {
+    const pathname = path.split(/[\\/]/).map(encodeURIComponent);
+    pathname[0] = path.slice(0, 2);
+    return new URL(`file:///${pathname.join('/')}`);
+  }
+  return new URL(path, cwd);
+}
 
 /**
  * Validate and normalize a config
@@ -96,7 +107,7 @@ function normalizeTokens({
       continue; // skip if already resolved
     }
     try {
-      config.tokens[i] = new URL(filepath, cwd);
+      config.tokens[i] = resolvePath(filepath, cwd);
     } catch {
       logger.error({ group: 'config', label: 'tokens', message: `Invalid URL ${filepath}` });
     }
@@ -120,7 +131,7 @@ function normalizeOutDir({
   } else if (config.outDir === undefined) {
     config.outDir = new URL('./tokens/', cwd);
   } else if (typeof config.outDir === 'string') {
-    config.outDir = new URL(config.outDir, cwd);
+    config.outDir = resolvePath(config.outDir, cwd);
     // always add trailing slash so URL treats it as a directory.
     // do AFTER it has been normalized to POSIX paths with `href` (don’t use Node internals here! This may run in the browser)
     config.outDir = new URL(config.outDir.href.replace(TRAILING_SLASH_RE, '/'));
