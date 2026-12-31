@@ -1,6 +1,6 @@
 import type { Plugin } from '@terrazzo/parser';
 import { tokenToColor } from '@terrazzo/token-tools';
-import { to as convert } from 'colorjs.io/fn';
+import Color from 'colorjs.io';
 
 /* oxlint-disable require-await */
 
@@ -44,7 +44,9 @@ export default function PluginSwift({ catalogName = 'Tokens' }: SwiftPluginOptio
               const {
                 coords: [red, green, blue],
                 alpha,
-              } = convert(parsed, 'p3', { inGamut: true });
+              } = new Color(parsed.spaceId, parsed.coords, parsed.alpha).to('p3', {
+                inGamut: true,
+              });
               setTransform(id, {
                 format: FORMAT,
                 mode,
