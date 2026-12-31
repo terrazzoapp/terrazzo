@@ -13,7 +13,7 @@ _How can a reviewer review your changes? What should be kept in mind for this re
 - All new tests in `packages/plugin-tailwind/test/template-path.test.ts` and `packages/parser/test/plugin-context.test.ts` follow the existing test structure patterns used throughout the repository
 - Tests can be run with `pnpm test --filter @terrazzo/plugin-tailwind` and `pnpm test --filter @terrazzo/parser`
 - Lint can be checked with `pnpm run lint`
-- A changeset has been added in `.changeset/fix-tailwind-template-cwd.md`
+- A changeset has been added in `.changeset/fix-tailwind-template-cwd.md` affecting `@terrazzo/parser` and `@terrazzo/plugin-tailwind` (patch)
 
 ### Checklist
 

@@ -26,3 +26,31 @@ All new and modified tests follow the existing repository patterns:
 - See the test file `packages/plugin-tailwind/test/template-path.test.ts` for detailed test cases
 
 This PR closes #718.
+
+---
+
+## Reply to changeset-bot[bot]
+
+### 🦋 Changeset detected
+
+This changeset was generated as part of PR #939 to fix issue #718. It includes patch-level version bumps for the packages affected by the template path resolution fix:
+
+| Name                             | Type  |
+| -------------------------------- | ----- |
+| @terrazzo/parser                 | Patch |
+| @terrazzo/plugin-tailwind        | Patch |
+
+**What this changeset does:**
+The changeset records that the plugin-tailwind template path resolution was changed to consistently resolve relative to the project root (`cwd`) instead of relative to `outDir`. This ensures consistent behavior regardless of where `outDir` is located. The resolution now uses `contextCwd ?? config.outDir` to resolve templates relative to the project root, with fallback to `outDir` for backward compatibility with older parser versions.
+
+**Packages affected:**
+- `@terrazzo/parser` - Updated `config.ts` to pass `cwd` to plugin `config()` hooks, and updated `types.ts` to add `cwd?: URL` to `PluginHookContext`
+- `@terrazzo/plugin-tailwind` - Updated `src/index.ts` to use `contextCwd` for template resolution, and updated `src/lib.ts` to document that template paths are resolved relative to the project root
+
+**How to review the changes:**
+- The template path resolution now uses `contextCwd ?? config.outDir` to resolve templates relative to the project root, with fallback to `outDir` for backward compatibility with older parser versions
+- All new tests in `packages/plugin-tailwind/test/template-path.test.ts` and `packages/parser/test/plugin-context.test.ts` follow the existing test structure patterns
+- Tests can be run with `pnpm test --filter @terrazzo/plugin-tailwind` and `pnpm test --filter @terrazzo/parser`
+- Lint can be checked with `pnpm run lint`
+
+This changeset was generated as part of the fix for issue #718, which resolved the inconsistent template path resolution in the plugin-tailwind integration.
